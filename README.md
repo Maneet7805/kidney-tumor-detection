@@ -113,3 +113,11 @@ Each module has a small self-check: `python preprocess.py`, `python segment.py`,
 ## Data and credits
 
 Data: KiTS23 kidney tumor segmentation challenge, https://kits-challenge.org/kits23/ (Heller et al.). Please follow the dataset's license and citation requirements.
+
+## HU-free Phase 1 + 2 (branch `no-hu-phase1-2`, `python run_phase12.py`)
+
+Lecturer's rule: no HU. The image is stretched to 0-255 from the body's own 1st-99.7th percentile (`preprocess.to_grey`).
+- **Phase 1:** six algorithms run independently on that image (anisotropic diffusion, Gaussian, HE, CLAHE, Butterworth, homomorphic). Best = highest mean rank of PSNR and CNR (tumor vs healthy kidney): **anisotropic diffusion** (PSNR 33.1 dB, CNR 0.80 vs 0.69 unfiltered). Table: `results/phase12_phase1_table.csv`.
+- **Phase 2:** no ground truth as input. `segment.find_kidney_region` uses the spine as a landmark, then Multi-Otsu or seeded region growing + morphology inside it. Ground truth only scores the result.
+- **Result (72 slices, 12 cases):** region growing Dice 0.294 / IoU 0.212, Multi-Otsu Dice 0.280 / IoU 0.205. Only 7 slices reach Dice 0.75. Case 104 works (0.75), cases 100, 101, 111 fail (tumor tiny or sinus fat picked). The region covers 69% of tumor pixels on average. Settings (tolerance, classes) were swept on training cases and change Dice by less than 0.03, so the limit is finding the right kidney, not the thresholds. Per-case table: `results/phase12_phase2_per_case.csv`, overlays: `results/phase12_overlays_region_growing.png`.
+- `classify.py`, `app.py` and `run_pipeline.py` still use the old HU path (Phase 3 and GUI not reworked yet).

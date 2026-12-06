@@ -82,6 +82,61 @@ def segment_tumor(enhanced, kidney_mask, method="otsu", **params):
     raise ValueError(f"unknown segmentation method: {method}")
 
 
+# ---- Automatic kidney region (no ground truth, no HU). Used by run_phase12.py. ----
+def find_spine(grey):
+    """Vertebral body = biggest very bright blob near the middle of the body in its posterior half.
+    Returns (row, col, body bounding box) or None."""
+    body = grey > 0
+    ys, xs = np.where(body)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    bone = ndi.binary_opening(grey >= np.percentile(grey[body], 97), iterations=2) & body
+    best = None
+    for r in regionprops(label(bone)):
+        y, x = r.centroid
+        if abs(x - (x0 + x1) / 2) < 0.2 * (x1 - x0) and y > y0 + 0.45 * (y1 - y0) and r.area > 150:
+            if best is None or r.area > best.area:
+                best = r
+    return None if best is None else (best.centroid[0], best.centroid[1], (y0, y1, x0, x1))
+
+
+def find_kidney_region(grey):
+    """Kidney search region from anatomy only: soft tissue (not fat, not bone) that lies beside the spine,
+    between 30% of the body height in front of it and just behind it. Then, on each side of the spine,
+    keep the blob with the brightest top 30% of pixels (the contrast-enhanced kidney cortex)."""
+    spine = find_spine(grey)
+    empty = np.zeros(grey.shape, bool)
+    if spine is None:
+        return empty
+    sy, sx, (y0, y1, x0, x1) = spine
+    h, w = y1 - y0, x1 - x0
+    body = grey > 0
+    smooth = cv2.GaussianBlur(grey, (0, 0), 1.5)
+    inside = ndi.binary_erosion(body, iterations=6)
+    fat_cut = threshold_multiotsu(smooth[inside], classes=3)[0]  # fat / soft tissue / bright
+    tissue = ndi.binary_opening((smooth > fat_cut) & (smooth < np.percentile(smooth[inside], 97)) & inside, iterations=3)
+    yy, xx = np.mgrid[:grey.shape[0], :grey.shape[1]]
+    zone = (yy > sy - 0.30 * h) & (yy < sy + 0.04 * h) & (abs(xx - sx) > 0.06 * w) & (abs(xx - sx) < 0.5 * w)
+    blobs = label(ndi.binary_opening(tissue & zone, iterations=4))
+    region = empty.copy()
+    for side in (-1, 1):
+        best = None
+        for r in regionprops(blobs):
+            if side * (r.centroid[1] - sx) <= 0 or r.area < 500:
+                continue
+            top = np.sort(smooth[blobs == r.label])[-int(0.3 * r.area):].mean()
+            if best is None or top > best[0]:
+                best = (top, r.label)
+        if best:
+            region |= blobs == best[1]
+    return region
+
+
+def segment_auto(enhanced, grey, method="region_growing", **params):
+    """Full Phase 2 without ground truth: find the kidney region, then segment the tumor inside it.
+    `grey` (the normalised original) finds the region; `enhanced` (best Phase 1 output) is segmented."""
+    return segment_tumor(enhanced, find_kidney_region(grey), method, **params)
+
+
 def dice(pred, gt):
     """Dice similarity coefficient: 2|A n B| / (|A| + |B|). Two empty masks count as perfect."""
     total = pred.sum() + gt.sum()

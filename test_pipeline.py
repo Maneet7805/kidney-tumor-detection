@@ -164,3 +164,30 @@ def test_app_phase1_tab_has_all_four_steps():
     for step in ("Step 1", "Step 2a", "Step 2b", "Step 3", "Step 4"):
         assert step in text, step
     root.destroy()
+
+
+# ---- HU-free Phase 1 / Phase 2 (run_phase12.py) ----
+def test_to_grey_is_scanner_independent():
+    """Same image on two different value ranges (e.g. HU -1024 base vs -2048 padded) gives the same grey image."""
+    d = np.load(SLICES[0])
+    raw = d["hu"].astype(np.float64)
+    shifted = raw * 0.5 - 300  # different range, same picture
+    a, b = preprocess.to_grey(raw), preprocess.to_grey(shifted)
+    assert a.dtype == np.uint8 and a.max() == 255 and np.abs(a.astype(int) - b.astype(int)).mean() < 1
+
+
+def test_six_algorithms_independent_and_select_best():
+    base = preprocess.to_grey(np.load(SLICES[0])["hu"])
+    outs = preprocess.enhance_six(base)
+    assert set(outs) == {"anisotropic", "gaussian", "he", "clahe", "butterworth", "homomorphic"}
+    assert all(o.shape == base.shape and o.dtype == np.uint8 for o in outs.values())
+    import pandas as pd
+    table = pd.DataFrame({"psnr": [30, 20, 10], "cnr": [1.0, 2.0, 0.5]}, index=["a", "b", "c"])
+    assert preprocess.select_best(table) in ("a", "b") and preprocess.select_best(table.iloc[[0, 2]]) == "a"
+
+
+def test_kidney_region_needs_no_ground_truth():
+    """The region finder takes only the grey image and returns a bool mask beside the spine, not the whole image."""
+    base = preprocess.to_grey(np.load(SLICES[0])["hu"])
+    region = segment.find_kidney_region(base)
+    assert region.dtype == bool and 0 < region.sum() < 0.2 * region.size

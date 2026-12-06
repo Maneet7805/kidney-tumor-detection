@@ -1,6 +1,9 @@
 """Phase 1: CT windowing, denoising, contrast enhancement, frequency filtering, quality metrics."""
 import cv2
 import numpy as np
+from scipy import ndimage as ndi
+from skimage.filters import threshold_otsu
+from skimage.measure import label
 
 
 def window_normalize(hu, lo=-160, hi=240):
@@ -111,6 +114,55 @@ def cnr(img, roi_mask, background_mask):
     """Contrast-to-noise ratio between a tissue ROI and its surrounding background."""
     roi, bg = img[roi_mask].astype(np.float64), img[background_mask].astype(np.float64)
     return abs(roi.mean() - bg.mean()) / (bg.std() + 1e-8)
+
+
+# ---- HU-free Phase 1 (used by run_phase12.py). The old HU functions above stay only for Phase 3 / the GUI. ----
+def _largest(mask):
+    parts = label(mask)
+    return mask if parts.max() == 0 else parts == (np.bincount(parts.ravel())[1:].argmax() + 1)
+
+
+def body_mask(raw):
+    """Body outline from the image's own intensities (Otsu, no fixed numbers).
+    Some scans have a padded circular field of view: if the first Otsu cut keeps most of the image,
+    cut again among the brighter pixels."""
+    values = raw.ravel()
+    for _ in range(2):
+        t = threshold_otsu(values)
+        body = ndi.binary_fill_holes(_largest(ndi.binary_opening(raw > t, iterations=3)))
+        if body.mean() < 0.74:
+            return body
+        values = values[values > t]
+    return body
+
+
+def to_grey(raw):
+    """Stretch the body's own 1st-99.7th percentile to 0-255 (background 0). No HU window.
+    The percentiles adapt to each scan, so scanners with different value ranges give similar grey images."""
+    body = body_mask(raw)
+    lo, hi = np.percentile(raw[body], [1, 99.7])
+    return (np.clip((raw - lo) / (hi - lo), 0, 1) * 255 * body).astype(np.uint8)
+
+
+def equalize_body(img):
+    """Histogram equalization computed on body pixels only (the black background would otherwise dominate)."""
+    body = img > 0
+    cdf = np.cumsum(np.bincount(img[body], minlength=256)).astype(np.float64)
+    lut = np.round((cdf - cdf[0]) / (cdf[-1] - cdf[0] + 1e-9) * 255).astype(np.uint8)
+    return np.where(body, lut[img], 0).astype(np.uint8)
+
+
+def enhance_six(base):
+    """The six Phase 1 algorithms, each run independently on the same original image (not chained)."""
+    return {"anisotropic": anisotropic_diffusion(base), "gaussian": cv2.GaussianBlur(base, (5, 5), 1.5),
+            "he": equalize_body(base), "clahe": enhance_contrast(base, "clahe"),
+            "butterworth": butterworth_lowpass(base), "homomorphic": homomorphic_filter(base)}
+
+
+def select_best(table):
+    """Best algorithm = highest mean of its PSNR rank and CNR rank (higher is better for both)."""
+    ranks = table[["psnr", "cnr"]].rank(ascending=True).mean(axis=1)
+    return ranks.idxmax()
 
 
 if __name__ == "__main__":
