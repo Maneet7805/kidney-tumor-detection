@@ -121,3 +121,8 @@ Lecturer's rule: no HU. The image is stretched to 0-255 from the body's own 1st-
 - **Phase 2:** no ground truth as input. `segment.find_kidney_region` uses the spine as a landmark, then Multi-Otsu or seeded region growing + morphology inside it. Ground truth only scores the result.
 - **Result (72 slices, 12 cases):** region growing Dice 0.294 / IoU 0.212, Multi-Otsu Dice 0.280 / IoU 0.205. Only 7 slices reach Dice 0.75. Case 104 works (0.75), cases 100, 101, 111 fail (tumor tiny or sinus fat picked). The region covers 69% of tumor pixels on average. Settings (tolerance, classes) were swept on training cases and change Dice by less than 0.03, so the limit is finding the right kidney, not the thresholds. Per-case table: `results/phase12_phase2_per_case.csv`, overlays: `results/phase12_overlays_region_growing.png`.
 - `classify.py`, `app.py` and `run_pipeline.py` still use the old HU path (Phase 3 and GUI not reworked yet).
+
+### Phase 1 only (`python run_phase1.py [--sweep]`)
+Outputs in `results/phase1_*`: `phase1_table.csv` (six algorithms, PSNR / CNR / edge strength), `phase1_per_case.csv`, `phase1_sweep.csv` (70 settings), figures `phase1_six_algorithms.png`, `phase1_histograms.png`, `phase1_spectra.png`.
+Settings kept or changed by the sweep (rule: mean rank of PSNR and CNR, ties kept at the middle setting): anisotropic kappa 20 / 10 iterations, Gaussian sigma 1.5, Butterworth cutoff 60 order 2 (all kept), CLAHE clip 1 on 8x8 tiles (was 3), homomorphic gL 0.7 (was 0.5). HE has no setting.
+Reading the table: HE, CLAHE and homomorphic change the grey levels on purpose, so their PSNR against the original is low; PSNR only says "changed less", CNR says "tumor stands out". Winner: anisotropic diffusion (PSNR 33.1 dB, CNR 0.80, original 0.69).

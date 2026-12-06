@@ -45,7 +45,7 @@ def denoise(img, method="anisotropic"):
 def enhance_contrast(img, method="clahe"):
     """Contrast enhancement. Methods: clahe (local, clip-limited) or he (global)."""
     if method == "clahe":
-        return cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8)).apply(img)
+        return cv2.createCLAHE(clipLimit=1.0, tileGridSize=(8, 8)).apply(img)
     if method == "he":
         return cv2.equalizeHist(img)
     raise ValueError(f"unknown contrast method: {method}")
@@ -69,7 +69,7 @@ def butterworth_lowpass(img, cutoff=60, order=2):
     return np.clip(filtered, 0, 255).astype(np.uint8)
 
 
-def homomorphic_filter(img, gamma_low=0.5, gamma_high=1.5, cutoff=6, c=1.0):
+def homomorphic_filter(img, gamma_low=0.7, gamma_high=1.5, cutoff=6, c=1.0):
     """Homomorphic filter: corrects slow illumination gradients across the abdomen.
 
     An image is illumination x detail. The log turns that product into a sum, so one
