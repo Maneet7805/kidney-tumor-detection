@@ -27,14 +27,14 @@ RESULTS = ROOT / "results"
 TEST_CASES = (104, 107, 111, 112)   # patients kept for testing; no setting is chosen on them
 
 # Settings. Unless a comment says otherwise, each value is the winner of compare_settings().
-SIGMA = 3.0          # Gaussian: spread of the weights
-WINDOW = 21           # Gaussian: smallest window within 1 grey level of a 25 x 25 one on training slices
-KAPPA = 30           # anisotropic: grey-level step treated as an edge
+SIGMA = 0.5          # Gaussian: spread of the weights
+WINDOW = 3            # Gaussian: smallest window within 1 grey level of a 25 x 25 one on training slices
+KAPPA = 20           # anisotropic: grey-level step treated as an edge
 ITERATIONS = 5      # anisotropic: rounds of smoothing
 GAMMA = 0.2          # anisotropic: fixed, stable up to 0.25 with 4 neighbours (Perona & Malik 1990)
 CLIP = 1.0           # CLAHE: limit on how strongly a tile's contrast is stretched
 TILES = 8            # CLAHE: the picture is cut into TILES x TILES tiles
-BW_CUTOFF = 30       # Butterworth: frequency kept at half strength, in cycles per picture width
+BW_CUTOFF = 120      # Butterworth: frequency kept at half strength, in cycles per picture width
 BW_ORDER = 1         # Butterworth: how sharply it cuts
 LOW_GAIN = 0.7       # homomorphic: gain for slow changes (shading)
 HIGH_GAIN = 1.5      # homomorphic: gain for fast changes (detail)
@@ -202,9 +202,9 @@ def evaluate(slices, images, method, **settings):
 
 
 def best_first(table):
-    """Rank on PSNR and on CNR, average the two ranks; a tie goes to the higher CNR."""
+    """Rank on PSNR and on CNR, average the two ranks; a tie goes to the higher PSNR (change less)."""
     score = (table["PSNR"].rank() + table["CNR"].rank()) / 2
-    return table.assign(Score=score).sort_values(["Score", "CNR"], ascending=False)
+    return table.assign(Score=score).sort_values(["Score", "PSNR"], ascending=False)
 
 
 # ---------- Choosing the settings (training patients only) ----------
