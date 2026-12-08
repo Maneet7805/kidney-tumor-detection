@@ -2,7 +2,9 @@
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
+from scipy import ndimage as ndi
 
 SUBMISSION = Path(__file__).resolve().parent.parent / "submission"
 sys.path.insert(0, str(SUBMISSION))
@@ -40,3 +42,20 @@ def test_same_picture_from_a_scanner_with_other_units():
     raw = SLICES[0]["raw"].astype(float)
     difference = phase1.to_grey(raw * 2 + 500).astype(int) - phase1.to_grey(raw)
     assert np.abs(difference).max() <= 1
+
+
+def test_gaussian():
+    image = phase1.to_grey(SLICES[0]["raw"])
+    output = phase1.gaussian(image)
+    assert output.dtype == np.uint8 and not output[~ndi.binary_fill_holes(image > 0)].any()
+    # the formula by hand: weights exp(-distance^2 / (2 sigma^2)), scaled to add up to 1
+    offsets = np.arange(phase1.WINDOW) - phase1.WINDOW // 2
+    weights = np.exp(-(offsets**2 + offsets[:, None] ** 2) / (2 * phase1.SIGMA**2))
+    by_hand = ndi.correlate(image.astype(float), weights / weights.sum(), mode="mirror")
+    inside = ndi.binary_fill_holes(image > 0)
+    assert np.abs(output[inside].astype(float) - by_hand[inside]).max() <= 1
+    # the window is big enough: the full 3-sigma window changes nothing
+    for s in phase1.load_slices():
+        image = phase1.to_grey(s["raw"])
+        full = phase1.keep_background_black(cv2.GaussianBlur(image, (0, 0), phase1.SIGMA), image)
+        assert np.abs(phase1.gaussian(image).astype(int) - full).max() <= 1

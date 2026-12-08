@@ -4,6 +4,7 @@ Run from this folder:  python phase1.py
 """
 from pathlib import Path
 
+import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy import ndimage as ndi
@@ -13,6 +14,10 @@ from skimage.measure import label
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 TEST_CASES = (104, 107, 111, 112)   # patients kept for testing; no setting is chosen on them
+
+# Gaussian filter
+SIGMA = 1.5    # starting value; the settings comparison has not chosen it yet
+WINDOW = 9     # at sigma 1.5, same output as 11x11 on all training slices (7x7 differs by up to 4 levels)
 
 
 def load_slices(test=False):
@@ -42,11 +47,38 @@ def to_grey(raw):
 
     The limits come from each scan itself, so no fixed scanner units are needed.
     1 and 99.7 are common choices that ignore a few extreme pixels; they were not tuned.
+    Known limit: a lot of bowel gas lowers the 1st percentile, which makes the tissue paler.
     """
     body = body_mask(raw)
     low, high = np.percentile(raw[body], [1, 99.7])
     stretched = np.clip((raw - low) / (high - low), 0, 1) * 255
     return np.round(stretched * body).astype(np.uint8)
+
+
+def keep_background_black(output, image):
+    """Filtering can smear grey into the black background; blank it again (gas inside the body is kept)."""
+    return output * ndi.binary_fill_holes(image > 0)
+
+
+def gaussian(image):
+    """Remove noise with a weighted average: nearby pixels count more than far ones."""
+    return keep_background_black(cv2.GaussianBlur(image, (WINDOW, WINDOW), SIGMA), image)
+
+
+def show_method(name, method, sample):
+    """One slice before and after a method, with a close-up around the tumor (mask used for display only)."""
+    before = to_grey(sample["raw"])
+    after = method(before)
+    row, col = (int(i) for i in ndi.center_of_mass(sample["tumor"]))
+    zoom = np.s_[max(row - 60, 0):row + 60, max(col - 60, 0):col + 60]
+    fig, axes = plt.subplots(2, 2, figsize=(10, 10))
+    panels = [(before, "Original"), (after, name), (before[zoom], "Original, close-up"), (after[zoom], f"{name}, close-up")]
+    for ax, (picture, title) in zip(axes.flat, panels):
+        ax.imshow(picture, cmap="gray", vmin=0, vmax=255)
+        ax.set_title(title)
+        ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(RESULTS / f"{name.lower().replace(' ', '_')}.png", dpi=100)
 
 
 def show_normalisation(slices):
@@ -71,6 +103,7 @@ def main():
     training = load_slices()
     print(f"Training slices: {len(training)} | Test slices: {len(load_slices(test=True))}")
     show_normalisation(training)
+    show_method("Gaussian", gaussian, training[0])
     plt.show()
 
 
