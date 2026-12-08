@@ -59,3 +59,15 @@ def test_gaussian():
         image = phase1.to_grey(s["raw"])
         full = phase1.keep_background_black(cv2.GaussianBlur(image, (0, 0), phase1.SIGMA), image)
         assert np.abs(phase1.gaussian(image).astype(int) - full).max() <= 1
+
+
+def test_anisotropic_by_hand(monkeypatch):
+    monkeypatch.setattr(phase1, "ITERATIONS", 1)
+    # noise: neighbours 10 darker. weight exp(-(10/20)^2) = 0.7788, new value 110 - 0.2 * 4 * 10 * 0.7788 = 103.8
+    noise = np.full((3, 3), 100, np.uint8)
+    noise[1, 1] = 110
+    assert phase1.anisotropic(noise)[1, 1] == 104
+    # edge: neighbours 100 darker. weight exp(-25) is about 0, so the pixel stays
+    edge = np.full((3, 3), 100, np.uint8)
+    edge[1, 1] = 200
+    assert phase1.anisotropic(edge)[1, 1] == 200

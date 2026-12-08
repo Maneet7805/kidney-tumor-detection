@@ -19,6 +19,11 @@ TEST_CASES = (104, 107, 111, 112)   # patients kept for testing; no setting is c
 SIGMA = 1.5    # starting value; the settings comparison has not chosen it yet
 WINDOW = 9     # at sigma 1.5, same output as 11x11 on all training slices (7x7 differs by up to 4 levels)
 
+# Anisotropic diffusion
+KAPPA = 20        # grey-level step treated as an edge; starting value, not chosen yet
+ITERATIONS = 10   # rounds of smoothing; starting value, not chosen yet
+GAMMA = 0.2       # share of change applied per round; stable up to 0.25 with 4 neighbours (Perona & Malik 1990)
+
 
 def load_slices(test=False):
     """The saved slices of the training patients, or of the test patients."""
@@ -65,6 +70,22 @@ def gaussian(image):
     return keep_background_black(cv2.GaussianBlur(image, (WINDOW, WINDOW), SIGMA), image)
 
 
+def anisotropic(image):
+    """Perona-Malik diffusion: smooth flat areas but hardly smooth across edges.
+
+    Written here because neither scikit-image nor our OpenCV build provides it.
+    Each round, every pixel moves towards its 4 neighbours. A neighbour's weight is
+    exp(-(difference / KAPPA) ** 2): near 1 for noise, near 0 across an edge.
+    """
+    output = image.astype(float)
+    for _ in range(ITERATIONS):
+        padded = np.pad(output, 1, mode="edge")   # border pixels see themselves, not the other side
+        neighbours = (padded[:-2, 1:-1], padded[2:, 1:-1], padded[1:-1, :-2], padded[1:-1, 2:])
+        change = sum((n - output) * np.exp(-((n - output) / KAPPA) ** 2) for n in neighbours)
+        output = output + GAMMA * change
+    return keep_background_black(np.round(output).astype(np.uint8), image)
+
+
 def show_method(name, method, sample):
     """One slice before and after a method, with a close-up around the tumor (mask used for display only)."""
     before = to_grey(sample["raw"])
@@ -104,6 +125,7 @@ def main():
     print(f"Training slices: {len(training)} | Test slices: {len(load_slices(test=True))}")
     show_normalisation(training)
     show_method("Gaussian", gaussian, training[0])
+    show_method("Anisotropic", anisotropic, training[0])
     plt.show()
 
 
