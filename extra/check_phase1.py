@@ -1,0 +1,42 @@
+"""Checks that are not part of the submission. Run from the project root: python -m pytest -q"""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+SUBMISSION = Path(__file__).resolve().parent.parent / "submission"
+sys.path.insert(0, str(SUBMISSION))
+import phase1  # noqa: E402
+
+SLICES = phase1.load_slices() + phase1.load_slices(test=True)
+
+
+def test_data_contract():
+    assert len(phase1.load_slices()) == 48 and len(phase1.load_slices(test=True)) == 24
+    for s in SLICES:
+        assert s["raw"].shape == (512, 512) and s["kidney"].dtype == bool and s["tumor"].dtype == bool
+        assert not (s["tumor"] & ~s["kidney"]).any()
+
+
+def test_no_banned_libraries():
+    banned = ("tensorflow", "torch", "keras", "CascadeClassifier", "matchTemplate", "pretrained")
+    for path in SUBMISSION.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert not [b for b in banned if b in text], path
+
+
+def test_normalisation():
+    for s in SLICES:
+        raw = s["raw"]
+        body, grey = phase1.body_mask(raw), phase1.to_grey(raw)
+        assert grey.dtype == np.uint8 and not grey[~body].any()
+        assert not (s["kidney"] & ~body).any(), "the body outline cut off part of a kidney"
+        # the stretch formula against a second way of computing it
+        limits = np.percentile(raw[body], [1, 99.7])
+        assert np.abs(grey[body].astype(float) - np.interp(raw[body], limits, [0, 255])).max() <= 0.501
+
+
+def test_same_picture_from_a_scanner_with_other_units():
+    raw = SLICES[0]["raw"].astype(float)
+    difference = phase1.to_grey(raw * 2 + 500).astype(int) - phase1.to_grey(raw)
+    assert np.abs(difference).max() <= 1

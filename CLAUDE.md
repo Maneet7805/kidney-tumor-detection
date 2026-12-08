@@ -2,10 +2,17 @@
 
 Clean rebuild started 2026-12-09, due 2026-12-13.
 
-## old/ is reference only
-`old/` holds the previous code and results. It has known mistakes: it mixes an HU pipeline with
-a no-HU one, uses the ground-truth kidney mask as the search region, and tuned settings on test
-slices. Never import from it. Copy a function only after checking it and its formula.
+## Layout
+- `submission/`: only what is handed in. One file per phase (`phase1.py`, ...), plain .py run in VS Code.
+- `extra/`: not handed in. `check_phase1.py` (run `python -m pytest -q`), `old/`, `raw_downloads/` (ignored).
+- `extra/old/` is reference only: it mixes an HU pipeline with a no-HU one, uses the ground-truth kidney
+  mask as the search region and tuned on test slices. Never import from it; copy only after checking.
+
+## Code style (user)
+Simple, short, reads top to bottom, one small function per job, library functions where they exist.
+Every number has a written reason or says plainly that it was not tuned. Results: one clean table
+(best first, original picture as baseline), simple titled charts. Follow the lecturer's simplicity,
+not notebooks.
 
 ## Hard rules
 - Classical methods only: no deep learning, TensorFlow, Haar cascades, template matching, pretrained models.
@@ -15,16 +22,18 @@ slices. Never import from it. Copy a function only after checking it and its for
 - One fixed value per setting for all images. Never tune on test slices.
 - Verify every formula once (second source or hand calculation) and note it.
 
-## Phase 1
-- Normalise: Otsu body mask, background 0, stretch body percentiles 1 to 99.7 onto 0-255.
-- Six methods, run independently (not chained): anisotropic diffusion, Gaussian, HE, CLAHE,
-  Butterworth low-pass, homomorphic.
-- Settings: sweep, rank each combination on PSNR and CNR, average the ranks. Ties need a rule (open).
-- Open: Gaussian window size (measure 5/7/9/11, difference limit agreed with the user).
-- Do not run the sweep or change defaults until the user confirms the lecturer's answers.
+## Phase 1 (plan approved 2026-12-09)
+Order: normalise (done) -> Gaussian, anisotropic, HE, CLAHE, Butterworth + spectrum, homomorphic ->
+PSNR and CNR -> settings comparison -> final run on test slices. User looks at each step.
+- Six methods run independently (not chained); background kept black in all six.
+- Settings are compared inside phase1.py, on training slices only (no waiting for the lecturer).
+- Rank each combination on PSNR and CNR, average the ranks; a tie goes to the higher CNR.
+- Gaussian window: smallest size within 1 grey level of 11x11.
+- CNR: tumor against healthy kidney (the brief's "soft tissue and surrounding background").
+- Show histograms of the original and all six outputs.
 
 ## Phase 2
 At least 75% Dice or IoU with no ground-truth input.
 
 ## Data
-`python prepare_data.py` writes `data/slices/*.npz` (hu, kidney, tumor, case, z). Already extracted.
+`submission/prepare_data.py` writes `submission/data/slices/*.npz` (raw, kidney, tumor, case, z). Already extracted.

@@ -1,5 +1,4 @@
-data/_kits23_tmp/
-data/*.nii.gz
+extra/raw_downloads/
 __pycache__/
 *.pyc
 .venv/
