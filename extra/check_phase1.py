@@ -4,7 +4,9 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pandas as pd
 from scipy import ndimage as ndi
+from skimage.metrics import peak_signal_noise_ratio
 
 SUBMISSION = Path(__file__).resolve().parent.parent / "submission"
 sys.path.insert(0, str(SUBMISSION))
@@ -54,20 +56,68 @@ def test_gaussian():
     by_hand = ndi.correlate(image.astype(float), weights / weights.sum(), mode="mirror")
     inside = ndi.binary_fill_holes(image > 0)
     assert np.abs(output[inside].astype(float) - by_hand[inside]).max() <= 1
-    # the window is big enough: the full 3-sigma window changes nothing
+    # the window is big enough: a 25 x 25 window changes at most 1 grey level
     for s in phase1.load_slices():
         image = phase1.to_grey(s["raw"])
-        full = phase1.keep_background_black(cv2.GaussianBlur(image, (0, 0), phase1.SIGMA), image)
+        full = phase1.gaussian(image, window=25)
         assert np.abs(phase1.gaussian(image).astype(int) - full).max() <= 1
 
 
-def test_anisotropic_by_hand(monkeypatch):
-    monkeypatch.setattr(phase1, "ITERATIONS", 1)
+def test_anisotropic_by_hand():
     # noise: neighbours 10 darker. weight exp(-(10/20)^2) = 0.7788, new value 110 - 0.2 * 4 * 10 * 0.7788 = 103.8
     noise = np.full((3, 3), 100, np.uint8)
     noise[1, 1] = 110
-    assert phase1.anisotropic(noise)[1, 1] == 104
+    assert phase1.anisotropic(noise, kappa=20, iterations=1)[1, 1] == 104
     # edge: neighbours 100 darker. weight exp(-25) is about 0, so the pixel stays
     edge = np.full((3, 3), 100, np.uint8)
     edge[1, 1] = 200
-    assert phase1.anisotropic(edge)[1, 1] == 200
+    assert phase1.anisotropic(edge, kappa=20, iterations=1)[1, 1] == 200
+
+
+def test_equalise_by_hand():
+    # 20 pixels at five levels; new level = (running total - first) / (20 - first) * 255
+    image = np.repeat([100, 101, 102, 103, 104], [5, 7, 5, 2, 1]).astype(np.uint8).reshape(4, 5)
+    running = np.cumsum([5, 7, 5, 2, 1])
+    expected = np.round((running - running[0]) / (20 - running[0]) * 255)
+    output = phase1.equalise(image)
+    assert [int(output[image == level][0]) for level in range(100, 105)] == expected.astype(int).tolist()
+
+
+def test_frequency_filters():
+    flat = np.full((64, 64), 90, np.uint8)
+    assert np.abs(phase1.butterworth(flat).astype(int) - 90).max() <= 1
+    assert np.abs(phase1.homomorphic(flat).astype(int) - 90).max() <= 1
+    # a wave exactly at the cutoff must come out at half its height (H = 0.5 when D = cutoff)
+    wave = np.cos(np.pi * 16 * (np.arange(64) + 0.5) / 64)          # 8 cycles across the picture
+    image = np.tile(128 + 100 * wave, (64, 1))
+    for order in (1, 2, 3):
+        output = phase1.frequency_filter(image, lambda d: 1 / (1 + (d / 8) ** (2 * order)))
+        assert np.allclose(output, 128 + 50 * wave)
+
+
+def test_psnr_and_cnr():
+    image = phase1.to_grey(SLICES[0]["raw"])
+    output = phase1.gaussian(image)
+    inside = phase1.body_of(image)
+    assert np.isclose(phase1.psnr(image, output),
+                      peak_signal_noise_ratio(image[inside], output[inside], data_range=255))
+    # tumor 150, healthy kidney half 90 and half 110: mean 100, spread 10, CNR (150 - 100) / 10 = 5
+    picture = np.zeros((20, 40), np.uint8)
+    picture[:10, :20], picture[:10, 20:], picture[10:] = 90, 110, 150
+    tumor = picture == 150
+    assert phase1.cnr(picture, tumor, np.ones_like(tumor)) == 5
+
+
+def test_settings_in_use_are_the_winners():
+    # reads the saved comparison (python phase1.py --settings); each method's rows are saved best first
+    table = pd.read_csv(SUBMISSION / "results" / "settings_comparison.csv")
+    in_use = {
+        "Gaussian": {"sigma": phase1.SIGMA},
+        "Anisotropic diffusion": {"kappa": phase1.KAPPA, "iterations": phase1.ITERATIONS},
+        "CLAHE": {"clip": phase1.CLIP, "tiles": phase1.TILES},
+        "Butterworth low-pass": {"cutoff": phase1.BW_CUTOFF, "order": phase1.BW_ORDER},
+        "Homomorphic": {"low": phase1.LOW_GAIN, "high": phase1.HIGH_GAIN, "cutoff": phase1.HM_CUTOFF},
+    }
+    for name, settings in in_use.items():
+        winner = table[table["Method"] == name].iloc[0]
+        assert {key: winner[key] for key in settings} == settings, name

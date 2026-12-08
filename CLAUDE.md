@@ -22,13 +22,15 @@ not notebooks.
 - One fixed value per setting for all images. Never tune on test slices.
 - Verify every formula once (second source or hand calculation) and note it.
 
-## Phase 1 (plan approved 2026-12-09)
-Order: normalise (done) -> Gaussian, anisotropic, HE, CLAHE, Butterworth + spectrum, homomorphic ->
-PSNR and CNR -> settings comparison -> final run on test slices. User looks at each step.
+## Phase 1 (coded 2026-12-09, waiting for the user's review)
+`python phase1.py` (about 2 min); add `--settings` to redo the settings comparison (about 20 min).
 - Six methods run independently (not chained); background kept black in all six.
 - Settings are compared inside phase1.py, on training slices only (no waiting for the lecturer).
 - Rank each combination on PSNR and CNR, average the ranks; a tie goes to the higher CNR.
-- Gaussian window: smallest size within 1 grey level of 11x11.
+- Open: that tie rule picks the most blur when PSNR and CNR disagree, so Butterworth ranks first on the
+  test slices although it looks very blurred. Do not change the rule without the user's yes.
+- Gaussian window: 21 at sigma 3, smallest size within 1 grey level of 25x25.
+- Known limit, not applied: bowel gas makes tissue paler in normalisation.
 - CNR: tumor against healthy kidney (the brief's "soft tissue and surrounding background").
 - Show histograms of the original and all six outputs.
 
