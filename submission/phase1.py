@@ -322,8 +322,8 @@ def results_tab(fig, sample, image, table):
     """Step 4: where CNR is measured on this slice, and the scores over all test slices."""
     axes = fig.subplot_mosaic([["regions", "PSNR", "CNR"], ["table", "table", "table"]], height_ratios=[3, 1.4])
     picture(axes["regions"], image, "Where CNR is measured:\ntumor (red) vs healthy kidney (blue)")
-    axes["regions"].contour(sample["tumor"], levels=[0.5], colors="red")
     axes["regions"].contour(sample["kidney"] & ~sample["tumor"], levels=[0.5], colors="blue")
+    axes["regions"].contour(sample["tumor"], levels=[0.5], colors="red")   # last, so the shared border shows red
     for score in ("PSNR", "CNR"):
         rows = table.dropna(subset=[score])
         ax = axes[score]
