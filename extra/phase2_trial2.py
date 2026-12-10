@@ -36,8 +36,39 @@ from skimage.segmentation import watershed
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import phase2_trial  # noqa: E402
 from phase2_trial import (AREAS, CLASSES, CLOSE_R, KIDNEY_PCT, OPEN_R, TOLERANCE, clean,  # noqa: E402
-                          keep_one, phase1, search_area, self_check, strategy_a, strategy_b)
+                          phase1, search_area, self_check, strategy_a, strategy_b)
+from skimage.measure import label  # noqa: E402
+
+# Which blob every method keeps at its last step. "contact" is the real rule (longest border with bright
+# kidney). The others are a DIAGNOSTIC only, run after the settings are chosen: "nearest" = the blob nearest
+# A's seed, "largest" = the biggest blob, "best" = the blob that matches the doctors' tumour best (uses the
+# ground truth, so it is an upper limit, never a method).
+# Kept on the phase2_trial module so every copy of this file in a worker process shares the same one.
+PICK = phase2_trial.__dict__.setdefault("PICK", {"how": "contact", "seed": None, "tumor": None})
+
+
+def keep_one(mask, kidney_bright):
+    how = PICK["how"]
+    if how == "contact" or (how == "nearest" and PICK["seed"] is None):
+        return _contact(mask, kidney_bright)
+    parts = label(mask)
+    if parts.max() == 0:
+        return mask
+    ids = range(1, parts.max() + 1)
+    if how == "largest":
+        best = np.argmax(np.bincount(parts.ravel())[1:])
+    elif how == "nearest":
+        far = ndi.distance_transform_edt(~PICK["seed"])
+        best = np.argmin([far[parts == i].min() for i in ids])
+    else:
+        best = np.argmax([(parts == i)[PICK["tumor"]].sum() / ((parts == i).sum() + PICK["tumor"].sum()) for i in ids])
+    return parts == best + 1
+
+
+_contact = phase2_trial.__dict__.setdefault("_contact", phase2_trial.keep_one)   # the original rule, saved once
+phase2_trial.keep_one = keep_one                                                  # A and B (trial 1 code) use it too
 
 OUT = HERE / "phase2_trial2_results"
 CACHE = HERE / "raw_downloads" / "trial2_candidates"
@@ -56,6 +87,8 @@ SIGMA = [1, 2, 3]             # G: Canny's Gaussian sigma (skimage default hyste
 SPLIT_STD = [5, 10, 20]       # H: a block is split while its grey spread is above this (added before H's results)
 MERGE_DIFF = [10, 20, 30]     # H: a neighbour block joins if its mean is this close to the region's mean
 TEX_TOL = [3, 6, 12]          # K: local-std difference allowed from the seed (added before I-K results)
+EXCLUDE = [107]               # new set: 107 is a test patient of the current set, so it is left out
+LEVELS = LEVELS[:1] if "nosmooth" in sys.argv else LEVELS    # nosmooth: only "no extra smoothing"
 ONLY = next((a[5:] for a in sys.argv if a.startswith("only=")), "")
 MARGIN = 15                   # crop around the search area (speed only; the result is the same)
 
@@ -249,6 +282,7 @@ def strategy_h(image, area, bright, a_mask, split_std, merge_diff, open_r, close
 def segment(d, job, a_cache):
     """job = (algorithm, settings, A settings for the seed/markers/zone or None)."""
     algo, p, a = job
+    PICK["seed"] = None                                   # no seed left over from the previous job or slice
     if algo == "A":
         sm, zone, k, o, c = p
         return strategy_a(d["images"][sm], d["areas"][zone], d["bright"], k, o, c)
@@ -263,8 +297,11 @@ def segment(d, job, a_cache):
     if algo == "F":
         sm, w, side, o, c = p
         return strategy_f(d["images"][sm], area, d["bright"], w, side, o, c)
-    if a not in a_cache:
+    if a not in a_cache:                                  # A's own seed always uses the real rule
+        how, PICK["how"] = PICK["how"], "contact"
         a_cache[a] = strategy_a(d["images"][a_sm], area, d["bright"], a_k, a_o, a_c)
+        PICK["how"] = how
+    PICK["seed"] = deepest(a_cache[a]) if a_cache[a].any() else None
     sm, value, o, c = p
     fn = {"B": strategy_b, "C": strategy_c, "E": strategy_e, "G": strategy_g, "H": strategy_h, "J": strategy_j, "K": strategy_k}[algo]
     if algo in "HJK":                                    # two settings packed in one tuple
@@ -273,7 +310,8 @@ def segment(d, job, a_cache):
 
 
 def run_slice(args):
-    d, jobs = args
+    d, jobs, how = args
+    PICK.update(how=how, tumor=d["tumor"])
     a_cache = {}
     out = []
     for job in jobs:
@@ -283,9 +321,9 @@ def run_slice(args):
     return out
 
 
-def run(pool, data, jobs):
+def run(pool, data, jobs, how="contact"):
     """Dice and IoU array, shape (slices, jobs, 2)."""
-    return np.array(pool.map(run_slice, [(d, jobs) for d in data]))
+    return np.array(pool.map(run_slice, [(d, jobs, how) for d in data]))
 
 
 def first_best(jobs, scores):
@@ -314,6 +352,7 @@ def load_set(name):
     if name == "current":                                   # dict(): npz files cannot go to worker processes
         return [dict(s) for s in phase1.load_slices()], [dict(s) for s in phase1.load_slices(test=True)]
     picked = pd.read_csv(OUT / "new_image_set.csv")
+    picked = picked[~picked["case"].isin(EXCLUDE)]
     load = lambda split: [dict(np.load(CACHE / f"case_{r.case:05d}_z{r.z:03d}.npz"))
                           for r in picked[picked["split"] == split].itertuples()]
     return load("train"), load("test")
@@ -336,16 +375,55 @@ def stats(scores):
             ">=0.75": f"{(d >= 0.75).sum()}/{len(d)}"}
 
 
+def diagnostic(pool, set_name, chosen, train, test, train_final, test_final):
+    """Same chosen settings, only the last 'keep one blob' step changed (see PICK). Mean Dice per rule."""
+    final = list(chosen.values())
+    rows = {"kept by kidney contact (the method)": (train_final, test_final)}
+    for how, name in (("nearest", "blob nearest A's seed"), ("largest", "largest blob"),
+                      ("best", "best blob [uses ground truth: upper limit]")):
+        rows[name] = (run(pool, train, final, how), run(pool, test, final, how))
+    table = pd.DataFrame({f"{algo} {split}": {name: sc[i][:, k, 0].mean() for name, sc in rows.items()}
+                          for k, (_, algo) in enumerate(chosen) for i, split in enumerate(("train", "test"))})
+    table.to_csv(OUT / f"blob_diagnostic_{set_name}.csv")
+    print(table.round(3).to_string())
+
+
+def montage(set_name, chosen, train_final, test):
+    """Every 3rd test slice (fixed rule), for the method with the best mean TRAINING Dice."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    k = int(np.argmax(train_final[:, :, 0].mean(axis=0)))
+    (level, algo), job = list(chosen.items())[k]
+    picks = list(range(0, len(test), 3))
+    fig, axes = plt.subplots(1, len(picks), figsize=(3.2 * len(picks), 3.6))
+    PICK["how"] = "contact"
+    for ax, i in zip(np.atleast_1d(axes), picks):
+        d = test[i]
+        m = segment(d, job, {})
+        score = 2 * (m & d["tumor"]).sum() / (m.sum() + d["tumour_px"])
+        ax.imshow(d["images"]["none"], cmap="gray", vmin=0, vmax=255)
+        for mask, colour in ((d["areas"][job[2][1] if job[2] else job[1][1]], "yellow"), (d["tumor"], "lime"), (m, "red")):
+            if mask.any():
+                ax.contour(mask, levels=[0.5], colors=colour, linewidths=1)
+        ax.set_title(f"case {d['case']} z{d['z']}  Dice {score:.2f}", fontsize=8)
+        ax.axis("off")
+    fig.suptitle(f"{set_name} set, test slices, method {algo}: ours red, doctors' tumour green, search area yellow")
+    fig.tight_layout()
+    fig.savefig(OUT / f"montage_test_{set_name}.png", dpi=110)
+
+
 def main():
     self_check()
     OUT.mkdir(exist_ok=True)
     summary, per_slice = [], []
     with Pool(12) as pool:
-        for set_name in [a for a in sys.argv[1:] if "=" not in a] or ["current"]:   # "new" only if the current set fails (user's order)
+        for set_name in [a for a in sys.argv[1:] if "=" not in a and a != "nosmooth"] or ["current"]:   # "new" only if the current set fails (user's order)
             train_raw, test_raw = load_set(set_name)
             train = pool.map(prepare, train_raw)
             print(f"[{set_name}] {len(train)} training slices prepared", flush=True)
-            a_jobs = [("A", p, None) for p in product(SMOOTH, AREAS, CLASSES, OPEN_R, CLOSE_R)]
+            smooths = sorted({s for _, lst in LEVELS for s in lst}, key=SMOOTH.index)
+            a_jobs = [("A", p, None) for p in product(smooths, AREAS, CLASSES, OPEN_R, CLOSE_R)]
             a_scores = run(pool, train, a_jobs)
             chosen, other = {}, {}
             for level, smooth_list in LEVELS:
@@ -374,9 +452,13 @@ def main():
                     per_slice += [{"image set": set_name, "smoothing": level, "algorithm": algo, "split": split,
                                    "case": d["case"], "z": d["z"], "dice": sc[i, k, 0], "iou": sc[i, k, 1]}
                                   for i, d in enumerate(data)]
+            if set_name != "current":
+                diagnostic(pool, set_name, chosen, train, test, train_final, test_final)
+                montage(set_name, chosen, train_final, test)
+    tag = "".join(f"_{a}" for a in sys.argv[1:] if a not in ("current",)).replace("only=", "").replace("=", "")
     table = pd.DataFrame(summary)
-    table.to_csv(OUT / f"summary{'_' + ONLY if ONLY else ''}.csv", index=False)
-    pd.DataFrame(per_slice).to_csv(OUT / f"per_slice{'_' + ONLY if ONLY else ''}.csv", index=False)
+    table.to_csv(OUT / f"summary{tag}.csv", index=False)
+    pd.DataFrame(per_slice).to_csv(OUT / f"per_slice{tag}.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_colwidth", 90):
         print(table.to_string(float_format=lambda v: f"{v:.3f}"))
 

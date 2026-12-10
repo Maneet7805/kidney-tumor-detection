@@ -11,7 +11,8 @@ measurement.
 
 **No method reaches a mean Dice of 0.75.** The best test mean Dice is about **0.28-0.29**, up from 0.04-0.05 in
 trial 1. If we choose honestly, by training Dice, the winner is **H, region splitting and merging, with no extra
-smoothing**: training 0.285, test 0.275.
+smoothing**: training 0.285, test 0.275. A "visible tumours only" image set did not help either (best test 0.28),
+because our kidney search area misses about half of the tumour on those new patients (see "Lever 1 trial").
 
 ## All methods, existing 72 slices (`all_methods_current_12.csv`)
 
@@ -58,6 +59,46 @@ not a set of "almost right" results.
      visible tumours would probably raise the mean, but on its own it would still not reach 0.75. A second
      problem remains: the method often picks the wrong blob in the search area, or leaks into the kidney.
 
+## Lever 1 trial: the "visible" image set (run after everything above failed)
+
+This is a trial inside `extra/` only; `submission/` and its data are unchanged. Patients: the 12 with 6 visible
+slices (CNR ≥ 1), **minus case 107** (a current test patient). That leaves training 56, 60, 163, 178, 203, 293,
+418, 450 (48 slices) and test 114, 257, 575 (18 slices). There was no extra smoothing. The same rules apply:
+lists fixed first, settings chosen on training, test run once.
+Files: `summary_new_nosmooth_BEFGHK.csv`, `per_slice_new_nosmooth_BEFGHK.csv`, `blob_diagnostic_new.csv`,
+`montage_test_new.png`.
+
+| Method | Train mean Dice | Test mean Dice | Test median Dice | Test slices ≥ 0.75 |
+|---|---|---|---|---|
+| A Multi-Otsu | 0.159 | 0.262 | 0.102 | 3/18 |
+| B seeded region growing | 0.180 | 0.235 | 0.000 | 3/18 |
+| E region growing vs running mean | 0.165 | 0.250 | 0.078 | 3/18 |
+| F texture (best on training) | **0.188** | **0.280** | 0.122 | 2/18 |
+| G Canny + region filling | 0.162 | 0.230 | 0.000 | 2/18 |
+| H split and merge | 0.186 | 0.238 | 0.000 | 3/18 |
+| K = B + texture | 0.180 | 0.250 | 0.105 | 3/18 |
+
+**Visible tumours did NOT help.** Training is lower than on the current set (about 0.16-0.19), and test is about
+the same (0.23-0.28).
+
+**Is the wrong blob the main loss? No.** `blob_diagnostic_new.csv` uses the same settings and changes only
+which blob is kept at the end:
+
+| Kept blob | A train / test | B | E | F | H | K |
+|---|---|---|---|---|---|---|
+| kidney contact (the method) | 0.16 / 0.26 | 0.18 / 0.24 | 0.17 / 0.25 | 0.19 / 0.28 | 0.19 / 0.24 | 0.18 / 0.25 |
+| nearest A's seed | 0.16 / 0.26 | 0.17 / 0.25 | 0.16 / 0.25 | 0.19 / 0.28 | 0.16 / 0.25 | 0.18 / 0.25 |
+| largest | 0.09 / 0.26 | 0.13 / 0.24 | 0.17 / 0.25 | 0.12 / 0.27 | 0.14 / 0.24 | 0.18 / 0.25 |
+| best possible [uses ground truth, upper limit] | 0.27 / 0.40 | 0.20 / 0.25 | 0.17 / 0.25 | 0.21 / 0.32 | 0.21 / 0.30 | 0.18 / 0.25 |
+
+Even a perfect choice of blob would reach only about 0.2-0.4.
+
+**The real loss on this set is our kidney search area.** It was designed on the old 12 patients (where it covered
+96-98% of the tumour). On the new patients the tight area covers a **median of only 47%** of the tumour: 0-11% for
+cases 56, 60, 178 and 203, and 97-100% for 163, 257 and 293. The montage shows this. On case 114 the area fits and
+F scores 0.81. On 257 the area is a huge block of bowel or liver. On 575 z129 the area lies next to the tumour,
+not on it. The search area is the next thing to fix, more than the segmentation method.
+
 ## Risks and points to check with the group
 
 - **Watershed (C)** is used by the partner (Tumor B) and by Kidney 2. It is reported here only as a fallback.
@@ -72,8 +113,8 @@ not a set of "almost right" results.
 
 ## What was skipped or fixed
 
-- The methods were NOT run on the new image set (the user's order: no data change unless everything fails).
-  Running it is now the next decision.
+- At first the methods were not run on the new image set (the user's order). They were run later as a trial
+  (section "Lever 1 trial"), with no extra smoothing, and without C, D, I or J.
 - G was first run with a faulty Canny input (a 0-255 float picture, which made 2.5x too many edge pixels). That
   was fixed, and G was rerun. The G rows in `summary.csv` / `per_slice.csv` are the faulty run; use
   `all_methods_current_12.csv` and `summary_GIJK.csv`.
