@@ -144,6 +144,27 @@ Chan-Vese, a method we would need permission for, does no better than the taught
 texture as the kidney around it (CNR median 0.49, see the diagnosis). No grey-level method can separate them
 reliably, even inside the right kidney. Only patients like 102, where the tumour is clearly darker, work well.
 
+## Same check on the visible set (DIAGNOSTIC, uses ground truth)
+
+Visible set (11 patients, no 107; 48 training / 18 test slices), no extra smoothing. The search area is the
+doctors' kidney+tumour mask. Settings were re-chosen on training and the test was run once.
+File: `summary_new_nosmooth_doctorsarea_EFHKL.csv`.
+
+| Method | Train mean Dice | Train median | Test mean Dice | Test median | Test slices ≥ 0.75 |
+|---|---|---|---|---|---|
+| A Multi-Otsu | 0.576 | 0.806 | **0.641** | 0.693 | 8/18 |
+| E region growing vs running mean | 0.594 | 0.892 | 0.586 | 0.610 | 8/18 |
+| F texture | 0.321 | 0.101 | 0.153 | 0.000 | 2/18 |
+| H split and merge | 0.589 | 0.850 | 0.538 | 0.451 | 8/18 |
+| K = B + texture | **0.602** | 0.890 | 0.568 | 0.467 | 8/18 |
+| L Chan-Vese (needs approval) | 0.485 | 0.532 | 0.429 | 0.347 | 6/18 |
+
+**Plain answer:** a visible tumour plus a perfect search area is the first combination that works on most slices.
+The training median is 0.8-0.9, but the mean is pulled down by slices that fail completely. The best test mean
+is still **0.64 (A), below 0.75**. The rule was "build our own search area only if some method reaches 0.75
+here", so that step was not done. Our own area could only do worse than the doctors' mask. For comparison, with
+our current area these methods score 0.23-0.28 on the same set.
+
 ## Risks and points to check with the group
 
 - **Watershed (C)** is used by the partner (Tumor B) and by Kidney 2. It is reported here only as a fallback.

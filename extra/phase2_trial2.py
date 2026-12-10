@@ -487,7 +487,7 @@ def main():
                     per_slice += [{"image set": set_name, "smoothing": level, "algorithm": algo, "split": split,
                                    "case": d["case"], "z": d["z"], "dice": sc[i, k, 0], "iou": sc[i, k, 1]}
                                   for i, d in enumerate(data)]
-            if set_name != "current":
+            if set_name != "current" and not DOCTORS:            # keep the files of the real-area run
                 diagnostic(pool, set_name, chosen, train, test, train_final, test_final)
                 montage(set_name, chosen, train_final, test)
     tag = "".join(f"_{a}" for a in sys.argv[1:] if a not in ("current",)).replace("only=", "").replace("=", "")
