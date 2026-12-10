@@ -1,6 +1,6 @@
 """Phase 1: image enhancement of kidney CT slices (KiTS23), tumor.
 
-Run from this folder:  python phase1.py              (results and figures, about 2 minutes)
+Run from this folder:  python phase1.py              (results, then a window with one tab per step)
                        python phase1.py --settings   (also redo the settings comparison, about 20 minutes)
 
 1. Normalise each raw slice to an 8-bit picture.
@@ -11,11 +11,14 @@ Run from this folder:  python phase1.py              (results and figures, about
 The tumor and kidney masks are only used to measure results, never as an input to a method.
 """
 import sys
+import tkinter as tk
 from itertools import product
 from pathlib import Path
+from tkinter import ttk
 
 import cv2
-import matplotlib.pyplot as plt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 from scipy import ndimage as ndi
@@ -249,26 +252,21 @@ def compare_methods(slices, images):
     return table, per_slice
 
 
-# ---------- Figures ----------
+# ---------- The Phase 1 window: one tab per step of the brief ----------
 
-def save(fig, name, show=False):
-    fig.tight_layout()
-    fig.savefig(RESULTS / f"{name}.png", dpi=100)
-    if not show:
-        plt.close(fig)
+def picture(ax, image, title, scale=None):
+    """A grey picture; 8-bit pictures use the fixed 0-255 scale so they can be compared."""
+    scale = scale or ((0, 255) if image.dtype == np.uint8 else (None, None))
+    ax.imshow(image, cmap="gray", vmin=scale[0], vmax=scale[1])
+    ax.set_title(title, fontsize=10)
+    ax.axis("off")
 
 
-def show_pictures(rows, name, show=False):
-    """A grid of grey pictures; rows is a list of lists of (picture, title)."""
-    fig, axes = plt.subplots(len(rows), max(map(len, rows)), squeeze=False,
-                             figsize=(3.2 * max(map(len, rows)), 3.4 * len(rows)))
-    for ax in axes.flat:
-        ax.axis("off")
-    for axes_row, row in zip(axes, rows):
-        for ax, (picture, title) in zip(axes_row, row):
-            ax.imshow(picture, cmap="gray", **({"vmin": 0, "vmax": 255} if picture.dtype == np.uint8 else {}))
-            ax.set_title(title, fontsize=10)
-    save(fig, name, show)
+def histogram(ax, values, title, unit="Grey level"):
+    ax.hist(values, bins=256)
+    ax.set_title(title, fontsize=10)
+    ax.set_xlabel(unit)
+    ax.set_ylabel("Pixels")
 
 
 def close_up(sample):
@@ -277,86 +275,143 @@ def close_up(sample):
     return np.s_[max(row - 60, 0):row + 60, max(col - 60, 0):col + 60]
 
 
-def file_name(text):
-    return text.lower().replace(" ", "_").replace("-", "_")
+def scores_text(per_slice, sample, name):
+    """This slice's PSNR and CNR for one method, as a short line."""
+    row = per_slice[(per_slice["case"] == int(sample["case"])) & (per_slice["slice"] == int(sample["z"]))
+                    & (per_slice["Method"] == name)].iloc[0]
+    contrast = "n/a (region too small)" if np.isnan(row["CNR"]) else f"{row['CNR']:.2f}"
+    return f"PSNR {row['PSNR']:.1f} dB, CNR {contrast}"
 
 
-def show_normalisation(slices):
-    """One slice of each training patient, before and after normalisation."""
-    first = {}
-    for s in slices:
-        first.setdefault(int(s["case"]), s["raw"])
-    fig, axes = plt.subplots(4, 4, figsize=(12, 12))
-    for (case, raw), before, after in zip(first.items(), axes.flat[0::2], axes.flat[1::2]):
-        before.imshow(raw, cmap="gray")
-        before.set_title(f"Case {case}: raw")
-        after.imshow(to_grey(raw), cmap="gray", vmin=0, vmax=255)
-        after.set_title(f"Case {case}: normalised")
-    for ax in axes.flat:
-        ax.axis("off")
-    save(fig, "normalisation")
+def normalisation_tab(fig, sample, image):
+    """Step 1: the raw slice, the body the stretch is measured in, and the result."""
+    raw, body = sample["raw"], body_mask(sample["raw"])
+    low, high = np.percentile(raw[body], [1, 99.7])
+    axes = fig.subplots(2, 3)
+    picture(axes[0, 0], raw, "Raw slice (scanner values)")
+    picture(axes[0, 1], body, "Body, found with Otsu")
+    picture(axes[0, 2], image, "Normalised to 0-255")
+    histogram(axes[1, 0], raw[body], "Raw values inside the body", "Raw value (scanner units)")
+    for value in (low, high):
+        axes[1, 0].axvline(value, color="red")
+    axes[1, 1].axis("off")
+    histogram(axes[1, 2], image[body], "Normalised values inside the body")
+    fig.suptitle(f"Step 1, normalisation: the body's 1st percentile ({low:.0f}) becomes 0 and its "
+                 f"99.7th ({high:.0f}) becomes 255 (red lines)")
 
 
-def show_settings(sample):
-    """Close-ups showing what each setting does, changing one at a time from the values in use."""
-    image, zoom = to_grey(sample["raw"]), close_up(sample)
-    for name, choices in CHOICES.items():
-        rows = [[(image[zoom], "Original")] +
-                [(METHODS[name](image, **{key: v}, **({"window": 0} if key == "sigma" else {}))[zoom], f"{key} = {v}")
-                 for v in values]
-                for key, values in choices.items()]
-        show_pictures(rows, f"settings_{file_name(name)}")
+def comparison_tab(fig, sample, image, per_slice, names, below, question):
+    """Steps 2 and 3: the normalised input and two methods on top; below, what they are judged by."""
+    pictures = [(image, "Normalised (input)", "")] + [
+        (METHODS[name](image), name, "\n" + scores_text(per_slice, sample, name)) for name in names]
+    spectrum = log_spectrum(image)
+    same_scale = (spectrum.min(), spectrum.max())   # one scale for all three, so darker = removed
+    axes = fig.subplots(2, 3)
+    for top, bottom, (output, name, scores) in zip(axes[0], axes[1], pictures):
+        picture(top, output, name + scores)
+        if below == "close-up":
+            picture(bottom, output[close_up(sample)], f"{name}: tumor close-up")
+        elif below == "histogram":
+            histogram(bottom, output[body_of(image)], f"{name}: histogram")
+        else:
+            picture(bottom, log_spectrum(output), f"{name}: log spectrum", same_scale)
+    fig.suptitle(question)
 
 
-def show_methods(slices, images):
-    """Before and after for every method, then all six side by side for each test patient."""
-    sample, image = slices[0], images[0]
-    zoom = close_up(sample)
-    for name, method in METHODS.items():
-        output = method(image)
-        show_pictures([[(image, "Original"), (output, name)],
-                       [(image[zoom], "Original, close-up"), (output[zoom], f"{name}, close-up")]],
-                      file_name(name))
-    rows, seen = [], set()
-    for s, image in zip(slices, images):
-        if int(s["case"]) not in seen:
-            seen.add(int(s["case"]))
-            rows.append([(image, f"Case {int(s['case'])}: original")] +
-                        [(method(image), name) for name, method in METHODS.items()])
-    show_pictures(rows, "six_methods", show=True)
-
-
-def show_histograms(image):
-    """Histogram of the body pixels before and after every method."""
-    inside = body_of(image)
-    outputs = {"Original": image, **{name: method(image) for name, method in METHODS.items()}}
-    fig, axes = plt.subplots(2, 4, figsize=(16, 7), sharex=True)
-    for ax, (name, output) in zip(axes.flat, outputs.items()):
-        ax.bar(range(256), np.bincount(output[inside], minlength=256), width=1)
-        ax.set_title(name)
-        ax.set_xlabel("Grey level")
-        ax.set_ylabel("Pixels")
-    axes.flat[-1].axis("off")
-    save(fig, "histograms")
-
-
-def show_spectra(image):
-    """The picture and its log spectrum: original and after the two frequency filters."""
-    pictures = [(image, "Original"), (butterworth(image), "Butterworth low-pass"), (homomorphic(image), "Homomorphic")]
-    show_pictures([pictures, [(log_spectrum(p), f"Spectrum: {title}") for p, title in pictures]], "spectra")
-
-
-def show_scores(table):
-    """Bar charts of the comparison table."""
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    for ax, score in zip(axes, ["PSNR", "CNR"]):
+def results_tab(fig, sample, image, table):
+    """Step 4: where CNR is measured on this slice, and the scores over all test slices."""
+    axes = fig.subplot_mosaic([["regions", "PSNR", "CNR"], ["table", "table", "table"]], height_ratios=[3, 1.4])
+    picture(axes["regions"], image, "Where CNR is measured:\ntumor (red) vs healthy kidney (blue)")
+    axes["regions"].contour(sample["tumor"], levels=[0.5], colors="red")
+    axes["regions"].contour(sample["kidney"] & ~sample["tumor"], levels=[0.5], colors="blue")
+    for score in ("PSNR", "CNR"):
         rows = table.dropna(subset=[score])
-        ax.bar(rows["Method"], rows[score])
-        ax.set_title(f"Mean {score} on the test slices (higher is better)")
+        ax = axes[score]
+        ax.bar_label(ax.bar(rows["Method"], rows[score]), fmt="%.2f", fontsize=8)
+        ax.set_title(f"Mean {score} on the test slices (higher is better)", fontsize=10)
         ax.set_ylabel("PSNR (dB)" if score == "PSNR" else "CNR")
-        ax.tick_params(axis="x", rotation=35)
-        plt.setp(ax.get_xticklabels(), ha="right")
-    save(fig, "scores", show=True)
+        ax.tick_params(axis="x", rotation=35, labelsize=8)
+        for label in ax.get_xticklabels():
+            label.set_horizontalalignment("right")
+    axes["table"].axis("off")
+    cells = axes["table"].table(cellText=table.round(3).astype(object).fillna("-").values, cellLoc="center",
+                                colLabels=[c if c != "Score" else "Score (mean of PSNR and CNR rank)"
+                                           for c in table.columns], loc="center")
+    cells.auto_set_font_size(False)   # otherwise matplotlib shrinks the text until it is unreadable
+    cells.set_fontsize(10)
+    fig.suptitle(f"Step 4, validation on all {table.attrs['slices']} test slices "
+                 f"(table best first): best method = {table['Method'].iloc[0]}")
+
+
+def make_tabs(table, per_slice):
+    """Tab name -> function that draws it for one slice. In the brief's order."""
+    return {
+        "1. Normalisation": normalisation_tab,
+        "2. Noise filtering": lambda fig, s, image: comparison_tab(
+            fig, s, image, per_slice, ["Gaussian", "Anisotropic diffusion"], "close-up",
+            "Step 2, noise filtering: which removes noise without blurring the tumor edge?"),
+        "3. Contrast": lambda fig, s, image: comparison_tab(
+            fig, s, image, per_slice, ["Histogram equalisation", "CLAHE"], "histogram",
+            "Step 2, contrast: how histogram equalisation and CLAHE spread the greys"),
+        "4. Frequency": lambda fig, s, image: comparison_tab(
+            fig, s, image, per_slice, ["Butterworth low-pass", "Homomorphic"], "spectrum",
+            "Step 3, frequency domain: the log spectrum before and after each filter"),
+        "5. Results": lambda fig, s, image: results_tab(fig, s, image, table),
+    }
+
+
+def save_tabs(tabs, sample, image):
+    """Every tab as a PNG for the report, always for the first test slice (a fixed rule)."""
+    for number, (name, draw) in enumerate(tabs.items(), 1):
+        fig = Figure(figsize=(16, 9), layout="constrained")
+        draw(fig, sample, image)
+        fig.savefig(RESULTS / f"tab{number}_{name.split('. ')[1].lower().replace(' ', '_')}.png", dpi=100)
+
+
+def show_window(tabs, slices, images):
+    """One window, one tab per step; Previous/Next moves every tab to another test slice."""
+    root = tk.Tk()
+    root.title("Phase 1: image enhancement (tumor)")
+    root.state("zoomed")
+    bar = ttk.Frame(root)
+    bar.pack(fill="x")
+    notebook = ttk.Notebook(root)
+    notebook.pack(fill="both", expand=True)
+    canvases = []
+    for name in tabs:
+        frame = ttk.Frame(notebook)
+        notebook.add(frame, text=name)
+        canvas = FigureCanvasTkAgg(Figure(layout="constrained"), frame)
+        canvas.get_tk_widget().pack(fill="both", expand=True)
+        canvases.append(canvas)
+    caption = ttk.Label(bar)
+    current, outdated = [0], set()
+
+    def draw_open_tab(event=None):
+        """Only the tab on screen is drawn; the others wait until they are opened."""
+        number = notebook.index("current")
+        if number in outdated:
+            canvas = canvases[number]
+            canvas.figure.clear()
+            list(tabs.values())[number](canvas.figure, slices[current[0]], images[current[0]])
+            canvas.draw()
+            outdated.discard(number)
+
+    def show(step):
+        current[0] = (current[0] + step) % len(slices)
+        sample = slices[current[0]]
+        caption.config(text=f"Test image {current[0] + 1} of {len(slices)}: "
+                            f"case {int(sample['case'])}, slice {int(sample['z'])}")
+        outdated.update(range(len(canvases)))
+        draw_open_tab()
+
+    notebook.bind("<<NotebookTabChanged>>", draw_open_tab)
+
+    ttk.Button(bar, text="< Previous image", command=lambda: show(-1)).pack(side="left")
+    caption.pack(side="left", padx=20)
+    ttk.Button(bar, text="Next image >", command=lambda: show(1)).pack(side="left")
+    show(0)
+    root.mainloop()
 
 
 def save_test_images(slices, images):
@@ -389,14 +444,11 @@ def main():
     print("\nBest method:", table["Method"].iloc[0])
 
     save_test_images(test, test_images)
-    show_normalisation(training)
-    show_settings(training[0])
-    show_methods(test, test_images)
-    show_histograms(test_images[0])
-    show_spectra(test_images[0])
-    show_scores(table)
-    plt.show()
-
+    table.attrs["slices"] = len(test)
+    tabs = make_tabs(table, per_slice)
+    save_tabs(tabs, test[0], test_images[0])
+    print(f"\nSaved: tables, test images and one PNG per tab in {RESULTS}")
+    show_window(tabs, test, test_images)
 
 if __name__ == "__main__":
     main()

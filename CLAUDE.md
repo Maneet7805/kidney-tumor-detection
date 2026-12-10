@@ -23,6 +23,9 @@ not notebooks.
 - One fixed value per setting for all images. Never tune on test slices.
 - Verify every formula once (second source or hand calculation) and note it.
 - Never pick images or settings to inflate results; state every selection rule.
+- Every changeable setting in every phase is compared on training slices first; keep one fixed value and log it.
+- Phase 2 settings: value lists fixed before looking at results, tried on training slices only, chosen by
+  highest mean Dice, exact tie to the smaller or milder setting (see `../roadmap.md`).
 - Do not code a phase before its walkthrough and plan are agreed (see the roadmap). Commit locally; push only when told.
 
 ## Phase 1 conventions (in `phase1.py`)
