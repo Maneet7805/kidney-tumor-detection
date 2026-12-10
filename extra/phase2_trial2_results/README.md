@@ -68,13 +68,13 @@ check). Different categories. H and H+K are not part of the final pair.
 |---|---|---|---|
 | Area: opening radius | 3, 5, 8 px | 5 | Bowel loops and links between organs are a few px thick; 8 px starts to erode a small kidney. |
 | Area: bright cut | body 97th, 99.5th percentile | 97 | Above it is bone or dense contrast; the spine finder uses 97 as its bone level. |
-| Area: size limit | 25%, 35% of the body | 35% | The liver is bigger than this; the largest tumours here reach about 20%. |
+| Area: size limit | 25%, 35% of the body | 35% | A cut-off between a large tumour mass and the liver, which fills much of the upper abdomen (not measured). |
 | Area: pick per side | nearest kidney spot, largest, most circular, area x circularity | nearest | Position (anatomy) or shape (Ch. 10-11); the standard simple descriptors. |
 | Area: dilation | 0, 5, 10, 15 px | 0 | Small margins in case the area cuts the tumour edge. |
 | A: classes | 2, 3, 4 | 2 | Tumour vs kidney vs fat; more classes split a uniform tumour. |
 | A and K: opening radius | 1, 2, 3 px | A 1, K 1 | Removes specks of 1-3 px noise without eating the tumour edge. |
 | A and K: closing radius | 2, 4 px | A 4, K 2 | Joins small gaps inside the tumour. |
-| K: grey tolerance | 10, 20, 30, 40 grey levels | 10 | The spread of grey inside a tumour on a 0-255 picture is about 10-30. |
+| K: grey tolerance | 10, 20, 30, 40 grey levels | 10 | From strict to loose on a 0-255 picture (same list as trial 1); not measured per tumour. |
 | K: texture window | 5, 9, 15 px | 15 | From fine to coarse texture, all smaller than the tumours here. |
 | K: texture tolerance | 3, 6, 12 (local std) | 12 | Local std of tumour vs healthy tissue differs by a few grey levels. |
 | Last step: blob rule | kidney contact, largest, most circular, area x circularity | largest | One of the four simple rules; no ground truth. |
