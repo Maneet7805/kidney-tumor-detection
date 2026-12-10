@@ -384,7 +384,7 @@ def grids(a_choice, smooth_list):
 def load_set(name):
     if name == "current":                                   # dict(): npz files cannot go to worker processes
         return [dict(s) for s in phase1.load_slices()], [dict(s) for s in phase1.load_slices(test=True)]
-    picked = pd.read_csv(OUT / "new_image_set.csv")
+    picked = pd.read_csv(OUT / ("new_image_set.csv" if name == "new" else f"new_image_set_{name}.csv"))
     picked = picked[~picked["case"].isin(EXCLUDE)]
     load = lambda split: [dict(np.load(CACHE / f"case_{r.case:05d}_z{r.z:03d}.npz"))
                           for r in picked[picked["split"] == split].itertuples()]

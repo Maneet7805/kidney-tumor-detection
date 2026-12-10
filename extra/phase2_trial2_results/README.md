@@ -165,6 +165,27 @@ is still **0.64 (A), below 0.75**. The rule was "build our own search area only 
 here", so that step was not done. Our own area could only do worse than the doctors' mask. For comparison, with
 our current area these methods score 0.23-0.28 on the same set.
 
+## Stricter visibility (CNR ≥ 1.5 / ≥ 2.0), upper-bound check (DIAGNOSTIC, uses ground truth)
+
+Only the 48 downloaded cases, case 107 out. The rule, written first (`phase2_visibility_sets.py`): up to 6
+passing slices per patient (largest tumour, same gap rule), keep a patient with at least 4, and make every 4th
+patient a test patient. The search area is the doctors' mask, there is no extra smoothing, and settings were
+re-chosen on training with the test run once. Files: `visibility_sets.txt`, `new_image_set_cnr15.csv`,
+`summary_cnr15_nosmooth_doctorsarea_BHKL.csv`.
+
+| Threshold | Patients | Slices (train / test) | Best test mean Dice (method) | Best train mean Dice |
+|---|---|---|---|---|
+| CNR ≥ 1.0 (earlier) | 11 | 48 / 18 | 0.64 (A) | 0.60 (K) |
+| CNR ≥ 1.5 | 8: train 56, 60, 114, 418, 450, 575; test 178, 587 | 34 / 10 | **0.74 (H)**, 7/10 slices ≥ 0.75 | 0.82 (K), 0.81 (H) |
+| CNR ≥ 2.0 | 0 (only 22 slices pass in all; no patient has 4) | - | not run | - |
+
+CNR ≥ 1.5 per method, test mean Dice: H 0.742, K 0.677, A 0.536, B 0.383, Chan-Vese 0.158.
+
+**Plain answer:** even with a perfect search area, the upper bound is about **0.74 on test and about 0.81 on
+training**. That is below the roughly 0.85 needed for a real (non-ground-truth) search area to have a chance at
+0.75. The test result also rests on only 2 patients (10 slices), so it is shaky. Stricter visibility cannot go
+further either: at CNR ≥ 2.0 no patient is left.
+
 ## Risks and points to check with the group
 
 - **Watershed (C)** is used by the partner (Tumor B) and by Kidney 2. It is reported here only as a fallback.
