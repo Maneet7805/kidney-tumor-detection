@@ -6,7 +6,8 @@ Run from this folder:  python phase1.py              (results, then a window wit
 1. Normalise each raw slice to an 8-bit picture.
 2. Six enhancement methods, each applied to that picture on its own (not one after another).
 3. Choose each method's settings on the training patients.
-4. Compare the six on the test patients with PSNR and CNR; the best one goes to Phase 2.
+4. Measure the six on the test patients with PSNR and CNR. No method is declared the winner: the
+   results are described per step, and slices where a method fails are analysed in the report.
 
 The tumor and kidney masks are only used to measure results, never as an input to a method.
 """
@@ -243,12 +244,12 @@ def compare_settings(slices, images):
 # ---------- Comparing the six methods (test patients) ----------
 
 def compare_methods(slices, images):
-    """Mean PSNR and CNR of the six methods, best first, with the unchanged picture as baseline."""
+    """Mean PSNR and CNR of the six methods in the brief's order, with the unchanged picture as baseline."""
     per_slice = pd.concat([evaluate(slices, images, method).assign(Method=name)
                            for name, method in METHODS.items()])
-    table = best_first(per_slice.groupby("Method")[["PSNR", "CNR"]].mean()).reset_index()
+    table = per_slice.groupby("Method")[["PSNR", "CNR"]].mean().reindex(list(METHODS)).reset_index()
     original = evaluate(slices, images, lambda image: image)
-    table.loc[len(table)] = ["Original (baseline)", np.nan, original["CNR"].mean(), np.nan]
+    table.loc[len(table)] = ["Original (baseline)", np.nan, original["CNR"].mean()]
     return table, per_slice
 
 
@@ -321,9 +322,10 @@ def comparison_tab(fig, sample, image, per_slice, names, below, question):
 def results_tab(fig, sample, image, table):
     """Step 4: where CNR is measured on this slice, and the scores over all test slices."""
     axes = fig.subplot_mosaic([["regions", "PSNR", "CNR"], ["table", "table", "table"]], height_ratios=[3, 1.4])
-    picture(axes["regions"], image, "Where CNR is measured:\ntumor (red) vs healthy kidney (blue)")
+    picture(axes["regions"], image, "Where CNR is measured (doctors' masks):\ntumor (green) vs healthy kidney (blue)")
     axes["regions"].contour(sample["kidney"] & ~sample["tumor"], levels=[0.5], colors="blue")
-    axes["regions"].contour(sample["tumor"], levels=[0.5], colors="red")   # last, so the shared border shows red
+    # green = ground truth, as in brief 7.2 (red is for detected masks); drawn last so its border is complete
+    axes["regions"].contour(sample["tumor"], levels=[0.5], colors="green")
     for score in ("PSNR", "CNR"):
         rows = table.dropna(subset=[score])
         ax = axes[score]
@@ -335,37 +337,36 @@ def results_tab(fig, sample, image, table):
             label.set_horizontalalignment("right")
     axes["table"].axis("off")
     cells = axes["table"].table(cellText=table.round(3).astype(object).fillna("-").values, cellLoc="center",
-                                colLabels=[c if c != "Score" else "Score (mean of PSNR and CNR rank)"
-                                           for c in table.columns], loc="center")
+                                colLabels=table.columns, loc="center")
     cells.auto_set_font_size(False)   # otherwise matplotlib shrinks the text until it is unreadable
     cells.set_fontsize(10)
-    fig.suptitle(f"Step 4, validation on all {table.attrs['slices']} test slices "
-                 f"(table best first): best method = {table['Method'].iloc[0]}")
+    fig.suptitle(f"Step 4, validation: mean PSNR and CNR over all {table.attrs['slices']} test slices")
 
 
 def make_tabs(table, per_slice):
     """Tab name -> function that draws it for one slice. In the brief's order."""
     return {
         "1. Normalisation": normalisation_tab,
-        "2. Noise filtering": lambda fig, s, image: comparison_tab(
+        "2a. Noise filtering": lambda fig, s, image: comparison_tab(
             fig, s, image, per_slice, ["Gaussian", "Anisotropic diffusion"], "close-up",
-            "Step 2, noise filtering: which removes noise without blurring the tumor edge?"),
-        "3. Contrast": lambda fig, s, image: comparison_tab(
+            "Step 2a, noise filtering: which removes noise without blurring the tumor edge?"),
+        "2b. Contrast": lambda fig, s, image: comparison_tab(
             fig, s, image, per_slice, ["Histogram equalisation", "CLAHE"], "histogram",
-            "Step 2, contrast: how histogram equalisation and CLAHE spread the greys"),
-        "4. Frequency": lambda fig, s, image: comparison_tab(
+            "Step 2b, contrast: how histogram equalisation and CLAHE spread the greys"),
+        "3. Frequency": lambda fig, s, image: comparison_tab(
             fig, s, image, per_slice, ["Butterworth low-pass", "Homomorphic"], "spectrum",
             "Step 3, frequency domain: the log spectrum before and after each filter"),
-        "5. Results": lambda fig, s, image: results_tab(fig, s, image, table),
+        "4. Validation": lambda fig, s, image: results_tab(fig, s, image, table),
     }
 
 
 def save_tabs(tabs, sample, image):
     """Every tab as a PNG for the report, always for the first test slice (a fixed rule)."""
-    for number, (name, draw) in enumerate(tabs.items(), 1):
+    for name, draw in tabs.items():
         fig = Figure(figsize=(16, 9), layout="constrained")
         draw(fig, sample, image)
-        fig.savefig(RESULTS / f"tab{number}_{name.split('. ')[1].lower().replace(' ', '_')}.png", dpi=100)
+        step, title = name.split(". ")
+        fig.savefig(RESULTS / f"step{step}_{title.lower().replace(' ', '_')}.png", dpi=100)
 
 
 def show_window(tabs, slices, images):
@@ -439,9 +440,8 @@ def main():
     table, per_slice = compare_methods(test, test_images)
     table.to_csv(RESULTS / "method_comparison.csv", index=False)
     per_slice.to_csv(RESULTS / "scores_per_slice.csv", index=False)
-    print("\nThe six methods on the test slices, best first")
+    print("\nThe six methods on the test slices (mean over all test slices)")
     print(table.round(4).to_string(index=False))
-    print("\nBest method:", table["Method"].iloc[0])
 
     save_test_images(test, test_images)
     table.attrs["slices"] = len(test)

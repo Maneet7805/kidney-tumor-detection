@@ -12,7 +12,7 @@ The plan and progress are in `../roadmap.md`. This file is only instructions for
 ## Code style
 Simple, short, reads top to bottom, one small function per job, library functions where they exist.
 Every number has a written reason or says plainly that it was not tuned. Results: one clean table
-(best first, original picture as baseline), simple titled charts. Follow the lecturer's simplicity,
+(fixed order, original picture as baseline; no winner between methods), simple titled charts. Follow the lecturer's simplicity,
 not notebooks.
 
 ## Hard rules
