@@ -1,0 +1,3 @@
+image set,smoothing,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
+current,no extra smoothing,A,0.17758438480127361,0.0,0.14352266159929614,6/48,0.04200256481308002,0.0,0.0388349482683219,1/24,"smooth=none, zone=tight, classes=3, open=2, close=2"
+current,no extra smoothing,L,0.14847084887440024,0.0,0.10290045468211312,0/48,0.19401705910530695,0.0,0.15441022309195207,2/24,"smooth=none, mu,phase=(0.1, 'bright'), open=1, close=4 | seed/zone from A(none, tight, 3, 2, 2)"

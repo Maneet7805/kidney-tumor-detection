@@ -16,6 +16,7 @@ Lever 3, MORE ALGORITHMS (all in Gonzalez & Woods ch. 10 / the lecture slides):
          Combinations that keep A and B as the core, each with one taught helper:
          I = A + texture (A's dark class AND F's texture class), J = B + edge stop (growth cannot cross Canny
          edges), K = B + texture (a pixel joins if close to the seed in grey AND in local texture)
+         L Chan-Vese active contour: NOT taught - needs the lecturer's approval; tested only as a check
          C is used by teammates (Tumor B, Kidney 2): reported only as a fallback, not tuned further.
 Every setting is chosen on the TRAINING patients by mean Dice; the lists below were written before any
 result, ordered mild -> strong, and the first best wins (an exact tie goes to the milder value).
@@ -87,6 +88,12 @@ SIGMA = [1, 2, 3]             # G: Canny's Gaussian sigma (skimage default hyste
 SPLIT_STD = [5, 10, 20]       # H: a block is split while its grey spread is above this (added before H's results)
 MERGE_DIFF = [10, 20, 30]     # H: a neighbour block joins if its mean is this close to the region's mean
 TEX_TOL = [3, 6, 12]          # K: local-std difference allowed from the seed (added before I-K results)
+# doctorsarea: DIAGNOSTIC that uses ground truth - the search area is the doctors' kidney+tumour mask, to see
+# the best a perfect search area could give. Never a method.
+DOCTORS = "doctorsarea" in sys.argv
+FLAGS = ("nosmooth", "doctorsarea")
+MU = [0.1, 0.25, 0.5]         # L: Chan-Vese length weight (smoother outline when larger); lists fixed before L's results
+PHASE = ["dark", "bright"]    # L: tumour = the Chan-Vese phase with the lower / higher mean grey in the area
 EXCLUDE = [107]               # new set: 107 is a test patient of the current set, so it is left out
 LEVELS = LEVELS[:1] if "nosmooth" in sys.argv else LEVELS    # nosmooth: only "no extra smoothing"
 ONLY = next((a[5:] for a in sys.argv if a.startswith("only=")), "")
@@ -108,7 +115,9 @@ def prepare(s):
     grey = phase1.to_grey(s["raw"])
     picture = phase1.anisotropic(grey)
     areas = {z: search_area(grey, z) for z in AREAS}
-    ys, xs = np.nonzero(areas["wide"])
+    if DOCTORS:
+        areas["doctors"] = s["kidney"].astype(bool)
+    ys, xs = np.nonzero(areas["wide"] | areas.get("doctors", False))
     box = (np.s_[max(ys.min() - MARGIN, 0):ys.max() + MARGIN, max(xs.min() - MARGIN, 0):xs.max() + MARGIN]
            if len(ys) else np.s_[0:1, 0:1])
     images = {n: smoothed(picture, grey, n) for n in SMOOTH}
@@ -277,6 +286,26 @@ def strategy_h(image, area, bright, a_mask, split_std, merge_diff, open_r, close
     return keep_one(clean(np.isin(leaves, list(region)), open_r, close_r), bright)
 
 
+def strategy_l(image, area, bright, mu, phase, open_r, close_r, cache):
+    """Chan-Vese (two-phase level set, skimage) on the area's box; then the darker or brighter phase in the area."""
+    if area.sum() < 50:
+        return np.zeros_like(area)
+    ys, xs = np.nonzero(area)
+    box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    key = (id(image), id(area), mu)
+    if key not in cache:
+        from skimage.segmentation import chan_vese
+        cache[key] = chan_vese(image[box] / 255.0, mu=mu, max_num_iter=100)
+    full = np.zeros_like(area)
+    full[box] = cache[key]
+    inside, outside = full & area, ~full & area
+    if not inside.any() or not outside.any():
+        return np.zeros_like(area)
+    darker = inside if image[inside].mean() < image[outside].mean() else outside
+    pick = darker if phase == "dark" else (outside if darker is inside else inside)
+    return keep_one(clean(pick, open_r, close_r), bright)
+
+
 # ---------- Running one list of jobs on one slice ----------
 
 def segment(d, job, a_cache):
@@ -294,6 +323,9 @@ def segment(d, job, a_cache):
     if algo == "I":                                       # A + texture: A's own classes, F's texture settings
         sm, (w, side), o, c = p
         return strategy_i(d["images"][sm], area, d["bright"], a_k, w, side, o, c)
+    if algo == "L":
+        sm, (mu, phase), o, c = p
+        return strategy_l(d["images"][sm], area, d["bright"], mu, phase, o, c, a_cache)
     if algo == "F":
         sm, w, side, o, c = p
         return strategy_f(d["images"][sm], area, d["bright"], w, side, o, c)
@@ -343,6 +375,7 @@ def grids(a_choice, smooth_list):
             "H": [("H", (s, (t, md), o, c), a_choice)
                   for s, t, md, (o, c) in product(smooth_list, SPLIT_STD, MERGE_DIFF, m)],
             "I": [("I", (s, (w, side), o, c), a_choice) for s, w, side, (o, c) in product(smooth_list, WINDOW, SIDE, m)],
+            "L": [("L", (s, (mu, ph), o, c), a_choice) for s, mu, ph, (o, c) in product(smooth_list, MU, PHASE, m)],
             "J": [("J", (s, (t, g), o, c), a_choice) for s, t, g, (o, c) in product(smooth_list, TOLERANCE, SIGMA, m)],
             "K": [("K", (s, (t, w, tt), o, c), a_choice)
                   for s, t, w, tt, (o, c) in product(smooth_list, TOLERANCE, WINDOW, TEX_TOL, m)]}
@@ -364,7 +397,8 @@ def describe(job):
             "C": "smooth ring open close", "D": "smooth block offset open close", "E": "smooth tolerance open close",
             "F": "smooth window side open close", "G": "smooth sigma open close",
             "H": "smooth split_std,merge_diff open close", "I": "smooth window,side open close",
-            "J": "smooth tolerance,sigma open close", "K": "smooth tolerance,window,tex_tol open close"}
+            "J": "smooth tolerance,sigma open close", "K": "smooth tolerance,window,tex_tol open close",
+            "L": "smooth mu,phase open close"}
     text = ", ".join(f"{k}={v}" for k, v in zip(keys[algo].split(), p))
     return text + ("" if a is None else f" | seed/zone from A({a[0]}, {a[1]}, {a[2]}, {a[3]}, {a[4]})")
 
@@ -418,12 +452,13 @@ def main():
     OUT.mkdir(exist_ok=True)
     summary, per_slice = [], []
     with Pool(12) as pool:
-        for set_name in [a for a in sys.argv[1:] if "=" not in a and a != "nosmooth"] or ["current"]:   # "new" only if the current set fails (user's order)
+        for set_name in [a for a in sys.argv[1:] if "=" not in a and a not in FLAGS] or ["current"]:   # "new" only if the current set fails (user's order)
             train_raw, test_raw = load_set(set_name)
             train = pool.map(prepare, train_raw)
             print(f"[{set_name}] {len(train)} training slices prepared", flush=True)
             smooths = sorted({s for _, lst in LEVELS for s in lst}, key=SMOOTH.index)
-            a_jobs = [("A", p, None) for p in product(smooths, AREAS, CLASSES, OPEN_R, CLOSE_R)]
+            a_jobs = [("A", p, None) for p in product(smooths, ["doctors"] if DOCTORS else AREAS,
+                                                          CLASSES, OPEN_R, CLOSE_R)]
             a_scores = run(pool, train, a_jobs)
             chosen, other = {}, {}
             for level, smooth_list in LEVELS:
