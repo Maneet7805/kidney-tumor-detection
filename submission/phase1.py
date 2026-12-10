@@ -257,7 +257,8 @@ def compare_methods(slices, images):
 def picture(ax, image, title, scale=None):
     """A grey picture; 8-bit pictures use the fixed 0-255 scale so they can be compared."""
     scale = scale or ((0, 255) if image.dtype == np.uint8 else (None, None))
-    ax.imshow(image, cmap="gray", vmin=scale[0], vmax=scale[1])
+    # nearest: each scan pixel is drawn as a plain square, so any blur seen comes from the method, not the display
+    ax.imshow(image, cmap="gray", vmin=scale[0], vmax=scale[1], interpolation="nearest")
     ax.set_title(title, fontsize=10)
     ax.axis("off")
 
