@@ -99,6 +99,26 @@ cases 56, 60, 178 and 203, and 97-100% for 163, 257 and 293. The montage shows t
 F scores 0.81. On 257 the area is a huge block of bowel or liver. On 575 z129 the area lies next to the tumour,
 not on it. The search area is the next thing to fix, more than the segmentation method.
 
+## Diagnosis: does the 0-255 picture squeeze the kidney into too few grey levels? (`phase2_greylevels.py`)
+
+Current 72 slices; the masks are used only to measure (`greylevels_current_12.csv`, `montage_train_current_B_K.png`).
+
+- Inside kidney+tumour the 8-bit picture keeps a **median of 76 distinct grey levels** (range 33-151). The raw
+  scan has a median of 281 distinct values there, so the picture keeps about 1 level per 4 raw values.
+- On the Phase 1 picture the tumour's mean is 140 and the healthy kidney's mean is 147 (medians 147 vs 152).
+  The spreads are 7.5 and 12.4. The tumour differs from the kidney by only about 5 grey levels, much less than
+  the kidney's own spread of about 12. Per patient the difference is about 0-2 levels for 100, 101, 109 and 111,
+  and 28 levels for 102.
+- **Direct test:** tumour-vs-kidney CNR is **0.487 on the raw scan and 0.486 on the 8-bit picture** (median; the
+  largest difference on any slice is 0.05). The 0-255 stretch loses no contrast at all. The tumour and the kidney
+  are simply about the same brightness in the scan itself.
+- So the hypothesis is **not supported**, and the search-area contrast stretch was **not run**. A stretch is a
+  straight-line rescaling: it cannot create contrast that is not in the scan. It would only rescale the
+  tolerance lists.
+- The montage shows where the loss really comes from: (a) on 101 and 105 the search area is a big block of
+  liver or spleen, and the tumour is a small spot in it; (b) on 102, 108 and 109 the zone's straight edge cuts
+  the tumour off; (c) on 100 z271 the tumour lies just outside the area. Again, this points at the search area.
+
 ## Risks and points to check with the group
 
 - **Watershed (C)** is used by the partner (Tumor B) and by Kidney 2. It is reported here only as a fallback.
