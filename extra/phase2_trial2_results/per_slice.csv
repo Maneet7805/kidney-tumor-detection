@@ -1,0 +1,1009 @@
+image set,smoothing,algorithm,split,case,z,dice,iou
+current,no extra smoothing,A,train,100,271,0.0,0.0
+current,no extra smoothing,A,train,100,274,0.0,0.0
+current,no extra smoothing,A,train,100,277,0.0,0.0
+current,no extra smoothing,A,train,100,280,0.0,0.0
+current,no extra smoothing,A,train,100,283,0.0,0.0
+current,no extra smoothing,A,train,100,286,0.0,0.0
+current,no extra smoothing,A,train,101,436,0.0,0.0
+current,no extra smoothing,A,train,101,441,0.0,0.0
+current,no extra smoothing,A,train,101,447,0.0,0.0
+current,no extra smoothing,A,train,101,453,0.0,0.0
+current,no extra smoothing,A,train,101,458,0.0,0.0
+current,no extra smoothing,A,train,101,463,0.0,0.0
+current,no extra smoothing,A,train,102,156,0.9256066127455337,0.8615155526141628
+current,no extra smoothing,A,train,102,161,0.8949223936632938,0.8098276433543254
+current,no extra smoothing,A,train,102,166,0.9318191413011356,0.872342107343293
+current,no extra smoothing,A,train,102,172,0.9196069093900169,0.8511780734092002
+current,no extra smoothing,A,train,102,178,0.8855769697558133,0.794650635999303
+current,no extra smoothing,A,train,102,184,0.0,0.0
+current,no extra smoothing,A,train,103,436,0.0,0.0
+current,no extra smoothing,A,train,103,441,0.41130742049469965,0.25889679715302494
+current,no extra smoothing,A,train,103,447,0.48344880677444185,0.3187817258883249
+current,no extra smoothing,A,train,103,453,0.0,0.0
+current,no extra smoothing,A,train,103,458,0.0,0.0
+current,no extra smoothing,A,train,103,463,0.0,0.0
+current,no extra smoothing,A,train,105,105,0.0,0.0
+current,no extra smoothing,A,train,105,108,0.07168643630737494,0.037175715431933674
+current,no extra smoothing,A,train,105,111,0.48599935629224333,0.3210034013605442
+current,no extra smoothing,A,train,105,114,0.0,0.0
+current,no extra smoothing,A,train,105,117,0.0,0.0
+current,no extra smoothing,A,train,105,120,0.0,0.0
+current,no extra smoothing,A,train,108,10,0.0311284046692607,0.015810276679841896
+current,no extra smoothing,A,train,108,13,0.029348722176422093,0.014892904953145917
+current,no extra smoothing,A,train,108,16,0.0,0.0
+current,no extra smoothing,A,train,108,19,0.0,0.0
+current,no extra smoothing,A,train,108,22,0.0,0.0
+current,no extra smoothing,A,train,108,25,0.0,0.0
+current,no extra smoothing,A,train,109,27,0.0,0.0
+current,no extra smoothing,A,train,109,30,0.0,0.0
+current,no extra smoothing,A,train,109,33,0.0,0.0
+current,no extra smoothing,A,train,109,36,0.5616197183098591,0.390452876376989
+current,no extra smoothing,A,train,109,39,0.4763774979785145,0.31266110689916604
+current,no extra smoothing,A,train,109,42,0.18574993069032436,0.1023838630806846
+current,no extra smoothing,A,train,110,10,0.0,0.0
+current,no extra smoothing,A,train,110,13,0.0,0.0
+current,no extra smoothing,A,train,110,16,0.45387062566277836,0.2935528120713306
+current,no extra smoothing,A,train,110,19,0.0,0.0
+current,no extra smoothing,A,train,110,22,0.7759815242494227,0.6339622641509434
+current,no extra smoothing,A,train,110,26,0.0,0.0
+current,no extra smoothing,A,test,104,65,0.0,0.0
+current,no extra smoothing,A,test,104,66,0.010042487446890692,0.005046583850931677
+current,no extra smoothing,A,test,104,67,0.0,0.0
+current,no extra smoothing,A,test,104,68,0.022699635184434536,0.011480114801148012
+current,no extra smoothing,A,test,104,69,0.0,0.0
+current,no extra smoothing,A,test,104,70,0.0,0.0
+current,no extra smoothing,A,test,107,47,0.0,0.0
+current,no extra smoothing,A,test,107,50,0.00035056967572304995,0.0001753155680224404
+current,no extra smoothing,A,test,107,53,0.0,0.0
+current,no extra smoothing,A,test,107,56,0.0025680534155110425,0.0012856775520699408
+current,no extra smoothing,A,test,107,59,0.0,0.0
+current,no extra smoothing,A,test,107,62,0.0,0.0
+current,no extra smoothing,A,test,111,122,0.0,0.0
+current,no extra smoothing,A,test,111,124,0.0,0.0
+current,no extra smoothing,A,test,111,126,0.0,0.0
+current,no extra smoothing,A,test,111,128,0.0,0.0
+current,no extra smoothing,A,test,111,130,0.0,0.0
+current,no extra smoothing,A,test,111,132,0.0,0.0
+current,no extra smoothing,A,test,112,12,0.9484316852737905,0.9019211324570273
+current,no extra smoothing,A,test,112,18,0.0,0.0
+current,no extra smoothing,A,test,112,23,0.0,0.0
+current,no extra smoothing,A,test,112,28,0.02396912451757059,0.012129934210526315
+current,no extra smoothing,A,test,112,33,0.0,0.0
+current,no extra smoothing,A,test,112,38,0.0,0.0
+current,chosen smoothing,A,train,100,271,0.0,0.0
+current,chosen smoothing,A,train,100,274,0.0,0.0
+current,chosen smoothing,A,train,100,277,0.0,0.0
+current,chosen smoothing,A,train,100,280,0.0,0.0
+current,chosen smoothing,A,train,100,283,0.0,0.0
+current,chosen smoothing,A,train,100,286,0.0,0.0
+current,chosen smoothing,A,train,101,436,0.0,0.0
+current,chosen smoothing,A,train,101,441,0.0,0.0
+current,chosen smoothing,A,train,101,447,0.0,0.0
+current,chosen smoothing,A,train,101,453,0.0,0.0
+current,chosen smoothing,A,train,101,458,0.0,0.0
+current,chosen smoothing,A,train,101,463,0.0,0.0
+current,chosen smoothing,A,train,102,156,0.9195535714285714,0.8510866870506569
+current,chosen smoothing,A,train,102,161,0.9005714285714286,0.8191268191268192
+current,chosen smoothing,A,train,102,166,0.9308872638119795,0.8707101059623596
+current,chosen smoothing,A,train,102,172,0.0,0.0
+current,chosen smoothing,A,train,102,178,0.8854582643420669,0.7944594948877043
+current,chosen smoothing,A,train,102,184,0.9197812215132178,0.8514767932489451
+current,chosen smoothing,A,train,103,436,0.0,0.0
+current,chosen smoothing,A,train,103,441,0.4129032258064516,0.2601626016260163
+current,chosen smoothing,A,train,103,447,0.4854838709677419,0.32055378061767836
+current,chosen smoothing,A,train,103,453,0.0,0.0
+current,chosen smoothing,A,train,103,458,0.0,0.0
+current,chosen smoothing,A,train,103,463,0.0,0.0
+current,chosen smoothing,A,train,105,105,0.0,0.0
+current,chosen smoothing,A,train,105,108,0.05102837802655558,0.026182206786000535
+current,chosen smoothing,A,train,105,111,0.4878048780487805,0.3225806451612903
+current,chosen smoothing,A,train,105,114,0.0,0.0
+current,chosen smoothing,A,train,105,117,0.0,0.0
+current,chosen smoothing,A,train,105,120,0.0,0.0
+current,chosen smoothing,A,train,108,10,0.0208183776022972,0.01051867972433805
+current,chosen smoothing,A,train,108,13,0.0033123550844650546,0.0016589250165892503
+current,chosen smoothing,A,train,108,16,0.004031632811288572,0.0020198881292728403
+current,chosen smoothing,A,train,108,19,0.0,0.0
+current,chosen smoothing,A,train,108,22,0.09500875656742556,0.049873592277637324
+current,chosen smoothing,A,train,108,25,0.0,0.0
+current,chosen smoothing,A,train,109,27,0.0,0.0
+current,chosen smoothing,A,train,109,30,0.0,0.0
+current,chosen smoothing,A,train,109,33,0.0,0.0
+current,chosen smoothing,A,train,109,36,0.559463986599665,0.3883720930232558
+current,chosen smoothing,A,train,109,39,0.475011568718186,0.31148535882263695
+current,chosen smoothing,A,train,109,42,0.16708718811326045,0.09115937595594983
+current,chosen smoothing,A,train,110,10,0.0,0.0
+current,chosen smoothing,A,train,110,13,0.0,0.0
+current,chosen smoothing,A,train,110,16,0.4527098831030818,0.2925824175824176
+current,chosen smoothing,A,train,110,19,0.7161572052401747,0.5578231292517006
+current,chosen smoothing,A,train,110,22,0.766743648960739,0.6217228464419475
+current,chosen smoothing,A,train,110,26,0.0,0.0
+current,chosen smoothing,A,test,104,65,0.0,0.0
+current,chosen smoothing,A,test,104,66,0.0,0.0
+current,chosen smoothing,A,test,104,67,0.0,0.0
+current,chosen smoothing,A,test,104,68,0.0,0.0
+current,chosen smoothing,A,test,104,69,0.0,0.0
+current,chosen smoothing,A,test,104,70,0.0,0.0
+current,chosen smoothing,A,test,107,47,0.0,0.0
+current,chosen smoothing,A,test,107,50,0.0,0.0
+current,chosen smoothing,A,test,107,53,0.0,0.0
+current,chosen smoothing,A,test,107,56,0.0013759889920880633,0.0006884681583476765
+current,chosen smoothing,A,test,107,59,0.0,0.0
+current,chosen smoothing,A,test,107,62,0.0,0.0
+current,chosen smoothing,A,test,111,122,0.0,0.0
+current,chosen smoothing,A,test,111,124,0.0,0.0
+current,chosen smoothing,A,test,111,126,0.0,0.0
+current,chosen smoothing,A,test,111,128,0.0,0.0
+current,chosen smoothing,A,test,111,130,0.0,0.0
+current,chosen smoothing,A,test,111,132,0.0,0.0
+current,chosen smoothing,A,test,112,12,0.968843131942563,0.9395691014188124
+current,chosen smoothing,A,test,112,18,0.0,0.0
+current,chosen smoothing,A,test,112,23,0.0,0.0
+current,chosen smoothing,A,test,112,28,0.0,0.0
+current,chosen smoothing,A,test,112,33,0.1108752064166077,0.05869130869130869
+current,chosen smoothing,A,test,112,38,0.0,0.0
+current,no extra smoothing,B,train,100,271,0.0,0.0
+current,no extra smoothing,B,train,100,274,0.0,0.0
+current,no extra smoothing,B,train,100,277,0.0,0.0
+current,no extra smoothing,B,train,100,280,0.0,0.0
+current,no extra smoothing,B,train,100,283,0.0,0.0
+current,no extra smoothing,B,train,100,286,0.0,0.0
+current,no extra smoothing,B,train,101,436,0.0,0.0
+current,no extra smoothing,B,train,101,441,0.0,0.0
+current,no extra smoothing,B,train,101,447,0.0,0.0
+current,no extra smoothing,B,train,101,453,0.0,0.0
+current,no extra smoothing,B,train,101,458,0.0,0.0
+current,no extra smoothing,B,train,101,463,0.0,0.0
+current,no extra smoothing,B,train,102,156,0.9329669339580142,0.8743561597568184
+current,no extra smoothing,B,train,102,161,0.9010797950219619,0.8199683570655342
+current,no extra smoothing,B,train,102,166,0.9496699323045873,0.9041633306645316
+current,no extra smoothing,B,train,102,172,0.9387341772151899,0.8845419847328244
+current,no extra smoothing,B,train,102,178,0.8964730487688943,0.8123707787732598
+current,no extra smoothing,B,train,102,184,0.9176597562620857,0.8478477646667775
+current,no extra smoothing,B,train,103,436,0.0,0.0
+current,no extra smoothing,B,train,103,441,0.0,0.0
+current,no extra smoothing,B,train,103,447,0.2198100407055631,0.12347560975609756
+current,no extra smoothing,B,train,103,453,0.0,0.0
+current,no extra smoothing,B,train,103,458,0.0,0.0
+current,no extra smoothing,B,train,103,463,0.0,0.0
+current,no extra smoothing,B,train,105,105,0.0,0.0
+current,no extra smoothing,B,train,105,108,0.0,0.0
+current,no extra smoothing,B,train,105,111,0.6352256186317322,0.46544368600682595
+current,no extra smoothing,B,train,105,114,0.0,0.0
+current,no extra smoothing,B,train,105,117,0.0,0.0
+current,no extra smoothing,B,train,105,120,0.0,0.0
+current,no extra smoothing,B,train,108,10,0.023613595706618962,0.011947863866763215
+current,no extra smoothing,B,train,108,13,0.0029791459781529296,0.0014917951268025858
+current,no extra smoothing,B,train,108,16,0.00030102347983142685,0.0001505343971097396
+current,no extra smoothing,B,train,108,19,0.0,0.0
+current,no extra smoothing,B,train,108,22,0.0,0.0
+current,no extra smoothing,B,train,108,25,0.0,0.0
+current,no extra smoothing,B,train,109,27,0.0,0.0
+current,no extra smoothing,B,train,109,30,0.0,0.0
+current,no extra smoothing,B,train,109,33,0.5422044088176353,0.3719344550753327
+current,no extra smoothing,B,train,109,36,0.0036132140399174123,0.0018098767560113763
+current,no extra smoothing,B,train,109,39,0.5509508629218424,0.3802154453042027
+current,no extra smoothing,B,train,109,42,0.3077707006369427,0.1818729298404095
+current,no extra smoothing,B,train,110,10,0.0,0.0
+current,no extra smoothing,B,train,110,13,0.0,0.0
+current,no extra smoothing,B,train,110,16,0.7134986225895317,0.5546038543897216
+current,no extra smoothing,B,train,110,19,0.26251180358829085,0.15108695652173912
+current,no extra smoothing,B,train,110,22,0.8109243697478992,0.6819787985865724
+current,no extra smoothing,B,train,110,26,0.0,0.0
+current,no extra smoothing,B,test,104,65,0.0,0.0
+current,no extra smoothing,B,test,104,66,0.0,0.0
+current,no extra smoothing,B,test,104,67,0.0,0.0
+current,no extra smoothing,B,test,104,68,0.0,0.0
+current,no extra smoothing,B,test,104,69,0.0,0.0
+current,no extra smoothing,B,test,104,70,0.0,0.0
+current,no extra smoothing,B,test,107,47,0.0,0.0
+current,no extra smoothing,B,test,107,50,0.0,0.0
+current,no extra smoothing,B,test,107,53,0.0,0.0
+current,no extra smoothing,B,test,107,56,0.0,0.0
+current,no extra smoothing,B,test,107,59,0.0,0.0
+current,no extra smoothing,B,test,107,62,0.0,0.0
+current,no extra smoothing,B,test,111,122,0.0,0.0
+current,no extra smoothing,B,test,111,124,0.0,0.0
+current,no extra smoothing,B,test,111,126,0.0,0.0
+current,no extra smoothing,B,test,111,128,0.0,0.0
+current,no extra smoothing,B,test,111,130,0.0,0.0
+current,no extra smoothing,B,test,111,132,0.0,0.0
+current,no extra smoothing,B,test,112,12,0.9617340112389617,0.9262886597938145
+current,no extra smoothing,B,test,112,18,0.0,0.0
+current,no extra smoothing,B,test,112,23,0.0,0.0
+current,no extra smoothing,B,test,112,28,0.10777040218664584,0.05695418902187371
+current,no extra smoothing,B,test,112,33,0.0,0.0
+current,no extra smoothing,B,test,112,38,0.11990820424555364,0.0637778455904791
+current,no extra smoothing,C,train,100,271,0.0,0.0
+current,no extra smoothing,C,train,100,274,0.0,0.0
+current,no extra smoothing,C,train,100,277,0.0,0.0
+current,no extra smoothing,C,train,100,280,0.0,0.0
+current,no extra smoothing,C,train,100,283,0.0,0.0
+current,no extra smoothing,C,train,100,286,0.0,0.0
+current,no extra smoothing,C,train,101,436,0.0,0.0
+current,no extra smoothing,C,train,101,441,0.0,0.0
+current,no extra smoothing,C,train,101,447,0.0,0.0
+current,no extra smoothing,C,train,101,453,0.0,0.0
+current,no extra smoothing,C,train,101,458,0.0,0.0
+current,no extra smoothing,C,train,101,463,0.0,0.0
+current,no extra smoothing,C,train,102,156,0.9363660039934022,0.8803460659484166
+current,no extra smoothing,C,train,102,161,0.9030656011558084,0.8232630885742509
+current,no extra smoothing,C,train,102,166,0.9447725193379356,0.8953259241743518
+current,no extra smoothing,C,train,102,172,0.9370511195606253,0.8815580286168522
+current,no extra smoothing,C,train,102,178,0.8982229402261712,0.8152492668621701
+current,no extra smoothing,C,train,102,184,0.0,0.0
+current,no extra smoothing,C,train,103,436,0.0,0.0
+current,no extra smoothing,C,train,103,441,0.5389527458492975,0.3688811188811189
+current,no extra smoothing,C,train,103,447,0.5396825396825397,0.3695652173913043
+current,no extra smoothing,C,train,103,453,0.0,0.0
+current,no extra smoothing,C,train,103,458,0.0,0.0
+current,no extra smoothing,C,train,103,463,0.0,0.0
+current,no extra smoothing,C,train,105,105,0.0,0.0
+current,no extra smoothing,C,train,105,108,0.2698883063596991,0.15599472990777338
+current,no extra smoothing,C,train,105,111,0.8080257617042358,0.6778886118038238
+current,no extra smoothing,C,train,105,114,0.0,0.0
+current,no extra smoothing,C,train,105,117,0.0,0.0
+current,no extra smoothing,C,train,105,120,0.0,0.0
+current,no extra smoothing,C,train,108,10,0.031283327408460716,0.015890213073311666
+current,no extra smoothing,C,train,108,13,0.03645918870093611,0.018568082970893275
+current,no extra smoothing,C,train,108,16,0.0,0.0
+current,no extra smoothing,C,train,108,19,0.0,0.0
+current,no extra smoothing,C,train,108,22,0.0,0.0
+current,no extra smoothing,C,train,108,25,0.0,0.0
+current,no extra smoothing,C,train,109,27,0.0,0.0
+current,no extra smoothing,C,train,109,30,0.0,0.0
+current,no extra smoothing,C,train,109,33,0.0,0.0
+current,no extra smoothing,C,train,109,36,0.6690003256268316,0.5026299694189602
+current,no extra smoothing,C,train,109,39,0.6858680486346422,0.5219171848930684
+current,no extra smoothing,C,train,109,42,0.398562874251497,0.24887825306610828
+current,no extra smoothing,C,train,110,10,0.0,0.0
+current,no extra smoothing,C,train,110,13,0.0,0.0
+current,no extra smoothing,C,train,110,16,0.43490701001430615,0.27787934186471663
+current,no extra smoothing,C,train,110,19,0.0,0.0
+current,no extra smoothing,C,train,110,22,0.8490945674044266,0.7377622377622378
+current,no extra smoothing,C,train,110,26,0.06976744186046512,0.03614457831325301
+current,no extra smoothing,C,test,104,65,0.0,0.0
+current,no extra smoothing,C,test,104,66,0.0,0.0
+current,no extra smoothing,C,test,104,67,0.0,0.0
+current,no extra smoothing,C,test,104,68,0.0,0.0
+current,no extra smoothing,C,test,104,69,0.0,0.0
+current,no extra smoothing,C,test,104,70,0.0,0.0
+current,no extra smoothing,C,test,107,47,0.0,0.0
+current,no extra smoothing,C,test,107,50,0.0,0.0
+current,no extra smoothing,C,test,107,53,0.0,0.0
+current,no extra smoothing,C,test,107,56,0.003727549983056591,0.001867255134951621
+current,no extra smoothing,C,test,107,59,0.0,0.0
+current,no extra smoothing,C,test,107,62,0.0,0.0
+current,no extra smoothing,C,test,111,122,0.0,0.0
+current,no extra smoothing,C,test,111,124,0.0,0.0
+current,no extra smoothing,C,test,111,126,0.003229974160206718,0.0016175994823681655
+current,no extra smoothing,C,test,111,128,0.14154373927958833,0.0761619965297006
+current,no extra smoothing,C,test,111,130,0.0009583899049596678,0.00047942469037155414
+current,no extra smoothing,C,test,111,132,0.010309278350515464,0.0051813471502590676
+current,no extra smoothing,C,test,112,12,0.9446742502585316,0.8951494365507104
+current,no extra smoothing,C,test,112,18,0.0,0.0
+current,no extra smoothing,C,test,112,23,0.0,0.0
+current,no extra smoothing,C,test,112,28,0.014118596208148447,0.007109486085720089
+current,no extra smoothing,C,test,112,33,0.0,0.0
+current,no extra smoothing,C,test,112,38,0.0,0.0
+current,no extra smoothing,D,train,100,271,0.0,0.0
+current,no extra smoothing,D,train,100,274,0.0,0.0
+current,no extra smoothing,D,train,100,277,0.0,0.0
+current,no extra smoothing,D,train,100,280,0.0,0.0
+current,no extra smoothing,D,train,100,283,0.0,0.0
+current,no extra smoothing,D,train,100,286,0.3269230769230769,0.19540229885057472
+current,no extra smoothing,D,train,101,436,0.0,0.0
+current,no extra smoothing,D,train,101,441,0.0,0.0
+current,no extra smoothing,D,train,101,447,0.0,0.0
+current,no extra smoothing,D,train,101,453,0.0,0.0
+current,no extra smoothing,D,train,101,458,0.0,0.0
+current,no extra smoothing,D,train,101,463,0.0,0.0
+current,no extra smoothing,D,train,102,156,0.42742425264862677,0.2717988328184003
+current,no extra smoothing,D,train,102,161,0.31787277011107373,0.18897070593885065
+current,no extra smoothing,D,train,102,166,0.0,0.0
+current,no extra smoothing,D,train,102,172,0.0,0.0
+current,no extra smoothing,D,train,102,178,0.0,0.0
+current,no extra smoothing,D,train,102,184,0.0,0.0
+current,no extra smoothing,D,train,103,436,0.0,0.0
+current,no extra smoothing,D,train,103,441,0.5807429871114481,0.4091880341880342
+current,no extra smoothing,D,train,103,447,0.6577181208053692,0.49
+current,no extra smoothing,D,train,103,453,0.914572864321608,0.8425925925925926
+current,no extra smoothing,D,train,103,458,0.25793650793650796,0.1480637813211845
+current,no extra smoothing,D,train,103,463,0.21715328467153286,0.1218014329580348
+current,no extra smoothing,D,train,105,105,0.0,0.0
+current,no extra smoothing,D,train,105,108,0.0,0.0
+current,no extra smoothing,D,train,105,111,0.0,0.0
+current,no extra smoothing,D,train,105,114,0.451152223304122,0.29128248113998323
+current,no extra smoothing,D,train,105,117,0.0,0.0
+current,no extra smoothing,D,train,105,120,0.1174881836596894,0.062410329985652796
+current,no extra smoothing,D,train,108,10,0.0,0.0
+current,no extra smoothing,D,train,108,13,0.0,0.0
+current,no extra smoothing,D,train,108,16,0.0017851829812555787,0.0008933889219773674
+current,no extra smoothing,D,train,108,19,0.0,0.0
+current,no extra smoothing,D,train,108,22,0.03086557817043167,0.01567469332121763
+current,no extra smoothing,D,train,108,25,0.0,0.0
+current,no extra smoothing,D,train,109,27,0.0,0.0
+current,no extra smoothing,D,train,109,30,0.025867823765020028,0.01310338997379322
+current,no extra smoothing,D,train,109,33,0.37309690130754075,0.22932951667951118
+current,no extra smoothing,D,train,109,36,0.005524353190313968,0.002769827347428677
+current,no extra smoothing,D,train,109,39,0.0,0.0
+current,no extra smoothing,D,train,109,42,0.17180984153461218,0.09397810218978102
+current,no extra smoothing,D,train,110,10,0.0,0.0
+current,no extra smoothing,D,train,110,13,0.0,0.0
+current,no extra smoothing,D,train,110,16,0.0,0.0
+current,no extra smoothing,D,train,110,19,0.0,0.0
+current,no extra smoothing,D,train,110,22,0.0,0.0
+current,no extra smoothing,D,train,110,26,0.0,0.0
+current,no extra smoothing,D,test,104,65,0.0,0.0
+current,no extra smoothing,D,test,104,66,0.0,0.0
+current,no extra smoothing,D,test,104,67,0.0,0.0
+current,no extra smoothing,D,test,104,68,0.0,0.0
+current,no extra smoothing,D,test,104,69,0.0,0.0
+current,no extra smoothing,D,test,104,70,0.0,0.0
+current,no extra smoothing,D,test,107,47,0.0,0.0
+current,no extra smoothing,D,test,107,50,0.0,0.0
+current,no extra smoothing,D,test,107,53,0.020679867540717715,0.010447965036875171
+current,no extra smoothing,D,test,107,56,0.0,0.0
+current,no extra smoothing,D,test,107,59,0.0,0.0
+current,no extra smoothing,D,test,107,62,0.0,0.0
+current,no extra smoothing,D,test,111,122,0.0,0.0
+current,no extra smoothing,D,test,111,124,0.0,0.0
+current,no extra smoothing,D,test,111,126,0.0,0.0
+current,no extra smoothing,D,test,111,128,0.0,0.0
+current,no extra smoothing,D,test,111,130,0.0,0.0
+current,no extra smoothing,D,test,111,132,0.0,0.0
+current,no extra smoothing,D,test,112,12,0.0,0.0
+current,no extra smoothing,D,test,112,18,0.0,0.0
+current,no extra smoothing,D,test,112,23,0.0,0.0
+current,no extra smoothing,D,test,112,28,0.0,0.0
+current,no extra smoothing,D,test,112,33,0.014381353830895116,0.007242757242757243
+current,no extra smoothing,D,test,112,38,0.0,0.0
+current,no extra smoothing,E,train,100,271,0.0,0.0
+current,no extra smoothing,E,train,100,274,0.0,0.0
+current,no extra smoothing,E,train,100,277,0.0,0.0
+current,no extra smoothing,E,train,100,280,0.0,0.0
+current,no extra smoothing,E,train,100,283,0.026876857475125984,0.013621480026195154
+current,no extra smoothing,E,train,100,286,0.0,0.0
+current,no extra smoothing,E,train,101,436,0.0,0.0
+current,no extra smoothing,E,train,101,441,0.04013608796410433,0.020479017812216966
+current,no extra smoothing,E,train,101,447,0.0,0.0
+current,no extra smoothing,E,train,101,453,0.0,0.0
+current,no extra smoothing,E,train,101,458,0.0,0.0
+current,no extra smoothing,E,train,101,463,0.0,0.0
+current,no extra smoothing,E,train,102,156,0.9312137486573577,0.8712815565203409
+current,no extra smoothing,E,train,102,161,0.7780630820526578,0.6367457031740058
+current,no extra smoothing,E,train,102,166,0.9435652924493403,0.893160065364563
+current,no extra smoothing,E,train,102,172,0.9150517976843389,0.8434059761851269
+current,no extra smoothing,E,train,102,178,0.9001075118029261,0.8183595410114747
+current,no extra smoothing,E,train,102,184,0.0,0.0
+current,no extra smoothing,E,train,103,436,0.0,0.0
+current,no extra smoothing,E,train,103,441,0.12045808002262123,0.06408906273506845
+current,no extra smoothing,E,train,103,447,0.13333333333333333,0.07142857142857142
+current,no extra smoothing,E,train,103,453,0.0,0.0
+current,no extra smoothing,E,train,103,458,0.044039087947882735,0.022515321076472156
+current,no extra smoothing,E,train,103,463,0.03300071740690015,0.016777188328912465
+current,no extra smoothing,E,train,105,105,0.003581267217630854,0.001793845729267283
+current,no extra smoothing,E,train,105,108,0.21531664212076584,0.12064697144743357
+current,no extra smoothing,E,train,105,111,0.27982718511133264,0.16267387944358577
+current,no extra smoothing,E,train,105,114,0.343966956674576,0.20770537040967949
+current,no extra smoothing,E,train,105,117,0.0,0.0
+current,no extra smoothing,E,train,105,120,0.0,0.0
+current,no extra smoothing,E,train,108,10,0.6555151515151515,0.4875586007933646
+current,no extra smoothing,E,train,108,13,0.8192720970537262,0.6938703616721466
+current,no extra smoothing,E,train,108,16,0.7242111889212369,0.5676575798692488
+current,no extra smoothing,E,train,108,19,0.766287487073423,0.6211232187761945
+current,no extra smoothing,E,train,108,22,0.6389500285318334,0.46945376137997125
+current,no extra smoothing,E,train,108,25,0.0,0.0
+current,no extra smoothing,E,train,109,27,0.3369203375396764,0.20258821338795271
+current,no extra smoothing,E,train,109,30,0.0,0.0
+current,no extra smoothing,E,train,109,33,0.0,0.0
+current,no extra smoothing,E,train,109,36,0.649770697562153,0.48122988916696463
+current,no extra smoothing,E,train,109,39,0.6171379814724525,0.44627589246364036
+current,no extra smoothing,E,train,109,42,0.4873422562141491,0.3221761553240975
+current,no extra smoothing,E,train,110,10,0.35135135135135137,0.21311475409836064
+current,no extra smoothing,E,train,110,13,0.7360576923076924,0.5823507036896158
+current,no extra smoothing,E,train,110,16,0.4309041427275476,0.27461938716515705
+current,no extra smoothing,E,train,110,19,0.0855647891658972,0.04469453376205788
+current,no extra smoothing,E,train,110,22,0.18823529411764706,0.1038961038961039
+current,no extra smoothing,E,train,110,26,0.005295125369880081,0.002654590880699563
+current,no extra smoothing,E,test,104,65,0.0,0.0
+current,no extra smoothing,E,test,104,66,0.9893842887473461,0.9789915966386554
+current,no extra smoothing,E,test,104,67,0.0,0.0
+current,no extra smoothing,E,test,104,68,0.7158649536898716,0.55746859004188
+current,no extra smoothing,E,test,104,69,0.5924394565859421,0.4208980276961813
+current,no extra smoothing,E,test,104,70,0.0,0.0
+current,no extra smoothing,E,test,107,47,0.0,0.0
+current,no extra smoothing,E,test,107,50,0.7227697427364649,0.5658883655676922
+current,no extra smoothing,E,test,107,53,0.6570730081120124,0.4892842366570128
+current,no extra smoothing,E,test,107,56,0.6800520093132957,0.5152112159809402
+current,no extra smoothing,E,test,107,59,0.0,0.0
+current,no extra smoothing,E,test,107,62,0.0,0.0
+current,no extra smoothing,E,test,111,122,0.0,0.0
+current,no extra smoothing,E,test,111,124,0.0,0.0
+current,no extra smoothing,E,test,111,126,0.009143194219141719,0.0045925925925925926
+current,no extra smoothing,E,test,111,128,0.11464614187668454,0.060808819194717915
+current,no extra smoothing,E,test,111,130,0.008597799974712352,0.004317460317460317
+current,no extra smoothing,E,test,111,132,0.032495190986534764,0.016515939802367402
+current,no extra smoothing,E,test,112,12,0.6268350973028337,0.4564893088015913
+current,no extra smoothing,E,test,112,18,0.0,0.0
+current,no extra smoothing,E,test,112,23,0.0,0.0
+current,no extra smoothing,E,test,112,28,0.7871690427698574,0.6490344248530646
+current,no extra smoothing,E,test,112,33,0.0,0.0
+current,no extra smoothing,E,test,112,38,0.6975324344950394,0.535546875
+current,no extra smoothing,F,train,100,271,0.0,0.0
+current,no extra smoothing,F,train,100,274,0.0,0.0
+current,no extra smoothing,F,train,100,277,0.0,0.0
+current,no extra smoothing,F,train,100,280,0.0,0.0
+current,no extra smoothing,F,train,100,283,0.0,0.0
+current,no extra smoothing,F,train,100,286,0.0009925558312655087,0.0004965243296921549
+current,no extra smoothing,F,train,101,436,0.0,0.0
+current,no extra smoothing,F,train,101,441,0.0,0.0
+current,no extra smoothing,F,train,101,447,0.0,0.0
+current,no extra smoothing,F,train,101,453,0.0,0.0
+current,no extra smoothing,F,train,101,458,0.0,0.0
+current,no extra smoothing,F,train,101,463,0.0,0.0
+current,no extra smoothing,F,train,102,156,0.0,0.0
+current,no extra smoothing,F,train,102,161,0.0,0.0
+current,no extra smoothing,F,train,102,166,0.0,0.0
+current,no extra smoothing,F,train,102,172,0.0,0.0
+current,no extra smoothing,F,train,102,178,0.0,0.0
+current,no extra smoothing,F,train,102,184,0.0,0.0
+current,no extra smoothing,F,train,103,436,0.0,0.0
+current,no extra smoothing,F,train,103,441,0.14817531633962955,0.08001584472172707
+current,no extra smoothing,F,train,103,447,0.19052271617000488,0.10529157667386609
+current,no extra smoothing,F,train,103,453,0.3509272467902996,0.21280276816608998
+current,no extra smoothing,F,train,103,458,0.0,0.0
+current,no extra smoothing,F,train,103,463,0.0,0.0
+current,no extra smoothing,F,train,105,105,0.17816721431179264,0.09779559118236474
+current,no extra smoothing,F,train,105,108,0.0,0.0
+current,no extra smoothing,F,train,105,111,0.0,0.0
+current,no extra smoothing,F,train,105,114,0.3991778944964604,0.249358059914408
+current,no extra smoothing,F,train,105,117,0.0,0.0
+current,no extra smoothing,F,train,105,120,0.0,0.0
+current,no extra smoothing,F,train,108,10,0.7088797302360434,0.5490423679628554
+current,no extra smoothing,F,train,108,13,0.8099747474747475,0.6806366047745358
+current,no extra smoothing,F,train,108,16,0.6676649508656995,0.5011239112110143
+current,no extra smoothing,F,train,108,19,0.7916008128245654,0.6550822122571002
+current,no extra smoothing,F,train,108,22,0.6646641179683234,0.49775051124744374
+current,no extra smoothing,F,train,108,25,0.0,0.0
+current,no extra smoothing,F,train,109,27,0.3990188973744356,0.24923398328690807
+current,no extra smoothing,F,train,109,30,0.4512095678173417,0.2913302913302913
+current,no extra smoothing,F,train,109,33,0.6196817796398822,0.44894124448941247
+current,no extra smoothing,F,train,109,36,0.5908001369706655,0.4192450996274097
+current,no extra smoothing,F,train,109,39,0.6077983239836554,0.4365734752760919
+current,no extra smoothing,F,train,109,42,0.3989541160593792,0.24918343694025918
+current,no extra smoothing,F,train,110,10,0.2556818181818182,0.1465798045602606
+current,no extra smoothing,F,train,110,13,0.7108508014796547,0.5514108082257293
+current,no extra smoothing,F,train,110,16,0.5365556458164095,0.366638912017763
+current,no extra smoothing,F,train,110,19,0.21384615384615385,0.11972437553832903
+current,no extra smoothing,F,train,110,22,0.24382022471910111,0.13883557261676263
+current,no extra smoothing,F,train,110,26,0.04401408450704225,0.022502250225022502
+current,no extra smoothing,F,test,104,65,0.0,0.0
+current,no extra smoothing,F,test,104,66,0.8167202572347267,0.6902173913043478
+current,no extra smoothing,F,test,104,67,0.0,0.0
+current,no extra smoothing,F,test,104,68,0.7150277628515135,0.5564538611653193
+current,no extra smoothing,F,test,104,69,0.6102104173853052,0.4390667659468851
+current,no extra smoothing,F,test,104,70,0.4914307721933372,0.32575950982895074
+current,no extra smoothing,F,test,107,47,0.0,0.0
+current,no extra smoothing,F,test,107,50,0.0,0.0
+current,no extra smoothing,F,test,107,53,0.0,0.0
+current,no extra smoothing,F,test,107,56,0.0,0.0
+current,no extra smoothing,F,test,107,59,0.0,0.0
+current,no extra smoothing,F,test,107,62,0.0,0.0
+current,no extra smoothing,F,test,111,122,0.5351900639819345,0.3653648509763618
+current,no extra smoothing,F,test,111,124,0.0,0.0
+current,no extra smoothing,F,test,111,126,0.11680026173728121,0.06202223766504517
+current,no extra smoothing,F,test,111,128,0.0,0.0
+current,no extra smoothing,F,test,111,130,0.0,0.0
+current,no extra smoothing,F,test,111,132,0.0,0.0
+current,no extra smoothing,F,test,112,12,0.0,0.0
+current,no extra smoothing,F,test,112,18,0.5794724007980492,0.40792759051186017
+current,no extra smoothing,F,test,112,23,0.8405116770332121,0.7248987854251012
+current,no extra smoothing,F,test,112,28,0.0,0.0
+current,no extra smoothing,F,test,112,33,0.815595363540569,0.6886120996441281
+current,no extra smoothing,F,test,112,38,0.7993085566119273,0.6657068816585084
+current,no extra smoothing,G,train,100,271,0.0,0.0
+current,no extra smoothing,G,train,100,274,0.0,0.0
+current,no extra smoothing,G,train,100,277,0.0,0.0
+current,no extra smoothing,G,train,100,280,0.0,0.0
+current,no extra smoothing,G,train,100,283,0.0,0.0
+current,no extra smoothing,G,train,100,286,0.0,0.0
+current,no extra smoothing,G,train,101,436,0.0,0.0
+current,no extra smoothing,G,train,101,441,0.0,0.0
+current,no extra smoothing,G,train,101,447,0.0,0.0
+current,no extra smoothing,G,train,101,453,0.0,0.0
+current,no extra smoothing,G,train,101,458,0.0,0.0
+current,no extra smoothing,G,train,101,463,0.0,0.0
+current,no extra smoothing,G,train,102,156,0.9040108538963793,0.8248355899419729
+current,no extra smoothing,G,train,102,161,0.0,0.0
+current,no extra smoothing,G,train,102,166,0.9229500762666447,0.8569241368751436
+current,no extra smoothing,G,train,102,172,0.9105818361628482,0.8358423481352598
+current,no extra smoothing,G,train,102,178,0.9031454971992148,0.8233958969882148
+current,no extra smoothing,G,train,102,184,0.0,0.0
+current,no extra smoothing,G,train,103,436,0.0,0.0
+current,no extra smoothing,G,train,103,441,0.13012729844413012,0.06959152798789713
+current,no extra smoothing,G,train,103,447,0.0,0.0
+current,no extra smoothing,G,train,103,453,0.0,0.0
+current,no extra smoothing,G,train,103,458,0.04124263524370648,0.021055509980858627
+current,no extra smoothing,G,train,103,463,0.033996237570545554,0.017292051124325063
+current,no extra smoothing,G,train,105,105,0.0,0.0
+current,no extra smoothing,G,train,105,108,0.2468092445670921,0.14077717658632563
+current,no extra smoothing,G,train,105,111,0.29481216457960646,0.17289131347041545
+current,no extra smoothing,G,train,105,114,0.0,0.0
+current,no extra smoothing,G,train,105,117,0.0,0.0
+current,no extra smoothing,G,train,105,120,0.0,0.0
+current,no extra smoothing,G,train,108,10,0.03472714386959603,0.017670393076090876
+current,no extra smoothing,G,train,108,13,0.8277156261277517,0.7060706809506219
+current,no extra smoothing,G,train,108,16,0.7200902934537246,0.562610229276896
+current,no extra smoothing,G,train,108,19,0.7684418145956607,0.6239590006406149
+current,no extra smoothing,G,train,108,22,0.6496386333771353,0.4810850261525362
+current,no extra smoothing,G,train,108,25,0.0,0.0
+current,no extra smoothing,G,train,109,27,0.4079413378560383,0.25623511718260433
+current,no extra smoothing,G,train,109,30,0.0,0.0
+current,no extra smoothing,G,train,109,33,0.0,0.0
+current,no extra smoothing,G,train,109,36,0.6247853016186957,0.45431837105442435
+current,no extra smoothing,G,train,109,39,0.609249585934514,0.4380725540491022
+current,no extra smoothing,G,train,109,42,0.44887533986981953,0.28938701795389354
+current,no extra smoothing,G,train,110,10,0.0,0.0
+current,no extra smoothing,G,train,110,13,0.7670879546040753,0.6221757322175733
+current,no extra smoothing,G,train,110,16,0.0,0.0
+current,no extra smoothing,G,train,110,19,0.10983800869221652,0.05811036789297659
+current,no extra smoothing,G,train,110,22,0.20920876173446581,0.11682476285571643
+current,no extra smoothing,G,train,110,26,0.0,0.0
+current,no extra smoothing,G,test,104,65,0.0,0.0
+current,no extra smoothing,G,test,104,66,0.0,0.0
+current,no extra smoothing,G,test,104,67,0.0,0.0
+current,no extra smoothing,G,test,104,68,0.0,0.0
+current,no extra smoothing,G,test,104,69,0.0,0.0
+current,no extra smoothing,G,test,104,70,0.0,0.0
+current,no extra smoothing,G,test,107,47,0.0,0.0
+current,no extra smoothing,G,test,107,50,0.7334192525032219,0.5790544771446462
+current,no extra smoothing,G,test,107,53,0.6998337687010211,0.5382648401826484
+current,no extra smoothing,G,test,107,56,0.6963436985492839,0.534146690177763
+current,no extra smoothing,G,test,107,59,0.0,0.0
+current,no extra smoothing,G,test,107,62,0.0,0.0
+current,no extra smoothing,G,test,111,122,0.0,0.0
+current,no extra smoothing,G,test,111,124,0.0,0.0
+current,no extra smoothing,G,test,111,126,0.12074829931972789,0.06425339366515836
+current,no extra smoothing,G,test,111,128,0.12147083934406924,0.06466273821464393
+current,no extra smoothing,G,test,111,130,0.1024618637668026,0.05399726193129358
+current,no extra smoothing,G,test,111,132,0.10995703499770575,0.05817700286912381
+current,no extra smoothing,G,test,112,12,0.9325025960539979,0.8735408560311284
+current,no extra smoothing,G,test,112,18,0.0,0.0
+current,no extra smoothing,G,test,112,23,0.0,0.0
+current,no extra smoothing,G,test,112,28,0.7914745541539799,0.654909300316729
+current,no extra smoothing,G,test,112,33,0.0,0.0
+current,no extra smoothing,G,test,112,38,0.7068021892103206,0.5465538089480049
+current,chosen smoothing,B,train,100,271,0.0,0.0
+current,chosen smoothing,B,train,100,274,0.0,0.0
+current,chosen smoothing,B,train,100,277,0.0,0.0
+current,chosen smoothing,B,train,100,280,0.0,0.0
+current,chosen smoothing,B,train,100,283,0.0,0.0
+current,chosen smoothing,B,train,100,286,0.0,0.0
+current,chosen smoothing,B,train,101,436,0.0,0.0
+current,chosen smoothing,B,train,101,441,0.0,0.0
+current,chosen smoothing,B,train,101,447,0.0,0.0
+current,chosen smoothing,B,train,101,453,0.0,0.0
+current,chosen smoothing,B,train,101,458,0.0,0.0
+current,chosen smoothing,B,train,101,463,0.0,0.0
+current,chosen smoothing,B,train,102,156,0.9203957520196061,0.8525306877417185
+current,chosen smoothing,B,train,102,161,0.8787864467652757,0.7837815055213689
+current,chosen smoothing,B,train,102,166,0.956320094443039,0.9162963561444615
+current,chosen smoothing,B,train,102,172,0.0,0.0
+current,chosen smoothing,B,train,102,178,0.8964730487688943,0.8123707787732598
+current,chosen smoothing,B,train,102,184,0.9165368350767861,0.8459326211996713
+current,chosen smoothing,B,train,103,436,0.0,0.0
+current,chosen smoothing,B,train,103,441,0.0,0.0
+current,chosen smoothing,B,train,103,447,0.2198100407055631,0.12347560975609756
+current,chosen smoothing,B,train,103,453,0.0,0.0
+current,chosen smoothing,B,train,103,458,0.0,0.0
+current,chosen smoothing,B,train,103,463,0.0,0.0
+current,chosen smoothing,B,train,105,105,0.0,0.0
+current,chosen smoothing,B,train,105,108,0.0,0.0
+current,chosen smoothing,B,train,105,111,0.6352256186317322,0.46544368600682595
+current,chosen smoothing,B,train,105,114,0.0,0.0
+current,chosen smoothing,B,train,105,117,0.0,0.0
+current,chosen smoothing,B,train,105,120,0.0,0.0
+current,chosen smoothing,B,train,108,10,0.023613595706618962,0.011947863866763215
+current,chosen smoothing,B,train,108,13,0.04971857410881801,0.025493025493025494
+current,chosen smoothing,B,train,108,16,0.008044554455445545,0.00403852127990059
+current,chosen smoothing,B,train,108,19,0.0,0.0
+current,chosen smoothing,B,train,108,22,0.08686067019400352,0.04540216639778751
+current,chosen smoothing,B,train,108,25,0.0,0.0
+current,chosen smoothing,B,train,109,27,0.0,0.0
+current,chosen smoothing,B,train,109,30,0.0,0.0
+current,chosen smoothing,B,train,109,33,0.5991372669850562,0.42769163092488727
+current,chosen smoothing,B,train,109,36,0.0036132140399174123,0.0018098767560113763
+current,chosen smoothing,B,train,109,39,0.5509508629218424,0.3802154453042027
+current,chosen smoothing,B,train,109,42,0.3077707006369427,0.1818729298404095
+current,chosen smoothing,B,train,110,10,0.0,0.0
+current,chosen smoothing,B,train,110,13,0.0,0.0
+current,chosen smoothing,B,train,110,16,0.7134986225895317,0.5546038543897216
+current,chosen smoothing,B,train,110,19,0.20159535895576505,0.11209677419354838
+current,chosen smoothing,B,train,110,22,0.8109243697478992,0.6819787985865724
+current,chosen smoothing,B,train,110,26,0.0,0.0
+current,chosen smoothing,B,test,104,65,0.0,0.0
+current,chosen smoothing,B,test,104,66,0.0,0.0
+current,chosen smoothing,B,test,104,67,0.0,0.0
+current,chosen smoothing,B,test,104,68,0.0,0.0
+current,chosen smoothing,B,test,104,69,0.0,0.0
+current,chosen smoothing,B,test,104,70,0.0,0.0
+current,chosen smoothing,B,test,107,47,0.0,0.0
+current,chosen smoothing,B,test,107,50,0.7655343241330502,0.6201341512354526
+current,chosen smoothing,B,test,107,53,0.0,0.0
+current,chosen smoothing,B,test,107,56,0.0,0.0
+current,chosen smoothing,B,test,107,59,0.0,0.0
+current,chosen smoothing,B,test,107,62,0.0,0.0
+current,chosen smoothing,B,test,111,122,0.0,0.0
+current,chosen smoothing,B,test,111,124,0.0,0.0
+current,chosen smoothing,B,test,111,126,0.0,0.0
+current,chosen smoothing,B,test,111,128,0.0,0.0
+current,chosen smoothing,B,test,111,130,0.0,0.0
+current,chosen smoothing,B,test,111,132,0.0,0.0
+current,chosen smoothing,B,test,112,12,0.9617340112389617,0.9262886597938145
+current,chosen smoothing,B,test,112,18,0.0,0.0
+current,chosen smoothing,B,test,112,23,0.0,0.0
+current,chosen smoothing,B,test,112,28,0.0,0.0
+current,chosen smoothing,B,test,112,33,0.15100438697760332,0.08166833166833166
+current,chosen smoothing,B,test,112,38,0.11990820424555364,0.0637778455904791
+current,chosen smoothing,C,train,100,271,0.0,0.0
+current,chosen smoothing,C,train,100,274,0.0,0.0
+current,chosen smoothing,C,train,100,277,0.0,0.0
+current,chosen smoothing,C,train,100,280,0.0,0.0
+current,chosen smoothing,C,train,100,283,0.0,0.0
+current,chosen smoothing,C,train,100,286,0.0,0.0
+current,chosen smoothing,C,train,101,436,0.0,0.0
+current,chosen smoothing,C,train,101,441,0.0,0.0
+current,chosen smoothing,C,train,101,447,0.0,0.0
+current,chosen smoothing,C,train,101,453,0.0,0.0
+current,chosen smoothing,C,train,101,458,0.0,0.0
+current,chosen smoothing,C,train,101,463,0.0,0.0
+current,chosen smoothing,C,train,102,156,0.9361739130434783,0.8800065391531796
+current,chosen smoothing,C,train,102,161,0.9047510797908616,0.8260689082606891
+current,chosen smoothing,C,train,102,166,0.9462491138818231,0.897981796596755
+current,chosen smoothing,C,train,102,172,0.0,0.0
+current,chosen smoothing,C,train,102,178,0.9031394848759975,0.8233859022392611
+current,chosen smoothing,C,train,102,184,0.9325242939915143,0.8735789383708009
+current,chosen smoothing,C,train,103,436,0.0,0.0
+current,chosen smoothing,C,train,103,441,0.5561643835616439,0.38519924098671726
+current,chosen smoothing,C,train,103,447,0.5907365223993926,0.4191810344827586
+current,chosen smoothing,C,train,103,453,0.0,0.0
+current,chosen smoothing,C,train,103,458,0.0,0.0
+current,chosen smoothing,C,train,103,463,0.0,0.0
+current,chosen smoothing,C,train,105,105,0.0,0.0
+current,chosen smoothing,C,train,105,108,0.1917808219178082,0.10606060606060606
+current,chosen smoothing,C,train,105,111,0.7171270718232045,0.5590008613264428
+current,chosen smoothing,C,train,105,114,0.0,0.0
+current,chosen smoothing,C,train,105,117,0.0,0.0
+current,chosen smoothing,C,train,105,120,0.0,0.0
+current,chosen smoothing,C,train,108,10,0.02087081684059014,0.010545454545454545
+current,chosen smoothing,C,train,108,13,0.007182500816193275,0.0036041939711664484
+current,chosen smoothing,C,train,108,16,0.014160381714637524,0.0071306774143543635
+current,chosen smoothing,C,train,108,19,0.0,0.0
+current,chosen smoothing,C,train,108,22,0.12362696532414387,0.06588613406795225
+current,chosen smoothing,C,train,108,25,0.0,0.0
+current,chosen smoothing,C,train,109,27,0.0,0.0
+current,chosen smoothing,C,train,109,30,0.0,0.0
+current,chosen smoothing,C,train,109,33,0.0,0.0
+current,chosen smoothing,C,train,109,36,0.6480761274306992,0.47937324029869016
+current,chosen smoothing,C,train,109,39,0.6468897556969821,0.478076164466697
+current,chosen smoothing,C,train,109,42,0.2282932107113876,0.12885496183206108
+current,chosen smoothing,C,train,110,10,0.0,0.0
+current,chosen smoothing,C,train,110,13,0.0,0.0
+current,chosen smoothing,C,train,110,16,0.4338677354709419,0.2770313499680102
+current,chosen smoothing,C,train,110,19,0.7666666666666667,0.6216216216216216
+current,chosen smoothing,C,train,110,22,0.7950819672131147,0.6598639455782312
+current,chosen smoothing,C,train,110,26,0.0,0.0
+current,chosen smoothing,C,test,104,65,0.0,0.0
+current,chosen smoothing,C,test,104,66,0.0,0.0
+current,chosen smoothing,C,test,104,67,0.0,0.0
+current,chosen smoothing,C,test,104,68,0.0,0.0
+current,chosen smoothing,C,test,104,69,0.0,0.0
+current,chosen smoothing,C,test,104,70,0.0,0.0
+current,chosen smoothing,C,test,107,47,0.0,0.0
+current,chosen smoothing,C,test,107,50,0.0,0.0
+current,chosen smoothing,C,test,107,53,0.0,0.0
+current,chosen smoothing,C,test,107,56,0.004960232617805525,0.0024862825788751716
+current,chosen smoothing,C,test,107,59,0.0,0.0
+current,chosen smoothing,C,test,107,62,0.0,0.0
+current,chosen smoothing,C,test,111,122,0.0,0.0
+current,chosen smoothing,C,test,111,124,0.0,0.0
+current,chosen smoothing,C,test,111,126,0.0036156194761369116,0.001811083833058317
+current,chosen smoothing,C,test,111,128,0.14467547950489149,0.07797853039008165
+current,chosen smoothing,C,test,111,130,0.001039833626619741,0.0005201872674162699
+current,chosen smoothing,C,test,111,132,0.008647493198600855,0.004342522566479629
+current,chosen smoothing,C,test,112,12,0.9424928441321884,0.8912401574803149
+current,chosen smoothing,C,test,112,18,0.0,0.0
+current,chosen smoothing,C,test,112,23,0.0,0.0
+current,chosen smoothing,C,test,112,28,0.0,0.0
+current,chosen smoothing,C,test,112,33,0.13028251225776324,0.06968031968031968
+current,chosen smoothing,C,test,112,38,0.0,0.0
+current,chosen smoothing,D,train,100,271,0.0,0.0
+current,chosen smoothing,D,train,100,274,0.0,0.0
+current,chosen smoothing,D,train,100,277,0.0,0.0
+current,chosen smoothing,D,train,100,280,0.0,0.0
+current,chosen smoothing,D,train,100,283,0.0,0.0
+current,chosen smoothing,D,train,100,286,0.2619047619047619,0.1506849315068493
+current,chosen smoothing,D,train,101,436,0.0,0.0
+current,chosen smoothing,D,train,101,441,0.0,0.0
+current,chosen smoothing,D,train,101,447,0.0,0.0
+current,chosen smoothing,D,train,101,453,0.0,0.0
+current,chosen smoothing,D,train,101,458,0.0,0.0
+current,chosen smoothing,D,train,101,463,0.0,0.0
+current,chosen smoothing,D,train,102,156,0.46204360388757554,0.3004269854824936
+current,chosen smoothing,D,train,102,161,0.4114652083726193,0.25902184235517567
+current,chosen smoothing,D,train,102,166,0.0,0.0
+current,chosen smoothing,D,train,102,172,0.0,0.0
+current,chosen smoothing,D,train,102,178,0.0,0.0
+current,chosen smoothing,D,train,102,184,0.0,0.0
+current,chosen smoothing,D,train,103,436,0.0,0.0
+current,chosen smoothing,D,train,103,441,0.5601217656012176,0.3890063424947146
+current,chosen smoothing,D,train,103,447,0.6608695652173913,0.4935064935064935
+current,chosen smoothing,D,train,103,453,0.9088607594936708,0.8329466357308585
+current,chosen smoothing,D,train,103,458,0.25178713264495634,0.14402544298046344
+current,chosen smoothing,D,train,103,463,0.21301775147928995,0.11920529801324503
+current,chosen smoothing,D,train,105,105,0.0,0.0
+current,chosen smoothing,D,train,105,108,0.0,0.0
+current,chosen smoothing,D,train,105,111,0.0,0.0
+current,chosen smoothing,D,train,105,114,0.41345029239766085,0.26059712495392556
+current,chosen smoothing,D,train,105,117,0.0,0.0
+current,chosen smoothing,D,train,105,120,0.23013048635824437,0.13002680965147453
+current,chosen smoothing,D,train,108,10,0.0,0.0
+current,chosen smoothing,D,train,108,13,0.0,0.0
+current,chosen smoothing,D,train,108,16,0.0020780762950868338,0.0010401188707280832
+current,chosen smoothing,D,train,108,19,0.0,0.0
+current,chosen smoothing,D,train,108,22,0.0,0.0
+current,chosen smoothing,D,train,108,25,0.0,0.0
+current,chosen smoothing,D,train,109,27,0.0,0.0
+current,chosen smoothing,D,train,109,30,0.030189295039164493,0.015325987904896032
+current,chosen smoothing,D,train,109,33,0.37600572143751115,0.23153143234614115
+current,chosen smoothing,D,train,109,36,0.0,0.0
+current,chosen smoothing,D,train,109,39,0.0,0.0
+current,chosen smoothing,D,train,109,42,0.18287292817679557,0.10063849194283978
+current,chosen smoothing,D,train,110,10,0.0,0.0
+current,chosen smoothing,D,train,110,13,0.0,0.0
+current,chosen smoothing,D,train,110,16,0.0,0.0
+current,chosen smoothing,D,train,110,19,0.0,0.0
+current,chosen smoothing,D,train,110,22,0.0,0.0
+current,chosen smoothing,D,train,110,26,0.0,0.0
+current,chosen smoothing,D,test,104,65,0.0,0.0
+current,chosen smoothing,D,test,104,66,0.0,0.0
+current,chosen smoothing,D,test,104,67,0.0,0.0
+current,chosen smoothing,D,test,104,68,0.0,0.0
+current,chosen smoothing,D,test,104,69,0.0,0.0
+current,chosen smoothing,D,test,104,70,0.0,0.0
+current,chosen smoothing,D,test,107,47,0.0,0.0
+current,chosen smoothing,D,test,107,50,0.46413917610372557,0.3022013250694593
+current,chosen smoothing,D,test,107,53,0.022162126508805488,0.011205229106916561
+current,chosen smoothing,D,test,107,56,0.0,0.0
+current,chosen smoothing,D,test,107,59,0.0,0.0
+current,chosen smoothing,D,test,107,62,0.0,0.0
+current,chosen smoothing,D,test,111,122,0.0,0.0
+current,chosen smoothing,D,test,111,124,0.0,0.0
+current,chosen smoothing,D,test,111,126,0.0,0.0
+current,chosen smoothing,D,test,111,128,0.0,0.0
+current,chosen smoothing,D,test,111,130,0.0,0.0
+current,chosen smoothing,D,test,111,132,0.0,0.0
+current,chosen smoothing,D,test,112,12,0.0,0.0
+current,chosen smoothing,D,test,112,18,0.0,0.0
+current,chosen smoothing,D,test,112,23,0.0,0.0
+current,chosen smoothing,D,test,112,28,0.0,0.0
+current,chosen smoothing,D,test,112,33,0.014381353830895116,0.007242757242757243
+current,chosen smoothing,D,test,112,38,0.0,0.0
+current,chosen smoothing,E,train,100,271,0.0,0.0
+current,chosen smoothing,E,train,100,274,0.0,0.0
+current,chosen smoothing,E,train,100,277,0.0,0.0
+current,chosen smoothing,E,train,100,280,0.0,0.0
+current,chosen smoothing,E,train,100,283,0.0,0.0
+current,chosen smoothing,E,train,100,286,0.013640238704177323,0.0068669527896995704
+current,chosen smoothing,E,train,101,436,0.0,0.0
+current,chosen smoothing,E,train,101,441,0.0,0.0
+current,chosen smoothing,E,train,101,447,0.0,0.0
+current,chosen smoothing,E,train,101,453,0.0,0.0
+current,chosen smoothing,E,train,101,458,0.0,0.0
+current,chosen smoothing,E,train,101,463,0.0,0.0
+current,chosen smoothing,E,train,102,156,0.9312137486573577,0.8712815565203409
+current,chosen smoothing,E,train,102,161,0.7780630820526578,0.6367457031740058
+current,chosen smoothing,E,train,102,166,0.9435652924493403,0.893160065364563
+current,chosen smoothing,E,train,102,172,0.0,0.0
+current,chosen smoothing,E,train,102,178,0.9001075118029261,0.8183595410114747
+current,chosen smoothing,E,train,102,184,0.8407382091592618,0.7252358490566038
+current,chosen smoothing,E,train,103,436,0.0,0.0
+current,chosen smoothing,E,train,103,441,0.12045808002262123,0.06408906273506845
+current,chosen smoothing,E,train,103,447,0.13333333333333333,0.07142857142857142
+current,chosen smoothing,E,train,103,453,0.0,0.0
+current,chosen smoothing,E,train,103,458,0.044039087947882735,0.022515321076472156
+current,chosen smoothing,E,train,103,463,0.03301579016051155,0.016784979765142972
+current,chosen smoothing,E,train,105,105,0.003579295154185022,0.0017928561577713418
+current,chosen smoothing,E,train,105,108,0.21531664212076584,0.12064697144743357
+current,chosen smoothing,E,train,105,111,0.27971284232916777,0.162596599690881
+current,chosen smoothing,E,train,105,114,0.3431630682815517,0.20711939824133913
+current,chosen smoothing,E,train,105,117,0.0,0.0
+current,chosen smoothing,E,train,105,120,0.0,0.0
+current,chosen smoothing,E,train,108,10,0.6555151515151515,0.4875586007933646
+current,chosen smoothing,E,train,108,13,0.8192720970537262,0.6938703616721466
+current,chosen smoothing,E,train,108,16,0.7362258400834069,0.5825612387358802
+current,chosen smoothing,E,train,108,19,0.7644593461860855,0.6187245590230664
+current,chosen smoothing,E,train,108,22,0.5951916829109811,0.42368177613321
+current,chosen smoothing,E,train,108,25,0.0,0.0
+current,chosen smoothing,E,train,109,27,0.33692534304984884,0.2025918329293306
+current,chosen smoothing,E,train,109,30,0.0,0.0
+current,chosen smoothing,E,train,109,33,0.0,0.0
+current,chosen smoothing,E,train,109,36,0.649770697562153,0.48122988916696463
+current,chosen smoothing,E,train,109,39,0.6171379814724525,0.44627589246364036
+current,chosen smoothing,E,train,109,42,0.4873422562141491,0.3221761553240975
+current,chosen smoothing,E,train,110,10,0.0,0.0
+current,chosen smoothing,E,train,110,13,0.0,0.0
+current,chosen smoothing,E,train,110,16,0.4309041427275476,0.27461938716515705
+current,chosen smoothing,E,train,110,19,0.0855647891658972,0.04469453376205788
+current,chosen smoothing,E,train,110,22,0.18823529411764706,0.1038961038961039
+current,chosen smoothing,E,train,110,26,0.005295125369880081,0.002654590880699563
+current,chosen smoothing,E,test,104,65,0.0,0.0
+current,chosen smoothing,E,test,104,66,0.0,0.0
+current,chosen smoothing,E,test,104,67,0.0,0.0
+current,chosen smoothing,E,test,104,68,0.0,0.0
+current,chosen smoothing,E,test,104,69,0.0,0.0
+current,chosen smoothing,E,test,104,70,0.0,0.0
+current,chosen smoothing,E,test,107,47,0.0,0.0
+current,chosen smoothing,E,test,107,50,0.0,0.0
+current,chosen smoothing,E,test,107,53,0.6570730081120124,0.4892842366570128
+current,chosen smoothing,E,test,107,56,0.6800520093132957,0.5152112159809402
+current,chosen smoothing,E,test,107,59,0.0,0.0
+current,chosen smoothing,E,test,107,62,0.0,0.0
+current,chosen smoothing,E,test,111,122,0.0009245847073689401,0.00046250616674889
+current,chosen smoothing,E,test,111,124,0.0,0.0
+current,chosen smoothing,E,test,111,126,0.009143194219141719,0.0045925925925925926
+current,chosen smoothing,E,test,111,128,0.11464614187668454,0.060808819194717915
+current,chosen smoothing,E,test,111,130,0.008597799974712352,0.004317460317460317
+current,chosen smoothing,E,test,111,132,0.032495190986534764,0.016515939802367402
+current,chosen smoothing,E,test,112,12,0.6268350973028337,0.4564893088015913
+current,chosen smoothing,E,test,112,18,0.0,0.0
+current,chosen smoothing,E,test,112,23,0.0,0.0
+current,chosen smoothing,E,test,112,28,0.0,0.0
+current,chosen smoothing,E,test,112,33,0.8329805249788315,0.7137674587339017
+current,chosen smoothing,E,test,112,38,0.6975324344950394,0.535546875
+current,chosen smoothing,F,train,100,271,0.0,0.0
+current,chosen smoothing,F,train,100,274,0.0,0.0
+current,chosen smoothing,F,train,100,277,0.0,0.0
+current,chosen smoothing,F,train,100,280,0.06181998021760633,0.031895891809134984
+current,chosen smoothing,F,train,100,283,0.0,0.0
+current,chosen smoothing,F,train,100,286,0.004524886877828055,0.0022675736961451248
+current,chosen smoothing,F,train,101,436,0.0,0.0
+current,chosen smoothing,F,train,101,441,0.0,0.0
+current,chosen smoothing,F,train,101,447,0.0,0.0
+current,chosen smoothing,F,train,101,453,0.0,0.0
+current,chosen smoothing,F,train,101,458,0.0,0.0
+current,chosen smoothing,F,train,101,463,0.0,0.0
+current,chosen smoothing,F,train,102,156,0.0,0.0
+current,chosen smoothing,F,train,102,161,0.0,0.0
+current,chosen smoothing,F,train,102,166,0.0,0.0
+current,chosen smoothing,F,train,102,172,0.0,0.0
+current,chosen smoothing,F,train,102,178,0.0,0.0
+current,chosen smoothing,F,train,102,184,0.0,0.0
+current,chosen smoothing,F,train,103,436,0.0,0.0
+current,chosen smoothing,F,train,103,441,0.14161996943453897,0.0762061403508772
+current,chosen smoothing,F,train,103,447,0.17976513098464317,0.09875930521091811
+current,chosen smoothing,F,train,103,453,0.33792796798577146,0.20331728196896737
+current,chosen smoothing,F,train,103,458,0.0,0.0
+current,chosen smoothing,F,train,103,463,0.03308486988361449,0.016820690113689248
+current,chosen smoothing,F,train,105,105,0.0,0.0
+current,chosen smoothing,F,train,105,108,0.0,0.0
+current,chosen smoothing,F,train,105,111,0.27830423940149623,0.16164542294322132
+current,chosen smoothing,F,train,105,114,0.39759036144578314,0.24812030075187969
+current,chosen smoothing,F,train,105,117,0.0,0.0
+current,chosen smoothing,F,train,105,120,0.036381884330698784,0.018527983644262714
+current,chosen smoothing,F,train,108,10,0.744464609800363,0.5929459381324083
+current,chosen smoothing,F,train,108,13,0.8210767468499427,0.6964632724446171
+current,chosen smoothing,F,train,108,16,0.6997200397362955,0.538130295874427
+current,chosen smoothing,F,train,108,19,0.794201656669523,0.6586521378656875
+current,chosen smoothing,F,train,108,22,0.6619301361752516,0.4946902654867257
+current,chosen smoothing,F,train,108,25,0.0,0.0
+current,chosen smoothing,F,train,109,27,0.3331381047206279,0.19985945186226284
+current,chosen smoothing,F,train,109,30,0.5292953626430353,0.3598923598923599
+current,chosen smoothing,F,train,109,33,0.6160762808161652,0.4451663572754534
+current,chosen smoothing,F,train,109,36,0.5838461112035035,0.4122758944648869
+current,chosen smoothing,F,train,109,39,0.5789810274994671,0.40744074407440745
+current,chosen smoothing,F,train,109,42,0.4138671068922823,0.2609283930058285
+current,chosen smoothing,F,train,110,10,0.29034123770965875,0.16982408660351828
+current,chosen smoothing,F,train,110,13,0.7460687245195108,0.5949837436135624
+current,chosen smoothing,F,train,110,16,0.5170272812793979,0.3486424765287998
+current,chosen smoothing,F,train,110,19,0.12705667276051189,0.06783796974133724
+current,chosen smoothing,F,train,110,22,0.21895590471363405,0.12293682413204325
+current,chosen smoothing,F,train,110,26,0.005850468897874903,0.002933816550176892
+current,chosen smoothing,F,test,104,65,0.0,0.0
+current,chosen smoothing,F,test,104,66,0.8626931567328918,0.7585403726708074
+current,chosen smoothing,F,test,104,67,0.0,0.0
+current,chosen smoothing,F,test,104,68,0.7263067694944302,0.5702368137782562
+current,chosen smoothing,F,test,104,69,0.6010279473176999,0.4296211251435132
+current,chosen smoothing,F,test,104,70,0.0,0.0
+current,chosen smoothing,F,test,107,47,0.6895490226258273,0.5261921540991309
+current,chosen smoothing,F,test,107,50,0.0,0.0
+current,chosen smoothing,F,test,107,53,0.0,0.0
+current,chosen smoothing,F,test,107,56,0.0,0.0
+current,chosen smoothing,F,test,107,59,0.0,0.0
+current,chosen smoothing,F,test,107,62,0.0,0.0
+current,chosen smoothing,F,test,111,122,0.0,0.0
+current,chosen smoothing,F,test,111,124,0.0,0.0
+current,chosen smoothing,F,test,111,126,0.11654594286644421,0.061878835018580935
+current,chosen smoothing,F,test,111,128,0.0,0.0
+current,chosen smoothing,F,test,111,130,0.09666847160078657,0.05078908753331537
+current,chosen smoothing,F,test,111,132,0.0,0.0
+current,chosen smoothing,F,test,112,12,0.6333980582524272,0.4634839443023586
+current,chosen smoothing,F,test,112,18,0.6087711680416847,0.43757802746566793
+current,chosen smoothing,F,test,112,23,0.8586588394671484,0.752324431256182
+current,chosen smoothing,F,test,112,28,0.0,0.0
+current,chosen smoothing,F,test,112,33,0.8257783882783882,0.7032559953207252
+current,chosen smoothing,F,test,112,38,0.8205641796027374,0.6957260118879139
+current,chosen smoothing,G,train,100,271,0.0,0.0
+current,chosen smoothing,G,train,100,274,0.0,0.0
+current,chosen smoothing,G,train,100,277,0.0,0.0
+current,chosen smoothing,G,train,100,280,0.0,0.0
+current,chosen smoothing,G,train,100,283,0.0,0.0
+current,chosen smoothing,G,train,100,286,0.0,0.0
+current,chosen smoothing,G,train,101,436,0.0,0.0
+current,chosen smoothing,G,train,101,441,0.0,0.0
+current,chosen smoothing,G,train,101,447,0.0,0.0
+current,chosen smoothing,G,train,101,453,0.0,0.0
+current,chosen smoothing,G,train,101,458,0.0,0.0
+current,chosen smoothing,G,train,101,463,0.0,0.0
+current,chosen smoothing,G,train,102,156,0.9089740843863783,0.8331370239497448
+current,chosen smoothing,G,train,102,161,0.8897907072180931,0.8014621324133399
+current,chosen smoothing,G,train,102,166,0.9231216272312163,0.857219952201064
+current,chosen smoothing,G,train,102,172,0.0,0.0
+current,chosen smoothing,G,train,102,178,0.8875177513344107,0.7977814948498988
+current,chosen smoothing,G,train,102,184,0.8700331482198975,0.7699634257848217
+current,chosen smoothing,G,train,103,436,0.0,0.0
+current,chosen smoothing,G,train,103,441,0.1375962504184801,0.07388099946072263
+current,chosen smoothing,G,train,103,447,0.1521472392638037,0.08233731739707835
+current,chosen smoothing,G,train,103,453,0.0,0.0
+current,chosen smoothing,G,train,103,458,0.005489346334416757,0.002752227131165351
+current,chosen smoothing,G,train,103,463,0.03594701038310061,0.01830246463467989
+current,chosen smoothing,G,train,105,105,0.0,0.0
+current,chosen smoothing,G,train,105,108,0.29172744321733696,0.17077335935594048
+current,chosen smoothing,G,train,105,111,0.29772661031769165,0.17489940929714923
+current,chosen smoothing,G,train,105,114,0.3988566402814424,0.24910738808019775
+current,chosen smoothing,G,train,105,117,0.0,0.0
+current,chosen smoothing,G,train,105,120,0.0,0.0
+current,chosen smoothing,G,train,108,10,0.023655913978494623,0.011969532100108813
+current,chosen smoothing,G,train,108,13,0.8299468356274124,0.7093240383418399
+current,chosen smoothing,G,train,108,16,0.5623719886862382,0.39118046132971507
+current,chosen smoothing,G,train,108,19,0.7716943521594685,0.6282592231959321
+current,chosen smoothing,G,train,108,22,0.6336341263330599,0.4637367915465898
+current,chosen smoothing,G,train,108,25,0.0,0.0
+current,chosen smoothing,G,train,109,27,0.40976578837306565,0.2576763758301006
+current,chosen smoothing,G,train,109,30,0.0,0.0
+current,chosen smoothing,G,train,109,33,0.0,0.0
+current,chosen smoothing,G,train,109,36,0.6537574159525379,0.485616354510956
+current,chosen smoothing,G,train,109,39,0.6074454428754814,0.4362094395280236
+current,chosen smoothing,G,train,109,42,0.4511472028873421,0.29127829560585883
+current,chosen smoothing,G,train,110,10,0.0,0.0
+current,chosen smoothing,G,train,110,13,0.0,0.0
+current,chosen smoothing,G,train,110,16,0.472778861500266,0.30956804458894566
+current,chosen smoothing,G,train,110,19,0.14866310160427806,0.0803004043905257
+current,chosen smoothing,G,train,110,22,0.21241513094083414,0.11882799782962561
+current,chosen smoothing,G,train,110,26,0.027552674230145867,0.013968775677896467
+current,chosen smoothing,G,test,104,65,0.0,0.0
+current,chosen smoothing,G,test,104,66,0.0,0.0
+current,chosen smoothing,G,test,104,67,0.0,0.0
+current,chosen smoothing,G,test,104,68,0.0,0.0
+current,chosen smoothing,G,test,104,69,0.0,0.0
+current,chosen smoothing,G,test,104,70,0.0,0.0
+current,chosen smoothing,G,test,107,47,0.0,0.0
+current,chosen smoothing,G,test,107,50,0.0,0.0
+current,chosen smoothing,G,test,107,53,0.7067623997356325,0.5465062256086229
+current,chosen smoothing,G,test,107,56,0.7013393415946927,0.5400481927710843
+current,chosen smoothing,G,test,107,59,0.0,0.0
+current,chosen smoothing,G,test,107,62,0.0,0.0
+current,chosen smoothing,G,test,111,122,0.05594486592922916,0.028777407054337463
+current,chosen smoothing,G,test,111,124,0.0,0.0
+current,chosen smoothing,G,test,111,126,0.0013329334532973442,0.000666911200773617
+current,chosen smoothing,G,test,111,128,0.12374411420688,0.06595268542199488
+current,chosen smoothing,G,test,111,130,0.10334531716531595,0.054488209214161795
+current,chosen smoothing,G,test,111,132,0.004797750020679957,0.002404643449419569
+current,chosen smoothing,G,test,112,12,0.0,0.0
+current,chosen smoothing,G,test,112,18,0.0,0.0
+current,chosen smoothing,G,test,112,23,0.0,0.0
+current,chosen smoothing,G,test,112,28,0.0,0.0
+current,chosen smoothing,G,test,112,33,0.8496317280453258,0.7385736800630418
+current,chosen smoothing,G,test,112,38,0.7572186210960519,0.6092935040303461
