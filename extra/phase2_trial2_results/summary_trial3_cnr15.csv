@@ -1,0 +1,5 @@
+search area,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
+ours,A,0.06060727341745739,0.0,0.051787084037920726,2/34,0.0,0.0,0.0,0/10,"smooth=none, zone=s90|wide|nearest|o5|f0.05|d0, classes=3, open=2, close=4"
+ours,H,0.06374946220143408,0.0,0.0548186045728376,2/34,0.00158311345646438,0.0,0.0007978723404255319,0/10,"smooth=none, split_std,merge_diff=(5, 10), open=1, close=2 | seed/zone from A(none, s90|wide|nearest|o5|f0.05|d0, 3, 2, 4)"
+ours,K,0.06730293871567486,0.0,0.058939039493333956,2/34,0.0,0.0,0.0,0/10,"smooth=none, tolerance,window,tex_tol=(20, 5, 12), open=1, close=4 | seed/zone from A(none, s90|wide|nearest|o5|f0.05|d0, 3, 2, 4)"
+ours,H+K,0.06750216370944204,0.0,0.058998983804881826,2/34,0.00158311345646438,0.0,0.0007978723404255319,0/10,combo=or

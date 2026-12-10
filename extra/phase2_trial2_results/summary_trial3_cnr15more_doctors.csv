@@ -1,0 +1,5 @@
+search area,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
+doctors' mask (reference),A,0.8482205710031577,0.9576813327735976,0.7986330560299789,58/70,0.8487696442028039,0.851616436212865,0.7739946075997021,19/21,"smooth=none, zone=doctors, classes=2, open=2, close=2 | blob rule=largest"
+doctors' mask (reference),H,0.8925778705471531,0.9719966405013405,0.8518177297669913,64/70,0.8206627545898949,0.8693213277541276,0.7489084369816026,19/21,"smooth=none, split_std,merge_diff=(5, 10), open=1, close=2 | seed/zone from A(none, doctors, 2, 2, 2) | blob rule=largest"
+doctors' mask (reference),K,0.8916381593382832,0.9653211135474375,0.849192679822748,62/70,0.8196656945201336,0.928224384015236,0.7644638018714358,18/21,"smooth=none, tolerance,window,tex_tol=(20, 5, 12), open=3, close=2 | seed/zone from A(none, doctors, 2, 2, 2) | blob rule=largest"
+doctors' mask (reference),H+K,0.8958600657742001,0.9752461607568857,0.8569956092924873,62/70,0.8198546016927915,0.9284593831474409,0.7647227216522775,18/21,combo=or | blob rule=largest

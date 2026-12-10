@@ -7,7 +7,64 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Short answer
+## Latest: trial 3, more patients and OUR OWN search area (no ground truth as input)
+
+Scripts: `extra/phase2_more_cases.py` (downloads + visibility) and `extra/phase2_trial3.py` (search area + methods).
+
+**Short answer: 0.75 is NOT reached, neither on training nor on test.** With our own search area, the best test
+mean Dice is **0.60** (K, texture-aware region growing). On training it is 0.48. With the doctors' mask as the
+search area (reference only), the same methods reach 0.85-0.90 on training and 0.82-0.85 on test. So the
+methods are good enough, but our own search area is not yet.
+
+**Patients** (CNR >= 1.5 rule, at least 4 passing slices, up to 6 each, case 107 and the Phase 1 cases 100-112
+left out; split by patient, every 4th by case number is a test patient):
+- Training (12 patients, 70 slices): 42, 56, 60, 178, 192, 418, 450, 453, 465, 572, 575, 582
+- Test (4 patients, 21 slices): 114, 430, 516, 587
+- 8 of them come from the 48 cases we had; 8 are new. Download order: largest tumours first. The first batch
+  of 20 new cases already gave 16 passing patients, so downloading stopped there (the rule was 16 patients
+  or 80 new cases).
+
+| Search area | Method | Train mean Dice | Train median | Train mean IoU | Train >= 0.75 | Test mean Dice | Test median | Test mean IoU | Test >= 0.75 |
+|---|---|---|---|---|---|---|---|---|---|
+| ours | A Multi-Otsu | 0.463 | 0.484 | 0.396 | 29/70 | 0.585 | 0.724 | 0.487 | 8/21 |
+| ours | H split and merge | 0.475 | 0.599 | 0.414 | 32/70 | 0.594 | 0.722 | 0.501 | 8/21 |
+| ours | K region growing + texture | 0.479 | 0.635 | 0.418 | 28/70 | **0.596** | 0.730 | 0.503 | 10/21 |
+| ours | H+K (union, fill holes, keep one blob) | 0.478 | 0.603 | 0.417 | 31/70 | 0.595 | 0.728 | 0.503 | 10/21 |
+| doctors' mask (reference) | A | 0.848 | 0.958 | 0.799 | 58/70 | 0.849 | 0.852 | 0.774 | 19/21 |
+| doctors' mask (reference) | H | 0.893 | 0.972 | 0.852 | 64/70 | 0.821 | 0.869 | 0.749 | 19/21 |
+| doctors' mask (reference) | K | 0.892 | 0.965 | 0.849 | 62/70 | 0.820 | 0.928 | 0.764 | 18/21 |
+| doctors' mask (reference) | H+K | 0.896 | 0.975 | 0.857 | 62/70 | 0.820 | 0.928 | 0.765 | 18/21 |
+
+Files: `summary_trial3_cnr15more.csv`, `per_slice_trial3_cnr15more.csv` (with the area's tumour coverage per
+slice), `summary_trial3_cnr15more_doctors.csv`, `area_coverage_trial3_cnr15more_train.csv`,
+`new_image_set_cnr15more.csv`, `visibility_more_cases.csv`, `more_cases_ranking.csv`.
+
+**How our search area works** (chosen on training: `mass|o5|u97|f0.35|nearest|d0`). On these slices the tumour
+is mostly a big round mass that has taken the kidney's place. So the area is, on each side of the spine:
+soft tissue (brighter than fat by Multi-Otsu, darker than the body's 97th percentile), inside a zone beside the
+spine, opened with a disk of radius 5 (this cuts off bowel loops). The blob nearest the usual kidney spot is
+kept, unless it is bigger than 35% of the body (that would be the liver). Then holes are filled. Both sides are
+kept. The last step of every method keeps the **largest** blob. Training chose this over "most contact with the
+bright kidney", because that rule often picked the dark centre of the healthy kidney.
+- Tumour coverage of this area: median 97% on training and 77% on test. The area is a median 2.1x (training)
+  and 1.4x (test) the tumour size.
+- This is where the gap to 0.75 comes from. On some slices the area holds the wrong blob, or only part of
+  the tumour.
+
+**Being honest about how the area was built**
+- Version 1 (soft tissue nearest a typical spot) and version 2 (grown from the bright enhanced kidney) were
+  first tried on the earlier 8-patient set. Both covered almost none of the tumour (median 0%). Their test
+  numbers there (Dice 0.00-0.18, test patients 178 and 587) were printed while building. 587 is also a test
+  patient now. `summary_trial3_cnr15.csv` holds the version 2 run.
+- Version 3 (the "mass" area) was designed by looking only at training slices of the final set. All three
+  versions stay in the value lists; training picked version 3.
+- The test patients were run once, with the settings chosen on training.
+- The selection keeps slices where the tumour is very visible and very large. The lecturer may see this as
+  choosing easy images, and it is not the same set as the group's Phase 1 cases.
+
+## Earlier trial 2 results
+
+### Short answer (trial 2)
 
 **No method reaches a mean Dice of 0.75.** The best test mean Dice is about **0.28-0.29**, up from 0.04-0.05 in
 trial 1. If we choose honestly, by training Dice, the winner is **H, region splitting and merging, with no extra
