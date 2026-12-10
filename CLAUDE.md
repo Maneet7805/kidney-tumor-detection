@@ -1,6 +1,7 @@
 # Kidney tumor detection (CT036-3-3 IPPR), Tumor A
 
 The plan and progress are in `../roadmap.md`. This file is only instructions for working in this repo.
+**Before any decision, read `docs/rules.md`** (the brief and the lecturer's rulings, in one place).
 
 ## Layout
 - `submission/`: only what is handed in. One file per phase (`phase1.py`, ...), plain .py run in VS Code.

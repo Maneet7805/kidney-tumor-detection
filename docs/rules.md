@@ -1,0 +1,61 @@
+# Rules: source of truth
+
+Taken from the brief (`CT036-3-3-IPPR - Assignment Question (September 2026 intake).pdf`) and the class recording.
+Read this before any decision. If something here conflicts with a later idea, this file wins.
+B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
+
+## General rules
+- B: Group of 4, KiTS dataset. Each member works on at least one target (kidney or tumour).
+- B: **Each member uses different algorithms in each phase. No two members may use the same algorithm.**
+- B: **Each member uses different images (different cases/patients).**
+- B: **At least 10 test images per organ.**
+- B: No deep learning, no pre-trained models, no Haar cascade, TensorFlow or pattern matching. Classical algorithms only.
+- L: Any algorithm from the lectures or the reference book is allowed. Anything else, **especially clustering**, needs his approval.
+- L: Two members in the same category must pick different algorithms (e.g. one region growing, one watershed; Roberts vs Sobel/Canny).
+- L: AI rating is **yellow**: AI is allowed for some tasks, **not for writing the report** (penalty, possibly 0). The AI use goes in an appendix.
+
+## Phase 1: enhancement
+- B: Normalise the clipped array to a grey range.
+- B: Compare edge-preserving filtering (bilateral or anisotropic diffusion) against median or Gaussian.
+- B: CLAHE on the soft-tissue band vs histogram equalisation; compare.
+- B: 2D DFT and log-magnitude spectrum; Butterworth low-pass or homomorphic filter.
+- B: Validate with **PSNR and CNR** (soft tissue vs background).
+- L: No minimum or maximum for enhancement; choose by your own judgement.
+
+## Phase 2: morphology and segmentation (main part of the assignment)
+- B goal: **isolate the target organ (kidney) and the lesion masks** from surrounding anatomy.
+- B step 1, **morphological operations**: **design custom structuring elements** for erosion, dilation, opening and closing, to **disconnect touching organs** and **fill internal holes** in organ masks.
+- B step 2: **implement and compare at least two classical segmentation approaches**.
+  - Strategy A example: Multi-Otsu or adaptive local thresholding.
+  - Strategy B example: marker-controlled watershed **or** seeded region growing initialised via spatial centroids.
+- L: **Two algorithms from two different categories.**
+- L: If an algorithm gives bad results you may add more (3 or 4 is fine). Show all of the work.
+- L: Morphology is applied **after** segmentation, "if you need": you decide the structuring element's size and shape to improve the result.
+- B step 3: measure overlap with the expert masks using **Dice and IoU**.
+- L: Choose the best output **by the two metrics and by visual inspection**.
+- L: **"Segmentation accuracy minimum 75%, Dice or IoU, whatever. I will not accept less than this."** Average or per image is not stated clearly; ask him.
+- L: A segmentation accuracy around 50% means "you did something wrong", whether in image choice, segmentation or enhancement.
+- B learning outcome: edge-, threshold-, **morphological**- and region-based segmentation all count as categories.
+
+## Phase 3: features and classification
+- B: Shape (compactness, circularity, eccentricity, area, perimeter-to-area, solidity), GLCM over several angles (energy, contrast, homogeneity, correlation, entropy), first-order stats (mean, variance, skewness, kurtosis).
+- B: Normalised feature vectors; a **classical** classifier; **70/30 split with 5-fold cross-validation**.
+- B: Confusion matrix; accuracy, sensitivity (recall), specificity, F1.
+
+## Deliverables
+- B code: commented, modular Python from raw slice to final class; include all test files.
+- B prototype minimum:
+  1. load an image or group of images;
+  2. show the segmented mask per organ;
+  3. overlay the **detected mask in red** and the **ground truth in green** on the original image, per organ and all organs together;
+  4. show Dice for segmentation, and accuracy, F1 and recall for classification.
+- L: In the demo, load one of your 10 test images and show the mask and overlay.
+- B report: about 5000 words, APA, scholarly references. Must include maths, block diagrams, raw vs enhanced images, overlays and GLCM tables. **Critical analysis of failed images.**
+- B: Individual 10–15 min video: slides, live demo, and walking through the source code. Each member presents individually.
+- B marks: techniques 20, implementation 30, results 20, critical analysis 20, overall 10; prototype/video 20.
+- B: Workload matrix, plus one page per member of reflection.
+
+## Our own standing decisions (Tumor A)
+- No HU input. Ground truth is used only for scoring and the stated image-selection rule (CNR ≥ 1.5).
+- Settings are chosen on training from value lists fixed beforehand. Test is used once. Held-out set (172, 408, 519, 530) is kept for the final frozen method.
+- Final Phase 2 pair: Multi-Otsu (threshold) + seeded region growing with texture (region). The kidney search area is our own, not a teammate's.
