@@ -12,7 +12,7 @@ The plan and progress are in `../roadmap.md`. This file is only instructions for
 ## Code style
 Simple, short, reads top to bottom, one small function per job, library functions where they exist.
 Every number has a written reason or says plainly that it was not tuned. Results: one clean table
-(fixed order, original picture as baseline; no winner between methods), simple titled charts. Follow the lecturer's simplicity,
+(fixed order, original picture as baseline; the method passed to Phase 2 is chosen on the training slices with best_first, as the lecturer asked: pick the best by PSNR and CNR and justify it), simple titled charts. Follow the lecturer's simplicity,
 not notebooks.
 
 ## Hard rules

@@ -6,8 +6,8 @@ Run from this folder:  python phase1.py              (results, then a window wit
 1. Normalise each raw slice to an 8-bit picture.
 2. Six enhancement methods, each applied to that picture on its own (not one after another).
 3. Choose each method's settings on the training patients.
-4. Measure the six on the test patients with PSNR and CNR. No method is declared the winner: the
-   results are described per step, and slices where a method fails are analysed in the report.
+4. Measure the six with PSNR and CNR. The one passed to Phase 2 is chosen on the training patients
+   with the same rule as the settings (best_first); the test patients only report the scores.
 
 The tumor and kidney masks are only used to measure results, never as an input to a method.
 """
@@ -188,7 +188,11 @@ def psnr(original, output):
 
 
 def cnr(output, tumor, kidney):
-    """|mean tumor - mean healthy kidney| / spread of healthy kidney. Higher = tumor stands out more."""
+    """|mean tumor - mean healthy kidney| / spread of healthy kidney. Higher = tumor stands out more.
+
+    The brief's "soft tissue vs surrounding background" read as tumor vs the kidney around it: body vs
+    outside air would score every method high and say nothing about whether the tumor is easier to see.
+    """
     healthy = kidney & ~tumor
     if min(tumor.sum(), healthy.sum()) < MIN_PIXELS:
         return np.nan
@@ -340,7 +344,8 @@ def results_tab(fig, sample, image, table):
                                 colLabels=table.columns, loc="center")
     cells.auto_set_font_size(False)   # otherwise matplotlib shrinks the text until it is unreadable
     cells.set_fontsize(10)
-    fig.suptitle(f"Step 4, validation: mean PSNR and CNR over all {table.attrs['slices']} test slices")
+    fig.suptitle(f"Step 4, validation: mean PSNR and CNR over all {table.attrs['slices']} test slices. "
+                 f"Passed to Phase 2: {table.attrs['winner']} (chosen on the training slices)")
 
 
 def make_tabs(table, per_slice):
@@ -437,6 +442,14 @@ def main():
         settings_table.to_csv(RESULTS / "settings_comparison.csv", index=False)
         print("\nWinning settings:", winners)
 
+    # the method passed to Phase 2, chosen on training slices so the test slices stay unseen
+    choice = best_first(compare_methods(training, training_images)[0].dropna(subset=["PSNR"]))
+    choice.to_csv(RESULTS / "method_choice_training.csv", index=False)
+    winner = choice["Method"].iloc[0]
+    print("\nThe six methods on the training slices, best first")
+    print(choice.round(4).to_string(index=False))
+    print(f"Passed to Phase 2: {winner}")
+
     table, per_slice = compare_methods(test, test_images)
     table.to_csv(RESULTS / "method_comparison.csv", index=False)
     per_slice.to_csv(RESULTS / "scores_per_slice.csv", index=False)
@@ -444,7 +457,7 @@ def main():
     print(table.round(4).to_string(index=False))
 
     save_test_images(test, test_images)
-    table.attrs["slices"] = len(test)
+    table.attrs.update(slices=len(test), winner=winner)
     tabs = make_tabs(table, per_slice)
     save_tabs(tabs, test[0], test_images[0])
     print(f"\nSaved: tables, test images and one PNG per tab in {RESULTS}")

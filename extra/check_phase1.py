@@ -121,3 +121,9 @@ def test_settings_in_use_are_the_winners():
     for name, settings in in_use.items():
         winner = table[table["Method"] == name].iloc[0]
         assert {key: winner[key] for key in settings} == settings, name
+
+
+def test_phase2_method_is_the_training_winner():
+    # reads the saved training ranking (python phase1.py); the first row is the method passed to Phase 2
+    choice = pd.read_csv(SUBMISSION / "results" / "method_choice_training.csv")
+    assert len(choice) == 6 and choice["Method"].iloc[0] == phase1.best_first(choice)["Method"].iloc[0]
