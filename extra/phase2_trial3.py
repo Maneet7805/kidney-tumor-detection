@@ -27,7 +27,8 @@ import numpy as np
 import pandas as pd
 from scipy import ndimage as ndi
 from skimage.filters import threshold_multiotsu
-from skimage.measure import label
+from skimage.measure import label, regionprops
+from skimage.morphology import convex_hull_image
 from skimage.morphology import disk
 
 HERE = Path(__file__).resolve().parent
@@ -56,9 +57,17 @@ MASS_ZONE = ((-0.5, 0.15), (0.08, 0.6))   # rows and |dx| from the spine, in bod
 MASS_OPEN = [3, 5, 8]               # opening disk radius: cuts bowel loops and thin links off the mass
 MASS_UPPER = [97, 99.5]             # bright cut (body percentile)
 MASS_MAXFRAC = [0.25, 0.35]         # bigger than this share of the body = liver, rejected
-MASS_PICK = ["nearest", "largest"]  # per side: nearest the typical kidney spot, or the largest
-MASS_DILATE = [0, 6]
-BLOB = ["contact", "largest"]       # final "keep one blob" rule: most kidney contact, or the largest
+MASS_PICK = ["nearest", "largest", "circular", "area_circ"]   # per side (shape rules added in round 2)
+MASS_DILATE = [0, 5, 10, 15]        # round 2: was [0, 6]
+BLOB = ["contact", "largest", "circular", "area_circ"]   # final "keep one blob" rule (shape rules: round 2)
+CLEANUP = ["fill", "hull"]          # after the blob choice: holes filled only, or the convex hull (round 2)
+MIN_SHAPE_PX = 500                  # "circular": only blobs at least this big compete (tiny specks look round)
+# Round 2 (after the error analysis on TRAINING only, phase2_trial3_errors.py: most misses were the area
+# missing the tumour, e.g. back muscle kept instead of the round tumour): shape description, Ch. 10-11.
+#   circularity = 4 pi area / perimeter^2 (1 for a disc, small for long or ragged shapes)
+#   circular  = most circular blob of >= MIN_SHAPE_PX;  area_circ = largest area x circularity
+# The kidney-seeded areas (version 2) lost on training in round 1 and are not searched again.
+TRAINONLY = "trainonly" in sys.argv[1:]     # choose and print training results only; test patients not loaded
 COMBO = ["and", "or"]               # H with K: intersection or union, then fill holes + keep the kidney-touching blob
 MARGIN = 15
 
@@ -92,6 +101,7 @@ def mass_areas(grey):
         tissue = ((smooth > fat_cut) & (smooth < np.percentile(smooth[inside], u)) & inside).astype(np.uint8)
         blobs = label(cv2.morphologyEx(tissue, cv2.MORPH_OPEN, disk(o)).astype(bool) & zone, connectivity=1)
         sizes = np.bincount(blobs.ravel())
+        circ = {r.label: 4 * np.pi * r.area / max(r.perimeter, 1) ** 2 for r in regionprops(blobs)}
         for f, pk in product(MASS_MAXFRAC, MASS_PICK):
             area = empty.copy()
             for side in (-1, 1):
@@ -103,10 +113,13 @@ def mass_areas(grey):
                     rows, cols = np.nonzero(blobs == b)
                     if side * (cols.mean() - sx) <= 0:
                         continue
-                    score = -sizes[b] if pk == "largest" else np.hypot(rows - ty, cols - tx).min()
+                    score = {"largest": -sizes[b], "circular": -circ[b] if sizes[b] >= MIN_SHAPE_PX else np.inf,
+                             "area_circ": -sizes[b] * circ[b]}.get(pk)
+                    if score is None:
+                        score = np.hypot(rows - ty, cols - tx).min()
                     if best is None or score < best[0]:
                         best = (score, b)
-                if best:
+                if best and np.isfinite(best[0]):
                     area |= blobs == best[1]
             area = ndi.binary_fill_holes(area)
             for d in MASS_DILATE:
@@ -185,11 +198,40 @@ def own_areas(grey):
     return out
 
 
+def shape_pick(mask, how):
+    parts = label(mask)
+    if parts.max() == 0:
+        return mask
+    props = regionprops(parts)
+    circ = [4 * np.pi * r.area / max(r.perimeter, 1) ** 2 for r in props]
+    if how == "circular":
+        score = [c if r.area >= MIN_SHAPE_PX else -1 for c, r in zip(circ, props)]
+    else:
+        score = [r.area * c for c, r in zip(circ, props)]
+    return parts == props[int(np.argmax(score))].label
+
+
+def keep_one(mask, kidney_bright):
+    """Blob rule and clean-up are packed in PICK["how"] as "rule+cleanup", e.g. "circular+hull"."""
+    rule, cleanup = (t2.PICK["how"].split("+") + ["fill"])[:2]
+    if rule in ("circular", "area_circ"):
+        m = shape_pick(mask, rule)
+    else:
+        t2.PICK["how"] = rule
+        m = _keep_one(mask, kidney_bright)
+        t2.PICK["how"] = f"{rule}+{cleanup}"
+    return convex_hull_image(m) if cleanup == "hull" and m.any() else m
+
+
+_keep_one = t2.__dict__.setdefault("_keep_one_trial2", t2.keep_one)    # trial 2's rule, saved once
+t2.keep_one = t2.phase2_trial.keep_one = keep_one                       # every method's last step uses it
+
+
 def prepare(s):
     grey = phase1.to_grey(s["raw"])
     picture = phase1.anisotropic(grey)
     tumor, kidney = s["tumor"].astype(bool), s["kidney"].astype(bool)
-    areas = {"doctors": kidney} if REF else {**own_areas(grey), **mass_areas(grey)}
+    areas = {"doctors": kidney} if REF else mass_areas(grey)
     cover = {k: ((a & tumor).sum() / tumor.sum(), a.sum() / tumor.sum()) for k, a in areas.items()}
     union = np.logical_or.reduce(list(areas.values()))
     ys, xs = np.nonzero(union)
@@ -230,19 +272,22 @@ def run(pool, data, jobs, how):
 
 def main():
     self_check()
-    set_name = next(a for a in sys.argv[1:] if a != "doctors")
-    tag = f"trial3_{set_name}" + ("_doctors" if REF else "")
+    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly"))
+    tag = f"trial3r2_{set_name}" + ("_doctors" if REF else "")
     train_raw, test_raw = t2.load_set(set_name)
     with Pool(12) as pool:
         train = pool.map(prepare, train_raw)
-        keys = ["doctors"] if REF else AREA_KEYS + MASS_KEYS
+        keys = ["doctors"] if REF else MASS_KEYS
         a_jobs = [("A", p, None) for p in product(["none"], keys, CLASSES, OPEN_R, CLOSE_R)]
         best = []
-        for how in BLOB:                                         # blob rule and A (with its area) chosen together
-            job, means = t2.first_best(a_jobs, run(pool, train, a_jobs, how))
-            best.append((means.max(), -BLOB.index(how), how, job))
-            print(f"[{tag}] blob rule {how}: A {t2.describe(job)} ({means.max():.3f})", flush=True)
-        _, _, how, a_job = max(best, key=lambda b: b[:2])         # tie: the first rule
+        for rule in BLOB:                                        # stage 1: blob rule + A (with its area), holes filled
+            job, means = t2.first_best(a_jobs, run(pool, train, a_jobs, rule + "+fill"))
+            best.append((means.max(), -BLOB.index(rule), rule, job))
+            print(f"[{tag}] blob rule {rule}: A {t2.describe(job)} ({means.max():.3f})", flush=True)
+        _, _, rule, a_job = max(best, key=lambda b: b[:2])        # tie: the first rule
+        hows = [f"{rule}+{c}" for c in CLEANUP]                  # stage 2: clean-up, with A fixed
+        how, _ = t2.first_best(hows, np.concatenate([run(pool, train, [a_job], h) for h in hows], axis=1))
+        print(f"[{tag}] clean-up chosen: {how}", flush=True)
         print(f"[{tag}] {len(train)} training slices; chosen blob rule {how}", flush=True)
         g = t2.grids(a_job[1], ["none"])
         hk_scores = run(pool, train, g["H"] + g["K"], how)
@@ -252,6 +297,10 @@ def main():
         c_job, _ = t2.first_best(combos, run(pool, train, combos, how))
         final = {"A": a_job, "H": h_job, "K": k_job, "H+K": c_job}
         train_final = run(pool, train, list(final.values()), how)
+        if TRAINONLY:
+            print(pd.DataFrame({n: t2.stats(train_final[:, k]) for k, n in enumerate(final)}).T.to_string())
+            print({n: t2.describe(j) if n != "H+K" else j[1][0] for n, j in final.items()}, how)
+            return
         test = pool.map(prepare, test_raw)                       # test patients: once, chosen settings only
         test_final = run(pool, test, list(final.values()), how)
     area = a_job[1][1]
@@ -272,7 +321,7 @@ def main():
     pd.DataFrame(per_slice).to_csv(OUT / f"per_slice_{tag}.csv", index=False)
     if not REF:                                                  # coverage of every area variant, training only
         cov = pd.DataFrame([{"area": k, "covers tumour": d["cover"][k][0], "area / tumour": d["cover"][k][1]}
-                            for d in train for k in AREA_KEYS + MASS_KEYS]).groupby("area").median()
+                            for d in train for k in MASS_KEYS]).groupby("area").median()
         cov.assign(chosen=cov.index == area).to_csv(OUT / f"area_coverage_{tag}_train.csv")
     for split, data in (("train", train), ("test", test)):
         c = np.array([d["cover"][area] for d in data])

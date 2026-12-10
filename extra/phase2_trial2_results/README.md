@@ -7,6 +7,83 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
+## Final pair (method frozen): A Multi-Otsu (threshold) + K region growing with texture (region)
+
+The brief asks for 2 algorithms from DIFFERENT categories. H (split and merge) and K (region growing +
+texture) are both region methods, so the final pair is **A (threshold) + K (region)**. K was picked over H on
+**training** (mean Dice 0.479 vs 0.467), not on test. Same 16 patients as trial 3 below (training 42, 56, 60,
+178, 192, 418, 450, 453, 465, 572, 575, 582; test 114, 430, 516, 587). Our own search area, no ground truth as input.
+
+| Method | Category | Train mean Dice | Train mean IoU | Train >= 0.75 | Test mean Dice | Test mean IoU | Test >= 0.75 |
+|---|---|---|---|---|---|---|---|
+| A Multi-Otsu | threshold | 0.463 | 0.396 | 29/70 | 0.585 | 0.487 | 8/21 |
+| K region growing + texture | region | 0.479 | 0.418 | 28/70 | **0.596** | 0.503 | 10/21 |
+
+**0.75 is not reached, on training or on test.** The doctors'-mask reference (trial 3 table below) shows the
+methods reach 0.82-0.85 on test when the search area is right, so the loss is in our search area.
+
+### Round 2: error analysis and shape rules (`phase2_trial3_errors.py`, `errors_trial3_train.csv`)
+
+Error analysis on TRAINING slices only, for slices below 0.75 (H / K):
+**area misses the tumour 22 / 22, leaking 11 / 10, wrong blob 2 / 5, partial 0 / 4, empty 3 / 1** (OK 32 / 28 of 70).
+So the main loss is the search area itself, not the choice of blob inside it. ("Area misses" = our area holds
+less than half of the tumour. "Wrong blob" = keeping the best blob, found with the ground truth for this
+diagnosis only, would raise Dice by more than 0.05.)
+
+Then, as asked, shape description (Ch. 10-11) was added. Circularity = 4 pi area / perimeter^2, which is 1 for a
+disc and small for long or ragged shapes.
+- **Search area:** per side, the mass can now also be picked as the most circular blob (of >= 500 px) or the
+  largest area x circularity.
+- **Final blob rule:** the same two shape rules.
+- **Clean-up:** holes filled, or the convex hull.
+- **Area dilation:** 0 / 5 / 10 / 15 px.
+
+**Training rejected all of them.** Best training Dice per blob rule, each with A and its own best area:
+- largest 0.463
+- area x circularity 0.455
+- kidney contact 0.417
+- most circular 0.374
+
+Hull lost to plain hole filling, and dilation 0 won. So round 2 ended with the round 1 setup, and the test numbers
+are the same as round 1, within 0.01 (`summary_trial3r2_cnr15more.csv`). Round 2 was chosen with a
+training-only run first (`trainonly`); the test patients were run once, after the settings were fixed.
+
+### Guideline checks
+
+**(1) Input image.** Yes. A, H and K all run on the Phase 1 winner: `phase1.anisotropic(phase1.to_grey(raw))`,
+the anisotropic diffusion output from `submission/phase1.py`, with no extra smoothing (the "smooth=none"
+setting). Inside K, a 5x5 median filter is used only to read the seed's grey level, as in trial 2. Two helpers
+use the grey picture BEFORE diffusion:
+- the search area: `phase1.to_grey`, plus its own Gaussian blur of sigma 1.5 to find fat and tissue;
+- the spine finder.
+
+The "bright kidney" mask uses the diffusion picture.
+
+**(2) Categories.** A = thresholding (multilevel Otsu). K = region growing (seeded, with a local-std texture
+check). Different categories. H and H+K are not part of the final pair.
+
+**(3) Value lists used by the final pair**, all written before their results:
+
+| Setting | List | Chosen | Why this list is reasonable |
+|---|---|---|---|
+| Area: opening radius | 3, 5, 8 px | 5 | Bowel loops and links between organs are a few px thick; 8 px starts to erode a small kidney. |
+| Area: bright cut | body 97th, 99.5th percentile | 97 | Above it is bone or dense contrast; the spine finder uses 97 as its bone level. |
+| Area: size limit | 25%, 35% of the body | 35% | The liver is bigger than this; the largest tumours here reach about 20%. |
+| Area: pick per side | nearest kidney spot, largest, most circular, area x circularity | nearest | Position (anatomy) or shape (Ch. 10-11); the standard simple descriptors. |
+| Area: dilation | 0, 5, 10, 15 px | 0 | Small margins in case the area cuts the tumour edge. |
+| A: classes | 2, 3, 4 | 2 | Tumour vs kidney vs fat; more classes split a uniform tumour. |
+| A and K: opening radius | 1, 2, 3 px | A 1, K 1 | Removes specks of 1-3 px noise without eating the tumour edge. |
+| A and K: closing radius | 2, 4 px | A 4, K 2 | Joins small gaps inside the tumour. |
+| K: grey tolerance | 10, 20, 30, 40 grey levels | 10 | The spread of grey inside a tumour on a 0-255 picture is about 10-30. |
+| K: texture window | 5, 9, 15 px | 15 | From fine to coarse texture, all smaller than the tumours here. |
+| K: texture tolerance | 3, 6, 12 (local std) | 12 | Local std of tumour vs healthy tissue differs by a few grey levels. |
+| Last step: blob rule | kidney contact, largest, most circular, area x circularity | largest | One of the four simple rules; no ground truth. |
+| Last step: clean-up | fill holes, convex hull | fill holes | Standard morphology (Ch. 9). |
+
+Fixed (not searched): the mass zone beside the spine (rows -0.5..0.15, sideways 0.08..0.6 of the body box),
+the 500 px minimum for "most circular", and the Multi-Otsu fat cut (3 classes). Ties go to the first (milder)
+value.
+
 ## Latest: trial 3, more patients and OUR OWN search area (no ground truth as input)
 
 Scripts: `extra/phase2_more_cases.py` (downloads + visibility) and `extra/phase2_trial3.py` (search area + methods).
