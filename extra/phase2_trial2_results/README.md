@@ -7,7 +7,67 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Rounds 3 and 4: both sides kept, structuring elements, centroid seed (latest)
+## Rounds 5-8 (latest)
+
+**Target (lecturer, 11 Dec, docs/rules.md):** mean Dice >= 0.75 averaged over the **training** images; the test
+may be lower and is reported honestly. Every round chose its settings in a training-only run first, then the test
+ran once. Held-out cases 172, 408, 519, 530 are still untouched. Our own search area only; no teammate outline.
+**Morphology both before and after segmentation:** before, structuring elements shape the search area (opening
+cuts touching organs, closing + hole filling fills voids); after, each method's opening/closing, hole filling and
+(round 8) a bigger opening that breaks leak bridges.
+
+| Round | Method | Train mean Dice | Train mean IoU | Train >= 0.75 | Test mean Dice | Test mean IoU | Test >= 0.75 |
+|---|---|---|---|---|---|---|---|
+| 4 (baseline) | A Multi-Otsu | 0.463 | 0.396 | 29/70 | 0.585 | 0.487 | 8/21 |
+| 4 (baseline) | K region + texture | 0.472 | 0.414 | 31/70 | 0.604 | 0.514 | 10/21 |
+| 5 | A Multi-Otsu | 0.515 | 0.442 | 29/70 | 0.579 | 0.479 | 7/21 |
+| 5 | K (texture, **dropped**) | 0.521 | 0.458 | 34/70 | 0.592 | 0.497 | 10/21 |
+| 6 | B region growing, plain | 0.519 | 0.456 | 34/70 | 0.592 | 0.496 | 10/21 |
+| 6 | **B + Canny edge stop** | 0.523 | 0.461 | 36/70 | 0.596 | 0.503 | 10/21 |
+| 6 | B + Sobel edge stop | 0.517 | 0.454 | 33/70 | 0.595 | 0.501 | 10/21 |
+| 7 | A, kidney-based ROI | 0.028 | 0.016 | 0/70 | not run (rejected on training) | | |
+| 7 | B + Canny, kidney-based ROI | 0.030 | 0.023 | 0/70 | not run | | |
+| 8 | A + post-morphology | 0.518 | 0.445 | 29/70 | 0.579 | 0.479 | 7/21 |
+| 8 | A + Canny cut (threshold + edge) | 0.520 | 0.448 | 30/70 | 0.581 | 0.481 | 7/21 |
+| 8 | **B + Canny + post-morphology** | **0.524** | 0.463 | 36/70 | **0.598** | 0.505 | 10/21 |
+
+**0.75 training mean is not reached.** Best so far: round 8 B + Canny, 0.524 on training.
+
+- **Round 5 (fat cut):** the area's fat cut uses Multi-Otsu with 3, 4 or 5 classes (training chose 4), plus an
+  optional "dark mass" candidate (round, uniform blobs below the fat cut). Slices where the area covers less than
+  half the tumour fell from 31% to 6-13% of training slices. Training Dice rose by about 0.05 (A 0.463 to 0.515);
+  test did not rise (A 0.585 to 0.579). Chosen area `mass|disk5|none|nearest|fc4|darkon`, blob rule area x circularity.
+- **Round 6 (texture dropped):** the texture helper is not one of the lecture's four segmentation categories, so
+  K is dropped. B = seeded region growing from the **spatial centroid** of A's blob (or the blob pixel nearest
+  it), grey only. The edge stop comes from the edge category: Canny (sigma 1-3) or Sobel magnitude above the
+  80/90/95th percentile of the area. Canny won on training. LoG, split-and-merge, adaptive-local and watershed
+  are avoided (teammates use them).
+- **Round 7 (kidney-based ROI):** ROI = bright kidney-sized blobs beside the spine, dilated 10-40 px, blob must
+  touch the kidney. It failed: the healthy kidney falls mostly in the top soft-tissue Multi-Otsu class on only
+  22 of 67 training slices (2 classes; 6 of 67 with 3). On these images the kidney is usually not the brightest
+  soft tissue. A design fix was made after a 7-slice training smoke test, before the choice: the first version
+  took the top class of the whole body, which is bone and contrast.
+- **Round 8 (against leaking):** opening after segmentation with a disk of 0/3/5/8/12, keep the part with the
+  centroid, closing 0/3 + hole fill; A cut along Canny edges; B + Canny with stricter tolerance 4/6/8/10.
+  Training chose tolerance 10 again, opening 5 and closing 3 for B + Canny, and no opening for A. Gains are small.
+
+**Training error counts** (`phase2_trial3_errors.py`, slices below 0.75):
+
+| Pair | area misses | leaking | wrong blob | partial | empty | ok |
+|---|---|---|---|---|---|---|
+| round 6: A | 11 | 22 | 6 | 2 | 0 | 29 |
+| round 6: B + Canny | 11 | 15 | 4 | 1 | 3 | 36 |
+| round 8: A + Canny cut | 11 | 21 | 6 | 2 | 0 | 30 |
+| round 8: B + Canny | 11 | 13 | 3 | 1 | 6 | 36 |
+
+Even choosing the best blob with the ground truth only reaches about 0.57 mean Dice, so the blob choice alone
+cannot reach 0.75.
+
+**Pictures:** test overlays `overlay_trial3r8_cnr15more_*.png` (red ours, green doctors). Every training slice
+below 0.75 for round 8 B + Canny: `train_failures/train_failures_1.png` to `_5.png` (crop, ROI yellow, ours red +
+tumour green + kidney blue, Canny edges).
+
+## Rounds 3 and 4: both sides kept, structuring elements, centroid seed 
 
 Same 16 patients and rules. **Held-out set** (never segmented yet, for the very final frozen method): cases
 **172, 408, 519, 530**. These are the next cases in the same ranking that pass the same CNR >= 1.5 rule; 24

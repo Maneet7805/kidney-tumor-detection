@@ -1,7 +1,7 @@
 """Error analysis of trial 3, TRAINING patients only (test patients are not loaded).
 
-Run from the project root:  python extra/phase2_trial3_errors.py   (needs phase2_trial3.py as of commit 145c228)
-For each training slice with Dice < 0.75 (chosen H and K settings of commit 4d6be58, blob rule "largest"):
+Run from the project root:  python extra/phase2_trial3_errors.py   (round 5/6 pair; rounds 1-2 used commit 145c228)
+For each training slice with Dice < 0.75 (round 5 area and A, round 6 B+Canny, blob rule "area_circ+fill"):
   area misses  our search area holds less than half of the tumour (no blob choice inside it can fix this)
   empty        nothing was segmented
   wrong blob   keeping the best blob instead (uses ground truth, diagnosis only) raises Dice by more than 0.05
@@ -19,8 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import phase2_trial2 as t2  # noqa: E402
 import phase2_trial3 as t3  # noqa: E402
 
-A = ("none", "mass|o5|u97|f0.35|nearest|d0", 2, 1, 4)
-JOBS = {"H": ("H", ("none", (5, 10), 3, 2), A), "K": ("K", ("none", (10, 15, 12), 1, 2), A)}
+A = t3.R5_A[1]
+HOW = t3.R5_HOW
+JOBS = {"A": t3.R5_A, "B+Canny": ("J", ("none", (10, 1), 1, 4), A)}
+TAG = "r6"
+if "r8" in sys.argv[1:]:          # round 8 choices (post-segmentation morphology), from its training-only run
+    JOBS = {"A+Canny cut": ("P", (("AE", 3, A), 0, 3), A),
+            "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 3), A)}
+    TAG = "r8"
 
 
 def masks(args):
@@ -33,8 +39,8 @@ def main():
     train_raw, _ = t2.load_set("cnr15more")
     with Pool(12) as pool:
         train = pool.map(t3.prepare, train_raw)
-        chosen = pool.map(masks, [(d, "largest") for d in train])
-        oracle = pool.map(masks, [(d, "best") for d in train])
+        chosen = pool.map(masks, [(d, HOW) for d in train])
+        oracle = pool.map(masks, [(d, "best+fill") for d in train])
     rows = []
     for d, ms, bs in zip(train, chosen, oracle):
         for (name, _), m, b in zip(JOBS.items(), ms, bs):
@@ -55,7 +61,7 @@ def main():
             rows.append({"method": name, "case": d["case"], "z": d["z"], "dice": dice, "best blob dice": best,
                          "kind": kind})
     table = pd.DataFrame(rows)
-    table.to_csv(t2.OUT / "errors_trial3_train.csv", index=False)
+    table.to_csv(t2.OUT / f"errors_trial3{TAG}_train.csv", index=False)
     print(table.groupby(["method", "kind"]).size().unstack(fill_value=0).to_string())
     print(table[table.kind != "ok"].groupby(["method", "case"])["kind"].agg(lambda k: ",".join(sorted(set(k)))).to_string())
 

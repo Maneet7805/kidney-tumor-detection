@@ -82,6 +82,13 @@ SE_SHAPE = ["disk", "ellipse_h", "ellipse_v", "rect"]   # disk; ellipse 1.5x wid
 SE_SIZE = [3, 5, 8]                                     # half-size r in pixels (ellipse long half-axis 1.5 r)
 AREA_CLOSE = ["none", "close"]                          # no closing, or closing with the same SE, before hole fill
 MASS_UPPER, MASS_MAXFRAC, MASS_DILATE = [97], [0.35], [0]
+# Round 5 (after the training-only area diagnosis, phase2_trial3_area_errors.py: 12 of 14 area misses were dark /
+# cystic tumours below the fat cut). Lists written before any round 5 result:
+FAT_CLASSES = [3, 4, 5]     # Multi-Otsu classes for the fat cut (lowest threshold); more classes = lower cut
+DARK = ["off", "on"]        # "on": round, uniform blobs BELOW the fat cut also compete as candidate masses
+DARK_CIRC, DARK_STD = 0.7, 8.0   # fixed: circularity >= 0.7 (round) and grey std <= 8 (uniform), >= MIN_SHAPE_PX
+# Shrunk to what training chose in rounds 1-4, to keep the area count (and memory) near round 4's:
+MASS_PICK, AREA_CLOSE = ["nearest", "all"], ["none"]
 
 
 def make_se(shape, r):
@@ -112,7 +119,8 @@ def area_key(sp, z, pk, o, f, d):
     return f"s{sp}|{z}|{pk}|o{o}|f{f}|d{d}"
 
 
-MASS_KEYS = [f"mass|{sh}{r}|{c}|{pk}" for sh, r, c, pk in product(SE_SHAPE, SE_SIZE, AREA_CLOSE, MASS_PICK)]
+MASS_KEYS = [f"mass|{sh}{r}|{c}|{pk}|fc{fc}|dark{dk}" for sh, r, c, pk, fc, dk in
+             product(SE_SHAPE, SE_SIZE, AREA_CLOSE, MASS_PICK, FAT_CLASSES, DARK)]
 AREA_KEYS = [area_key(*p) for p in product(SEED_PCT, AREA_ZONE, SEED_PICK, AREA_OPEN, AREA_MAXFRAC, AREA_DILATE)]
 
 
@@ -127,16 +135,25 @@ def mass_areas(grey):
     body = grey > 0
     smooth = cv2.GaussianBlur(grey, (0, 0), 1.5)
     inside = ndi.binary_erosion(body, iterations=6)
-    fat_cut = threshold_multiotsu(smooth[inside], classes=3)[0]
     yy, xx = np.mgrid[:grey.shape[0], :grey.shape[1]]
     (r0, r1), (d0, d1) = MASS_ZONE
     zone = (yy > sy + r0 * h) & (yy < sy + r1 * h) & (abs(xx - sx) > d0 * w) & (abs(xx - sx) < d1 * w)
     out = {}
     u, = MASS_UPPER
-    tissue = ((smooth > fat_cut) & (smooth < np.percentile(smooth[inside], u)) & inside).astype(np.uint8)
-    for sh, r in product(SE_SHAPE, SE_SIZE):
+    top = np.percentile(smooth[inside], u)
+    for fc, sh, r, dk in product(FAT_CLASSES, SE_SHAPE, SE_SIZE, DARK):
+        fat_cut = threshold_multiotsu(smooth[inside], classes=fc)[0]
+        tissue = ((smooth > fat_cut) & (smooth < top) & inside).astype(np.uint8)
         se = make_se(sh, r)
         blobs = label(cv2.morphologyEx(tissue, cv2.MORPH_OPEN, se).astype(bool) & zone, connectivity=1)
+        if dk == "on":                   # dark candidates, kept only if round and uniform
+            dark = label(cv2.morphologyEx(((smooth <= fat_cut) & inside).astype(np.uint8), cv2.MORPH_OPEN,
+                                          se).astype(bool) & zone, connectivity=1)
+            for reg in regionprops(dark, intensity_image=smooth):
+                pix = smooth[tuple(reg.coords.T)]
+                if (reg.area >= MIN_SHAPE_PX and 4 * np.pi * reg.area / max(reg.perimeter, 1) ** 2 >= DARK_CIRC
+                        and pix.std() <= DARK_STD):
+                    blobs[tuple(reg.coords.T)] = blobs.max() + 1
         sizes = np.bincount(blobs.ravel())
         circ = {r.label: 4 * np.pi * r.area / max(r.perimeter, 1) ** 2 for r in regionprops(blobs)}
         for f, pk in product(MASS_MAXFRAC, MASS_PICK):
@@ -162,8 +179,57 @@ def mass_areas(grey):
                     area |= blobs == best[1]
             for c in AREA_CLOSE:
                 closed = cv2.morphologyEx(area.astype(np.uint8), cv2.MORPH_CLOSE, se).astype(bool) if c == "close" else area
-                out[f"mass|{sh}{r}|{c}|{pk}"] = ndi.binary_fill_holes(closed)
+                out[f"mass|{sh}{r}|{c}|{pk}|fc{fc}|dark{dk}"] = ndi.binary_fill_holes(closed)
     return out
+
+
+# Round 7 (anatomy): in contrast CT the kidney cortex is the brightest soft tissue, and a renal tumour touches its
+# kidney. ROI = kidney-sized blobs of the top Multi-Otsu class (3 classes) in the zone beside the spine, dilated
+# to take in the attached tumour (dark ones too). The final blob must touch the bright kidney blob ("contact").
+# Lists fixed before any round 7 result:
+R7 = "r7" in sys.argv[1:]
+KID_UPPER = [99.5, 100]           # bright cap (body percentile); 100 = no cap
+KID_CLASSES = [2, 3]              # Multi-Otsu classes on the SOFT-TISSUE pixels only; kidney = the top class
+# (fixed after a 7-slice training smoke test, before any choice: the top class of the WHOLE body is bone/contrast,
+#  above the kidney's grey, so the ROI came out empty)
+KID_OPEN = [2, 4]                 # opening disk radius on the bright mask: cuts vessels / bowel contrast specks off
+KID_MAXFRAC = [0.04, 0.08]        # kidney-sized: >= 300 px and <= this share of the body
+KID_DILATE = [10, 20, 30, 40]     # ROI = bright kidney blob(s) dilated by this disk radius
+KID_KEYS = [f"kid|c{c}|u{u}|o{o}|f{f}|d{d}" for c, u, o, f, d in
+            product(KID_CLASSES, KID_UPPER, KID_OPEN, KID_MAXFRAC, KID_DILATE)]
+
+
+def kidney_areas(grey):
+    """Round 7 ROIs {key: mask} and their bright kidney blobs {key: mask}. No ground truth."""
+    empty = np.zeros(grey.shape, bool)
+    spine = find_spine(grey)
+    if spine is None:
+        return {k: empty for k in KID_KEYS}, {k: empty for k in KID_KEYS}
+    sy, sx, (y0, y1, x0, x1) = spine
+    h, w = y1 - y0, x1 - x0
+    body = grey > 0
+    smooth = cv2.GaussianBlur(grey, (0, 0), 1.5)
+    inside = ndi.binary_erosion(body, iterations=6)
+    fat_cut = threshold_multiotsu(smooth[inside], classes=3)[0]
+    yy, xx = np.mgrid[:grey.shape[0], :grey.shape[1]]
+    (r0, r1), (d0, d1) = MASS_ZONE
+    zone = (yy > sy + r0 * h) & (yy < sy + r1 * h) & (abs(xx - sx) > d0 * w) & (abs(xx - sx) < d1 * w)
+    areas, kidneys = {}, {}
+    for c, u, o in product(KID_CLASSES, KID_UPPER, KID_OPEN):
+        top = np.percentile(smooth[inside], u) if u < 100 else np.inf
+        soft = inside & (smooth > fat_cut) & (smooth < top)
+        bright_cut = threshold_multiotsu(smooth[soft], classes=c)[-1]
+        bright = ((smooth > bright_cut) & (smooth < top) & inside).astype(np.uint8)
+        blobs = label(cv2.morphologyEx(bright, cv2.MORPH_OPEN, disk(o)).astype(bool) & zone, connectivity=1)
+        sizes = np.bincount(blobs.ravel())
+        for f in KID_MAXFRAC:
+            ok = [b for b in range(1, len(sizes)) if 300 <= sizes[b] <= f * body.sum()]
+            kid = ndi.binary_fill_holes(np.isin(blobs, ok))
+            for d in KID_DILATE:
+                key = f"kid|c{c}|u{u}|o{o}|f{f}|d{d}"
+                kidneys[key] = kid
+                areas[key] = cv2.dilate(kid.astype(np.uint8), disk(d)).astype(bool) & body
+    return areas, kidneys
 
 
 def own_areas(grey):
@@ -269,20 +335,105 @@ def prepare(s):
     grey = phase1.to_grey(s["raw"])
     picture = phase1.anisotropic(grey)
     tumor, kidney = s["tumor"].astype(bool), s["kidney"].astype(bool)
-    areas = {"doctors": kidney} if REF else mass_areas(grey)
+    kidneys = {}
+    if REF:
+        areas = {"doctors": kidney}
+    elif R7:
+        areas, kidneys = kidney_areas(grey)
+    else:
+        areas = mass_areas(grey)
     cover = {k: ((a & tumor).sum() / tumor.sum(), a.sum() / tumor.sum()) for k, a in areas.items()}
     union = np.logical_or.reduce(list(areas.values()))
     ys, xs = np.nonzero(union)
     box = (np.s_[max(ys.min() - MARGIN, 0):ys.max() + MARGIN, max(xs.min() - MARGIN, 0):xs.max() + MARGIN]
            if len(ys) else np.s_[0:1, 0:1])
-    return {"case": int(s["case"]), "z": int(s["z"]), "tumor": tumor[box], "tumour_px": int(tumor.sum()),
+    return {"case": int(s["case"]), "z": int(s["z"]), "tumor": tumor[box], "kidney_gt": kidney[box], "tumour_px": int(tumor.sum()),
             "images": {"none": picture[box]}, "local": {}, "cover": cover,
-            "areas": {k: a[box] for k, a in areas.items()},
+            "areas": {k: a[box] for k, a in areas.items()}, "kidneys": {k: a[box] for k, a in kidneys.items()},
             "bright": (picture > np.percentile(picture[grey > 0], t2.KIDNEY_PCT))[box]}
+
+
+# Round 6 (user decision: the texture helper of K is dropped, it is not one of the lecture's four segmentation
+# categories). Region growing from the centroid seed, with an EDGE stop from the edge category. Teammates use LoG,
+# split-and-merge, adaptive-local thresholding and watershed, so those are avoided. Lists fixed before round 6 results:
+#   B  plain: grow over pixels within `tolerance` of the seed's grey (median 5), connected to the seed
+#   J  B + Canny stop: growth cannot cross a Canny edge (sigma from trial 2's SIGMA list)
+#   S  B + Sobel stop: growth cannot cross pixels whose Sobel magnitude is above this percentile of the area's
+SOBEL_PCT = [80, 90, 95]
+R6 = "r6" in sys.argv[1:]
+
+
+def grow(image, area, bright, a_mask, tolerance, open_r, close_r, stop=None):
+    if not a_mask.any():
+        return a_mask
+    smooth = cv2.medianBlur(image, 5).astype(float)
+    allowed = area & (np.abs(smooth - smooth[centroid_seed(a_mask)][0]) <= tolerance)
+    if stop is not None:
+        allowed &= ~stop
+    return t2.keep_one(t2.clean(t2.seed_component(allowed, a_mask), open_r, close_r), bright)
+
+
+def sobel_stop(image, area, pct):
+    smooth = cv2.medianBlur(image, 5).astype(float)
+    mag = np.hypot(cv2.Sobel(smooth, cv2.CV_64F, 1, 0), cv2.Sobel(smooth, cv2.CV_64F, 0, 1))
+    return mag > np.percentile(mag[area], pct) if area.any() else np.zeros_like(area)
+
+
+# Round 8 (against leaking, the main training error after round 6): lists fixed before any round 8 result.
+#  post-segmentation morphology: opening with a disk of POST_OPEN (0 = none) breaks thin leak bridges, then the
+#  part holding A's centroid seed is kept (or the nearest part), then closing with POST_CLOSE (0 = none) + hole fill.
+#  AE = A cut along Canny edges (sigma from SIGMA), the part with the centroid kept (threshold + edge).
+#  J  = B + Canny with a stricter grey tolerance; its own sigma / open / close stay at round 6's choice.
+R8 = "r8" in sys.argv[1:]
+POST_OPEN = [0, 3, 5, 8, 12]
+POST_CLOSE = [0, 3]
+STRICT_TOL = [4, 6, 8, 10]
+
+
+def part_with(mask, seed):
+    parts = label(mask, connectivity=1)
+    if parts.max() == 0:
+        return mask
+    if seed.any() and parts[seed].max():
+        return parts == parts[seed].max()
+    far = ndi.distance_transform_edt(~seed) if seed.any() else None
+    if far is None:
+        return parts == np.argmax(np.bincount(parts.ravel())[1:]) + 1
+    return parts == 1 + int(np.argmin([far[parts == i].min() for i in range(1, parts.max() + 1)]))
+
+
+def post(mask, seed, ro, rc):
+    if not mask.any():
+        return mask
+    m = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN, disk(ro)).astype(bool) if ro else mask
+    m = part_with(m, seed)
+    if rc:
+        m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, disk(rc)).astype(bool)
+    return ndi.binary_fill_holes(m)
 
 
 def segment(d, job, cache):
     a = job[2]
+    if job[0] in ("P", "AE"):
+        if a not in cache:
+            cache[a] = t2.strategy_a(d["images"][a[0]], d["areas"][a[1]], d["bright"], *a[2:])
+        seed = centroid_seed(cache[a])
+        if job[0] == "AE":
+            return part_with(cache[a] & ~t2.canny(d["images"][a[0]], sigma=job[1]), seed)
+        inner, ro, rc = job[1]
+        return post(segment(d, inner, cache), seed, ro, rc)
+    key = job[1][1] if job[0] == "A" else a[1] if a else None
+    if key in d["kidneys"]:                 # round 7: "contact" means touching this ROI's bright kidney blob
+        d = {**d, "bright": d["kidneys"][key]}
+    if job[0] in ("B6", "S"):
+        if a not in cache:
+            cache[a] = t2.strategy_a(d["images"][a[0]], d["areas"][a[1]], d["bright"], *a[2:])
+        sm, value, o, c = job[1]
+        image, area = d["images"][sm], d["areas"][a[1]]
+        if job[0] == "B6":
+            return grow(image, area, d["bright"], cache[a], value, o, c)
+        t, pct = value
+        return grow(image, area, d["bright"], cache[a], t, o, c, sobel_stop(image, area, pct))
     if job[0] not in ("A", "HK") and a is not None and a not in cache:   # A's seed with the chosen blob rule
         cache[a] = t2.strategy_a(d["images"][a[0]], d["areas"][a[1]], d["bright"], *a[2:])
     if job[0] != "HK":
@@ -315,7 +466,7 @@ def overlays(tag, data, final, how, scores):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     for k, name in enumerate(final):
-        if name not in ("A", "K"):
+        if name in ("H", "H+K"):
             continue
         cols = 7
         fig, axes = plt.subplots(-(-len(data) // cols), cols, figsize=(3 * cols, 3.2 * -(-len(data) // cols)))
@@ -335,17 +486,83 @@ def overlays(tag, data, final, how, scores):
         plt.close(fig)
 
 
+R5_AREA = "mass|disk5|none|nearest|fc4|darkon"
+R5_A = ("A", ("none", R5_AREA, 2, 2, 2), None)   # round 5's choices, copied from its training-only run
+R5_HOW = "area_circ+fill"
+R5_K = ("K", ("none", (10, 5, 12), 1, 4), R5_A[1])     # round 5's chosen K, run only as the "dropped" reference row
+
+
+def round6(pool, train, test_raw, tag, a_job=None, how=None, k_ref=None):
+    a_job, how = a_job or R5_A, how or R5_HOW
+    k_ref = R5_K if k_ref is None and not R7 else k_ref
+    m = list(product(OPEN_R, CLOSE_R))
+    a = a_job[1]
+    g = {"B": [("B6", ("none", t, o, c), a) for t, (o, c) in product(t2.TOLERANCE, m)],
+         "B+Canny": [("J", ("none", (t, sg), o, c), a) for t, sg, (o, c) in product(t2.TOLERANCE, t2.SIGMA, m)],
+         "B+Sobel": [("S", ("none", (t, p), o, c), a) for t, p, (o, c) in product(t2.TOLERANCE, SOBEL_PCT, m)]}
+    final = {"A": a_job}
+    for name, jobs in g.items():
+        final[name], _ = t2.first_best(jobs, run(pool, train, jobs, how))
+        print(f"[{tag}] {name}: {final[name]}", flush=True)
+    if k_ref:
+        final["K (dropped)"] = k_ref
+    train_final = run(pool, train, list(final.values()), how)
+    print(pd.DataFrame({n: t2.stats(train_final[:, k]) for k, n in enumerate(final)}).T.to_string(), flush=True)
+    if TRAINONLY:
+        return
+    test = pool.map(prepare, test_raw)
+    test_final = run(pool, test, list(final.values()), how)
+    rows = [{"algorithm": n, **{f"train {k}": v for k, v in t2.stats(train_final[:, i]).items()},
+             **{f"test {k}": v for k, v in t2.stats(test_final[:, i]).items()}, "settings": str(j)}
+            for i, (n, j) in enumerate(final.items())]
+    pd.DataFrame(rows).to_csv(OUT / f"summary_{tag}.csv", index=False)
+    print(pd.DataFrame(rows).drop(columns="settings").to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
+    best = max(("B", "B+Canny", "B+Sobel"), key=lambda n: t2.stats(train_final[:, list(final).index(n)])["mean Dice"])
+    overlays(tag, test, {"A": final["A"], best: final[best]}, how, test_final[:, [0, list(final).index(best)]])
+    return best
+
+
+def round8(pool, train, test_raw, tag):
+    a, how = R5_A[1], R5_HOW
+    pc = list(product(POST_OPEN, POST_CLOSE))
+    g = {"A": [("P", (R5_A, ro, rc), a) for ro, rc in pc],
+         "A+Canny cut": [("P", (("AE", sg, a), ro, rc), a) for sg, (ro, rc) in product(t2.SIGMA, pc)],
+         "B+Canny": [("P", (("J", ("none", (t, 1), 1, 4), a), ro, rc), a) for t, (ro, rc) in product(STRICT_TOL, pc)]}
+    final = {"A (round 5)": R5_A, "B+Canny (round 6)": ("J", ("none", (10, 1), 1, 4), a)}
+    for name, jobs in g.items():
+        final[name], _ = t2.first_best(jobs, run(pool, train, jobs, how))
+        print(f"[{tag}] {name}: {final[name]}", flush=True)
+    train_final = run(pool, train, list(final.values()), how)
+    print(pd.DataFrame({n: t2.stats(train_final[:, k]) for k, n in enumerate(final)}).T.to_string(), flush=True)
+    if TRAINONLY:
+        return
+    test = pool.map(prepare, test_raw)
+    test_final = run(pool, test, list(final.values()), how)
+    rows = [{"algorithm": n, **{f"train {k}": v for k, v in t2.stats(train_final[:, i]).items()},
+             **{f"test {k}": v for k, v in t2.stats(test_final[:, i]).items()}, "settings": str(j)}
+            for i, (n, j) in enumerate(final.items())]
+    pd.DataFrame(rows).to_csv(OUT / f"summary_{tag}.csv", index=False)
+    print(pd.DataFrame(rows).drop(columns="settings").to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
+    names = list(final)
+    pick = {n: final[n] for n in ("A", "A+Canny cut", "B+Canny")}
+    overlays(tag, test, pick, how, test_final[:, [names.index(n) for n in pick]])
+
+
 def main():
     self_check()
-    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly"))
-    tag = f"trial3r4_{set_name}" + ("_doctors" if REF else "")
+    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8"))
+    tag = f"trial3r{8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
     train_raw, test_raw = t2.load_set(set_name)
     with Pool(12) as pool:
         train = pool.map(prepare, train_raw)
-        keys = ["doctors"] if REF else MASS_KEYS
+        keys = ["doctors"] if REF else KID_KEYS if R7 else MASS_KEYS
+        if R6:
+            return round6(pool, train, test_raw, tag)
+        if R8:
+            return round8(pool, train, test_raw, tag)
         a_jobs = [("A", p, None) for p in product(["none"], keys, CLASSES, OPEN_R, CLOSE_R)]
         best = []
-        for rule in BLOB:                                        # stage 1: blob rule + A (with its area), holes filled
+        for rule in (["contact"] if R7 else BLOB):              # stage 1: blob rule + A (with its area), holes filled
             job, means = t2.first_best(a_jobs, run(pool, train, a_jobs, rule + "+fill"))
             best.append((means.max(), -BLOB.index(rule), rule, job))
             print(f"[{tag}] blob rule {rule}: A {t2.describe(job)} ({means.max():.3f})", flush=True)
@@ -354,6 +571,8 @@ def main():
         how, _ = t2.first_best(hows, np.concatenate([run(pool, train, [a_job], h) for h in hows], axis=1))
         print(f"[{tag}] clean-up chosen: {how}", flush=True)
         print(f"[{tag}] {len(train)} training slices; chosen blob rule {how}", flush=True)
+        if R7:                                                   # A fixed; region-growing variants as in round 6
+            return round6(pool, train, test_raw, tag, a_job, how)
         g = t2.grids(a_job[1], ["none"])
         hk_scores = run(pool, train, g["H"] + g["K"], how)
         h_job, _ = t2.first_best(g["H"], hk_scores[:, :len(g["H"])])
