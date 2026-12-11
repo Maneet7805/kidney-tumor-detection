@@ -27,6 +27,19 @@ if "r8" in sys.argv[1:]:          # round 8 choices (post-segmentation morpholog
     JOBS = {"A+Canny cut": ("P", (("AE", 3, A), 0, 3), A),
             "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 3), A)}
     TAG = "r8"
+PREP = None                       # None = Phase 1 grey; round 9 = (close, low %, high %) for phase2_grey9.to_grey9
+if "r9" in sys.argv[1:]:          # round 9 choices, from its training-only run (trial3r9_train.log)
+    A = ("none", "mass|ellipse_h8|none|nearest|fc4|darkoff", 2, 3, 4)
+    HOW = "area_circ+hull"
+    JOBS = {"A+Canny cut": ("P", (("AE", 1, A), 5, 3), A),
+            "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 0), A)}
+    TAG, PREP = "r9", (20, 1, 99.7)
+
+
+def prepared(pool, raw):
+    if PREP is None:
+        return pool.map(t3.prepare, raw)
+    return pool.map(t3.prepare9, [(s, PREP, False) for s in raw])
 
 
 def masks(args):
@@ -38,7 +51,7 @@ def masks(args):
 def main():
     train_raw, _ = t2.load_set("cnr15more")
     with Pool(12) as pool:
-        train = pool.map(t3.prepare, train_raw)
+        train = prepared(pool, train_raw)
         chosen = pool.map(masks, [(d, HOW) for d in train])
         oracle = pool.map(masks, [(d, "best+fill") for d in train])
     rows = []

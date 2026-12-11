@@ -7,7 +7,67 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Rounds 5-8 (latest)
+## Round 9: air-free grey stretch and body-mask repair (latest)
+
+Code: `extra/phase2_grey9.py` (`to_grey9`, `body_mask9`) and `phase2_trial3.py ... r9`. `submission/phase1.py` is unchanged.
+Logs: `raw_downloads/trial3r9_train.log`, `trial3r9_full.log`.
+
+**Why.** Step 0 found two problems with the old grey picture. Its 1st percentile was set by air (gas) inside the body, so
+the same tumour came out anywhere from grey 21 to 189. And patient 56's body mask was 31-62k px instead of ~200k.
+The cause: that body fills 0.79 of the image, which set off Phase 1's "padded circle" second Otsu pass, and that pass cut away the fat.
+
+**What changed (same rule for every slice, no ground truth):**
+1. Body mask. The padded-circle second pass now runs only if the body touches all 4 image edges. Then a closing + hole fill
+   runs before the largest part is kept, with the closing disk radius chosen from {0, 5, 10, 20}. Patient 56 z48/51/55/58
+   now measures 209,411 / 213,035 / 212,792 / 206,675 px. No other training slice changed by more than 5%.
+2. Stretch. The percentiles are taken over body pixels above the body mask's own air/tissue threshold, with the low end
+   from {1, 2, 5} % and the high end from {99, 99.5, 99.7} %. Then Phase 1's anisotropic diffusion (unchanged) and the
+   round 8 pipeline run as before.
+
+**Tumour grey spread across training slices** (per-slice tumour median, close 0):
+
+| Stretch | min | p10 | median | p90 | max | std |
+|---|---|---|---|---|---|---|
+| old (Phase 1) | 21 | 47 | 94 | 153 | 189 | 41 |
+| low 1, high 99.7 (chosen) | 41 | 56 | 78 | 103 | 145 | 24 |
+| low 5, high 99.7 (narrowest) | 31 | 40 | 54 | 67 | 81 | 12 |
+
+**Choice on training.** Stage A ran all 36 grey settings with round 8's settings fixed and chose by B+Canny mean Dice:
+close 20, low 1 %, high 99.7 % (0.614). Stage B then re-chose the area, A and round 8's lists on that picture. Results:
+area `mass|ellipse_h8|none|nearest|fc4|darkoff`, A classes 2 / open 3 / close 4, blob rule `area_circ+hull`.
+After segmentation: A open 5 close 0; A+Canny cut sigma 1, open 5 close 3; B+Canny tolerance 10, open 5 close 0.
+
+| Method | Train Dice / IoU | Train ≥ 0.75 | Test Dice / IoU | Test ≥ 0.75 |
+|---|---|---|---|---|
+| A, round 8 | 0.518 / 0.445 | 29/70 | 0.579 / 0.479 | 7/21 |
+| A+Canny cut, round 8 | 0.520 / 0.448 | 30/70 | 0.581 / 0.481 | 7/21 |
+| B+Canny, round 8 | 0.524 / 0.463 | 36/70 | 0.598 / 0.505 | 10/21 |
+| **A, round 9** | 0.605 / 0.537 | 43/70 | 0.514 / 0.430 | 10/21 |
+| **A+Canny cut, round 9** | 0.620 / 0.559 | 45/70 | 0.528 / 0.451 | 10/21 |
+| **B+Canny, round 9** | **0.627** / 0.561 | 43/70 | **0.523** / 0.442 | 10/21 |
+
+Training mean Dice rose by about 0.10, but test mean Dice fell by about 0.05-0.07, while the slices at ≥ 0.75 stayed
+at 10/21. Medians: train 0.83, test 0.72. Training is still below the 0.75 target.
+
+**Errors, training slices below 0.75** (`errors_trial3r9_train.csv`; round 8 in brackets):
+
+| Method | area misses | leaking | wrong blob | partial | empty | ok |
+|---|---|---|---|---|---|---|
+| A+Canny cut | 15 (11) | 5 (21) | 5 (6) | 0 (2) | 0 (0) | 45 (30) |
+| B+Canny | 15 (11) | 3 (13) | 8 (3) | 0 (1) | 1 (6) | 43 (36) |
+
+Leaking almost disappeared. The search area is now the main error: it misses the tumour on 15 slices, often by taking the
+spleen/liver (60, 178, 418) or the psoas beside the spine (450, 192). Sheets: `train_failures_r9/train_failures_1..4.png`.
+They have the same 4 panels as before, plus a 5th: the stretched grey before diffusion.
+
+**Round 10, prepared but not run** (`phase2_trial3.py ... r10`). It keeps round 9's picture, area settings and methods,
+and adds three rules to the search area, each chosen on training from a list written before any result:
+- organ size limit {0.35, 0.25, 0.20, 0.15, 0.10} of the body;
+- reject a blob if more than {1.0 (off), 0.5, 0.3, 0.2} of its outline lies on the outer body wall
+  (body minus body eroded by 5 px);
+- remove a band {0 (off), 10, 20, 30} px around the vertebral body first.
+
+## Rounds 5-8
 
 **Target (lecturer, 11 Dec, docs/rules.md):** mean Dice >= 0.75 averaged over the **training** images; the test
 may be lower and is reported honestly. Every round chose its settings in a training-only run first, then the test

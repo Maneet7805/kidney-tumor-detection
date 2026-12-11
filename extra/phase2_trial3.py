@@ -119,8 +119,25 @@ def area_key(sp, z, pk, o, f, d):
     return f"s{sp}|{z}|{pk}|o{o}|f{f}|d{d}"
 
 
-MASS_KEYS = [f"mass|{sh}{r}|{c}|{pk}|fc{fc}|dark{dk}" for sh, r, c, pk, fc, dk in
-             product(SE_SHAPE, SE_SIZE, AREA_CLOSE, MASS_PICK, FAT_CLASSES, DARK)]
+# Round 10 (prepared, not run until the parent reviews the round 9 sheets). Lists written before any round 10 result.
+# Training failures showed the ROI taking the spleen/liver edge and the psoas beside the spine:
+R10 = "r10" in sys.argv[1:]
+WALL_FRAC = [1.0]                 # reject a blob if more than this share of its outline lies on the outer body wall
+SPINE_BAND = [0]                  # remove a band of this width (px) around the vertebral body box first
+WALL_PX = 5                       # outer body wall = body minus body eroded by this many px (fixed)
+if R10:                           # round 9's chosen area, plus the round 10 lists
+    MASS_MAXFRAC = [0.35, 0.25, 0.20, 0.15, 0.10]   # organ size limit, share of the body; mildest first (ties)
+    WALL_FRAC = [1.0, 0.5, 0.3, 0.2]                # 1.0 = no wall rule
+    SPINE_BAND = [0, 10, 20, 30]                    # 0 = no band
+    FAT_CLASSES, SE_SHAPE, SE_SIZE, DARK, MASS_PICK, AREA_CLOSE = [4], ["ellipse_h"], [8], ["off"], ["nearest"], ["none"]
+
+
+def mass_key(sh, r, c, pk, fc, dk, f, wf, sb):
+    return f"mass|{sh}{r}|{c}|{pk}|fc{fc}|dark{dk}" + (f"|f{f}|w{wf}|s{sb}" if R10 else "")
+
+
+MASS_KEYS = [mass_key(sh, r, c, pk, fc, dk, f, wf, sb) for sh, r, c, pk, fc, dk, f, wf, sb in
+             product(SE_SHAPE, SE_SIZE, AREA_CLOSE, MASS_PICK, FAT_CLASSES, DARK, MASS_MAXFRAC, WALL_FRAC, SPINE_BAND)]
 AREA_KEYS = [area_key(*p) for p in product(SEED_PCT, AREA_ZONE, SEED_PICK, AREA_OPEN, AREA_MAXFRAC, AREA_DILATE)]
 
 
@@ -133,6 +150,7 @@ def mass_areas(grey):
     sy, sx, (y0, y1, x0, x1) = spine
     h, w = y1 - y0, x1 - x0
     body = grey > 0
+    wall = body & ~ndi.binary_erosion(body, iterations=WALL_PX)
     smooth = cv2.GaussianBlur(grey, (0, 0), 1.5)
     inside = ndi.binary_erosion(body, iterations=6)
     yy, xx = np.mgrid[:grey.shape[0], :grey.shape[1]]
@@ -154,33 +172,57 @@ def mass_areas(grey):
                 if (reg.area >= MIN_SHAPE_PX and 4 * np.pi * reg.area / max(reg.perimeter, 1) ** 2 >= DARK_CIRC
                         and pix.std() <= DARK_STD):
                     blobs[tuple(reg.coords.T)] = blobs.max() + 1
-        sizes = np.bincount(blobs.ravel())
-        circ = {r.label: 4 * np.pi * r.area / max(r.perimeter, 1) ** 2 for r in regionprops(blobs)}
-        for f, pk in product(MASS_MAXFRAC, MASS_PICK):
-            area = empty.copy()
-            for side in (-1, 1):
-                ty, tx = sy + TYPICAL[0] * h, sx + side * TYPICAL[1] * w
-                best = None
-                for b in range(1, blobs.max() + 1):
-                    if sizes[b] < 300 or sizes[b] > f * body.sum():
-                        continue
-                    rows, cols = np.nonzero(blobs == b)
-                    if side * (cols.mean() - sx) <= 0:
-                        continue
-                    score = {"largest": -sizes[b], "circular": -circ[b] if sizes[b] >= MIN_SHAPE_PX else np.inf,
-                             "area_circ": -sizes[b] * circ[b]}.get(pk)
-                    if score is None:
-                        score = np.hypot(rows - ty, cols - tx).min()
-                    if best is None or score < best[0]:
-                        best = (score, b)
-                    if pk == "all":
-                        area |= blobs == b
-                if best and np.isfinite(best[0]) and pk != "all":
-                    area |= blobs == best[1]
-            for c in AREA_CLOSE:
-                closed = cv2.morphologyEx(area.astype(np.uint8), cv2.MORPH_CLOSE, se).astype(bool) if c == "close" else area
-                out[f"mass|{sh}{r}|{c}|{pk}|fc{fc}|dark{dk}"] = ndi.binary_fill_holes(closed)
+        raw_blobs = blobs
+        for sb, wf in product(SPINE_BAND, WALL_FRAC):
+            if sb:                           # round 10: drop a band around the vertebral body box first
+                blobs = label(raw_blobs.astype(bool) & ~spine_band(grey, body, sy, sx, sb), connectivity=1)
+            else:
+                blobs = raw_blobs
+            sizes = np.bincount(blobs.ravel())
+            circ = {r.label: 4 * np.pi * r.area / max(r.perimeter, 1) ** 2 for r in regionprops(blobs)}
+            for f, pk in product(MASS_MAXFRAC, MASS_PICK):
+                area = empty.copy()
+                for side in (-1, 1):
+                    ty, tx = sy + TYPICAL[0] * h, sx + side * TYPICAL[1] * w
+                    best = None
+                    for b in range(1, blobs.max() + 1):
+                        if sizes[b] < 300 or sizes[b] > f * body.sum():
+                            continue
+                        if wf < 1 and wall_share(blobs == b, wall) > wf:
+                            continue
+                        rows, cols = np.nonzero(blobs == b)
+                        if side * (cols.mean() - sx) <= 0:
+                            continue
+                        score = {"largest": -sizes[b], "circular": -circ[b] if sizes[b] >= MIN_SHAPE_PX else np.inf,
+                                 "area_circ": -sizes[b] * circ[b]}.get(pk)
+                        if score is None:
+                            score = np.hypot(rows - ty, cols - tx).min()
+                        if best is None or score < best[0]:
+                            best = (score, b)
+                        if pk == "all":
+                            area |= blobs == b
+                    if best and np.isfinite(best[0]) and pk != "all":
+                        area |= blobs == best[1]
+                for c in AREA_CLOSE:
+                    closed = cv2.morphologyEx(area.astype(np.uint8), cv2.MORPH_CLOSE, se).astype(bool) if c == "close" else area
+                    out[mass_key(sh, r, c, pk, fc, dk, f, wf, sb)] = ndi.binary_fill_holes(closed)
     return out
+
+
+def spine_band(grey, body, sy, sx, width):
+    """Round 10: pixels within `width` px of the vertebral body (find_spine's bright blob, rebuilt the same way)."""
+    bone = label(ndi.binary_opening(grey >= np.percentile(grey[body], 97), iterations=2) & body)
+    if not bone.any():
+        return np.zeros(grey.shape, bool)
+    ys, xs = np.nonzero(bone)
+    k = np.argmin(np.hypot(ys - sy, xs - sx))                    # the blob at (or nearest to) the spine centroid
+    return ndi.distance_transform_edt(bone != bone[ys[k], xs[k]]) <= width
+
+
+def wall_share(blob, wall):
+    """Round 10: share of the blob's outline lying on the outer body wall."""
+    edge = blob & ~ndi.binary_erosion(blob)
+    return (edge & wall).sum() / max(edge.sum(), 1)
 
 
 # Round 7 (anatomy): in contrast CT the kidney cortex is the brightest soft tissue, and a renal tumour touches its
@@ -331,8 +373,34 @@ _keep_one = t2.__dict__.setdefault("_keep_one_trial2", t2.keep_one)    # trial 2
 t2.keep_one = t2.phase2_trial.keep_one = keep_one                       # every method's last step uses it
 
 
+# Round 9 (step 0 found the grey stretch set by air in the body, and a too-small body mask for patient 56):
+# the picture is made by phase2_grey9.to_grey9 (extra/ only; submission/phase1.py unchanged), then Phase 1's
+# anisotropic diffusion as before. Stage A chooses (closing, low %, high %) on training with round 8's settings
+# held fixed; stage B re-chooses area, A and round 8's lists on the chosen picture.
+R9 = "r9" in sys.argv[1:]
+GREY = None                       # (close_r, low %, high %) for to_grey9; None = phase1.to_grey
+
+
+FULL_LISTS = dict(FAT_CLASSES=FAT_CLASSES, SE_SHAPE=SE_SHAPE, SE_SIZE=SE_SIZE, DARK=DARK, MASS_PICK=MASS_PICK,
+                  AREA_CLOSE=AREA_CLOSE, MASS_KEYS=MASS_KEYS)
+FAST_LISTS = dict(FAT_CLASSES=[4], SE_SHAPE=["disk"], SE_SIZE=[5], DARK=["on"], MASS_PICK=["nearest"],
+                  AREA_CLOSE=["none"], MASS_KEYS=["mass|disk5|none|nearest|fc4|darkon"])   # = R5_AREA
+
+
+def prepare9(args):
+    """prepare() with a given grey rule; `fast` keeps only round 5's chosen area (stage A)."""
+    s, grey, fast = args
+    globals()["GREY"] = grey
+    globals().update(FAST_LISTS if fast else FULL_LISTS)     # workers are reused: always set one or the other
+    return prepare(s)
+
+
 def prepare(s):
-    grey = phase1.to_grey(s["raw"])
+    if GREY:
+        import phase2_grey9
+        grey = phase2_grey9.to_grey9(s["raw"], *GREY)
+    else:
+        grey = phase1.to_grey(s["raw"])
     picture = phase1.anisotropic(grey)
     tumor, kidney = s["tumor"].astype(bool), s["kidney"].astype(bool)
     kidneys = {}
@@ -348,7 +416,7 @@ def prepare(s):
     box = (np.s_[max(ys.min() - MARGIN, 0):ys.max() + MARGIN, max(xs.min() - MARGIN, 0):xs.max() + MARGIN]
            if len(ys) else np.s_[0:1, 0:1])
     return {"case": int(s["case"]), "z": int(s["z"]), "tumor": tumor[box], "kidney_gt": kidney[box], "tumour_px": int(tumor.sum()),
-            "images": {"none": picture[box]}, "local": {}, "cover": cover,
+            "images": {"none": picture[box]}, "grey": grey[box], "local": {}, "cover": cover,
             "areas": {k: a[box] for k, a in areas.items()}, "kidneys": {k: a[box] for k, a in kidneys.items()},
             "bright": (picture > np.percentile(picture[grey > 0], t2.KIDNEY_PCT))[box]}
 
@@ -522,13 +590,14 @@ def round6(pool, train, test_raw, tag, a_job=None, how=None, k_ref=None):
     return best
 
 
-def round8(pool, train, test_raw, tag):
-    a, how = R5_A[1], R5_HOW
+def round8(pool, train, test_raw, tag, a_job=None, how=None, extra=None, prep=None):
+    a_job, how = a_job or R5_A, how or R5_HOW
+    a = a_job[1]
     pc = list(product(POST_OPEN, POST_CLOSE))
-    g = {"A": [("P", (R5_A, ro, rc), a) for ro, rc in pc],
+    g = {"A": [("P", (a_job, ro, rc), a) for ro, rc in pc],
          "A+Canny cut": [("P", (("AE", sg, a), ro, rc), a) for sg, (ro, rc) in product(t2.SIGMA, pc)],
          "B+Canny": [("P", (("J", ("none", (t, 1), 1, 4), a), ro, rc), a) for t, (ro, rc) in product(STRICT_TOL, pc)]}
-    final = {"A (round 5)": R5_A, "B+Canny (round 6)": ("J", ("none", (10, 1), 1, 4), a)}
+    final = dict(extra) if extra is not None else {"A (round 5)": R5_A, "B+Canny (round 6)": ("J", ("none", (10, 1), 1, 4), a)}
     for name, jobs in g.items():
         final[name], _ = t2.first_best(jobs, run(pool, train, jobs, how))
         print(f"[{tag}] {name}: {final[name]}", flush=True)
@@ -536,7 +605,7 @@ def round8(pool, train, test_raw, tag):
     print(pd.DataFrame({n: t2.stats(train_final[:, k]) for k, n in enumerate(final)}).T.to_string(), flush=True)
     if TRAINONLY:
         return
-    test = pool.map(prepare, test_raw)
+    test = pool.map(prep or prepare, test_raw)
     test_final = run(pool, test, list(final.values()), how)
     rows = [{"algorithm": n, **{f"train {k}": v for k, v in t2.stats(train_final[:, i]).items()},
              **{f"test {k}": v for k, v in t2.stats(test_final[:, i]).items()}, "settings": str(j)}
@@ -548,12 +617,71 @@ def round8(pool, train, test_raw, tag):
     overlays(tag, test, pick, how, test_final[:, [names.index(n) for n in pick]])
 
 
+def round9(pool, train_raw, test_raw, tag):
+    import phase2_grey9 as g9
+    a = R5_A[1]
+    fixed = [("P", (R5_A, 0, 3), a), ("P", (("J", ("none", (10, 1), 1, 4), a), 5, 3), a)]   # round 8's A and B+Canny
+    greys = list(product(g9.BODY_CLOSE, g9.LOW, g9.HIGH))
+    means = []
+    for gp in greys:                                         # stage A: the grey rule, round 8 settings fixed
+        data = pool.map(prepare9, [(s, gp, True) for s in train_raw])
+        sc = run(pool, data, fixed, R5_HOW)
+        means.append(sc[:, 1, 0].mean())
+        print(f"[{tag}] grey {gp}: A {sc[:, 0, 0].mean():.3f}  B+Canny {sc[:, 1, 0].mean():.3f}", flush=True)
+    grey = greys[int(np.argmax(means))]                      # first of equal maxima = the milder (listed first)
+    print(f"[{tag}] grey chosen: close {grey[0]}, low {grey[1]}%, high {grey[2]}%", flush=True)
+    train = pool.map(prepare9, [(s, grey, False) for s in train_raw])     # stage B: full lists again
+    a_jobs = [("A", p, None) for p in product(["none"], MASS_KEYS, CLASSES, OPEN_R, CLOSE_R)]
+    best = []
+    for rule in BLOB:
+        job, m = t2.first_best(a_jobs, run(pool, train, a_jobs, rule + "+fill"))
+        best.append((m.max(), -BLOB.index(rule), rule, job))
+        print(f"[{tag}] blob rule {rule}: A {t2.describe(job)} ({m.max():.3f})", flush=True)
+    _, _, rule, a_job = max(best, key=lambda b: b[:2])
+    hows = [f"{rule}+{c}" for c in CLEANUP]
+    how, _ = t2.first_best(hows, np.concatenate([run(pool, train, [a_job], h) for h in hows], axis=1))
+    print(f"[{tag}] clean-up chosen: {how}", flush=True)
+    return round8(pool, train, [(s, grey, False) for s in test_raw], tag, a_job, how, extra={}, prep=prepare9)
+
+
+R9_GREY, R9_HOW = (20, 1, 99.7), "area_circ+hull"   # round 9's training choices (trial3r9_train.log)
+
+
+def round10(pool, train_raw, test_raw, tag):
+    """Round 10: round 9's picture, area settings and methods; choose the organ size / wall / spine-band rule
+    on training by B+Canny mean Dice (first of equal maxima = mildest), then test once."""
+    def jobs(key):
+        a = ("none", key, 2, 3, 4)
+        return {"A": ("P", (("A", a, None), 5, 0), a), "A+Canny cut": ("P", (("AE", 1, a), 5, 3), a),
+                "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), a), 5, 0), a)}
+    train = pool.map(prepare9, [(s, R9_GREY, False) for s in train_raw])
+    b_jobs = [jobs(k)["B+Canny"] for k in MASS_KEYS]
+    sc = run(pool, train, b_jobs, R9_HOW)
+    for k, m in zip(MASS_KEYS, sc[:, :, 0].mean(axis=0)):
+        print(f"[{tag}] {k}: B+Canny {m:.3f}", flush=True)
+    key = MASS_KEYS[int(np.argmax(sc[:, :, 0].mean(axis=0)))]
+    print(f"[{tag}] area chosen: {key}", flush=True)
+    final = jobs(key)
+    train_final = run(pool, train, list(final.values()), R9_HOW)
+    table = {f"train {n}": t2.stats(train_final[:, i]) for i, n in enumerate(final)}
+    if not TRAINONLY:
+        test = pool.map(prepare9, [(s, R9_GREY, False) for s in test_raw])     # test patients: once
+        test_final = run(pool, test, list(final.values()), R9_HOW)
+        overlays(tag, test, final, R9_HOW, test_final)
+        table.update({f"test {n}": t2.stats(test_final[:, i]) for i, n in enumerate(final)})
+    print(pd.DataFrame(table).T.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
+
+
 def main():
     self_check()
-    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8"))
-    tag = f"trial3r{8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
+    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8", "r9", "r10"))
+    tag = f"trial3r{10 if R10 else 9 if R9 else 8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
     train_raw, test_raw = t2.load_set(set_name)
     with Pool(12) as pool:
+        if R9:                                                   # its own grey rule, so its own prepare
+            return round9(pool, train_raw, test_raw, tag)
+        if R10:
+            return round10(pool, train_raw, test_raw, tag)
         train = pool.map(prepare, train_raw)
         keys = ["doctors"] if REF else KID_KEYS if R7 else MASS_KEYS
         if R6:
