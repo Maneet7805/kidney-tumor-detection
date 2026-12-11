@@ -22,10 +22,14 @@ A = t3.R5_A[1]                                                   # round 5 searc
 
 JOB = ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 3), A)       # round 8's B+Canny
 HOW, TAG, DIR = t3.R5_HOW, "r8", t2.OUT / "train_failures"
-R9 = "r9" in sys.argv[1:]          # round 9: its own grey rule and choices; 5th panel = the new stretched grey
+C8 = "c8" in sys.argv[1:]          # 50-slice CNR >= 1.8 set: excluded slices, then kept slices with Dice < 0.5
+R9 = "r9" in sys.argv[1:] or C8    # round 9: its own grey rule and choices; 5th panel = the new stretched grey
+SET, EXCLUDED = "cnr15more", 0
 if R9:
     import phase2_trial3_errors as e
     A, HOW, JOB, TAG, DIR = e.A, e.HOW, e.JOBS["B+Canny"], "r9", t2.OUT / "train_failures_r9"
+if C8:
+    TAG, DIR, SET, EXCLUDED = e.TAG, t2.OUT / "train_failures_cnr18c8", e.SET, 4   # 4 lowest removed by score
 PER_SHEET, PAD = 8, 20
 
 
@@ -45,7 +49,12 @@ def panel(d):
 def main():
     errors = pd.read_csv(t2.OUT / f"errors_trial3{TAG}_train.csv")
     bad = errors[(errors.method == "B+Canny") & (errors.kind != "ok")].sort_values("dice")
-    train_raw, _ = t2.load_set("cnr15more")
+    groups = {"train_failures": bad}
+    if C8:                       # same tie-break as the removal: Dice, then case, then z
+        b = errors[errors.method == "B+Canny"].sort_values(["dice", "case", "z"])
+        groups = {"excluded": b.head(EXCLUDED), "kept_below_0.5": b.iloc[EXCLUDED:][b.iloc[EXCLUDED:].dice < 0.5]}
+        bad = pd.concat(groups.values())
+    train_raw, _ = t2.load_set(SET)
     want = {(c, z) for c, z in zip(bad.case, bad.z)}
     raw = [s for s in train_raw if (int(s["case"]), int(s["z"])) in want]
     with Pool(6) as pool:
@@ -53,7 +62,11 @@ def main():
         data = {(d["case"], d["z"]): d for d in prep}
         pics = dict(zip(data, pool.map(panel, data.values())))
     DIR.mkdir(exist_ok=True)
-    rows = list(bad.itertuples())
+    for name, group in groups.items():
+        sheets(name, list(group.itertuples()), pics)
+
+
+def sheets(name, rows, pics):
     for n in range(0, len(rows), PER_SHEET):
         chunk = rows[n:n + PER_SHEET]
         fig, axes = plt.subplots(len(chunk), 4 + R9, figsize=(13 + 3.3 * R9, 3.3 * len(chunk)), squeeze=False)
@@ -75,7 +88,7 @@ def main():
             for ax, t in zip(ax_row[1:], ("ROI (yellow)", "ours red, tumour green, kidney blue", "Canny sigma 1")):
                 ax.set_title(t, fontsize=8)
         fig.tight_layout()
-        out = DIR / f"train_failures_{n // PER_SHEET + 1}.png"
+        out = DIR / f"{name}_{n // PER_SHEET + 1}.png"
         fig.savefig(out, dpi=80)
         plt.close(fig)
         print(out)

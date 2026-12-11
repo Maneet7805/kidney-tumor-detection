@@ -49,6 +49,12 @@ if "cnr18" in sys.argv[1:]:       # CNR >= 1.8 image set: round 10 re-chosen on 
     old = saved["jobs"]["A"][2][1]
     JOBS = {n: t3.swap_key(saved["jobs"][n], old, KEY) for n in ("A", "A+Canny cut", "B+Canny")}
     A, SET, TAG, PREP = JOBS["A"][2], "cnr18", "r10_cnr18", tuple(saved["grey"])
+    if "c8" in sys.argv[1:]:      # settings re-chosen on the 50-slice set (trial3r10_cnr18c8_full.log)
+        saved = json.loads((t2.OUT / "r9_choice_cnr18c8.json").read_text())
+        KEY, HOW = "mass|ellipse_v5|none|all|fc4|darkoff|f0.35|w1.0|s30", "area_circ+hull"
+        old = saved["jobs"]["A"][2][1]
+        JOBS = {n: t3.swap_key(saved["jobs"][n], old, KEY) for n in ("A", "A+Canny cut", "B+Canny")}
+        A, SET, TAG, PREP = JOBS["A"][2], "cnr18c8", "r10_cnr18c8", tuple(saved["grey"])
     if "cap8" in sys.argv[1:]:    # same frozen settings; training set = up to 8 slices per patient
         SET, TAG = "cnr18_cap8", "r10_cnr18_cap8"
 

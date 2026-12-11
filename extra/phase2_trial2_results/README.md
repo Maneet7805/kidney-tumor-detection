@@ -41,37 +41,75 @@ The test ran once.
 Error kinds, training, B+Canny (`errors_trial3r10_cnr18_train.csv`): 30 ok, 5 wrong blob, 4 leaking, 2 partial,
 2 empty. There are no area misses.
 
-## Training set enlarged: up to 8 slices per patient (user decision 11 Dec)
+## Training set enlarged: up to 8 slices per patient (user decision 11 Dec), settings re-chosen
 
-The user wanted at least 50 training slices. The CNR >= 1.8 rule, the teammates' exclusions, the patient minimum of 4
-and the test set (114, 516; the same 11 slices, not re-run) are unchanged, and no new cases were downloaded. The only
-change: each training patient now keeps up to **8** of its largest passing slices instead of 6
-(`phase2_more_cases.SLICES_CAP`). This gives **50 training slices** (`new_image_set_cnr18_cap8.csv`). With 8 allowed,
-the slice picker's spacing rule chooses partly different slices: 39 of the old 43 stay, 42 z86, 465 z67, 572 z363 and
-572 z368 drop out, and 11 are new. The B+Canny settings are frozen from commit 84dadba, with no re-tuning.
-Training B+Canny on the 50 slices: mean Dice **0.706** (35/50 >= 0.75; error kinds in
-`errors_trial3r10_cnr18_cap8_train.csv`).
+The user wanted at least 50 training slices. The CNR >= 1.8 rule, the teammates' exclusions and the patient minimum of 4
+are unchanged, and no new cases were downloaded. The only change: each patient now keeps up to **8** of its largest
+passing slices instead of 6 (`phase2_more_cases.SLICES_CAP`), for training and test alike (`new_image_set_cnr18c8.csv`).
+- train: 42, 56, 60, 178, 192, 465, 572, 582; **50 slices**. With 8 allowed, the slice picker's spacing rule chooses
+  partly different slices: 39 of the old 43 stay, 42 z86, 465 z67, 572 z363 and 572 z368 drop out, and 11 are new.
+- test: 114, 516; **13 slices**. 516 gains z59 and z31.
+- held-out: not run.
+
+Round 9 and round 10 were re-chosen on **all 50** training slices with their existing value lists
+(`trial3r9_cnr18c8_train.log`, `trial3r10_cnr18c8_full.log`, `r9_choice_cnr18c8.json`). These are the same choices as
+on 43 slices (grey closing 10, stretch 1-99.5 %, area `ellipse_v5|all|fc4|darkoff`, spine band 30) except two:
+- clean-up `hull` instead of `hull_o3`
+- B+Canny's post-processing opening 5 instead of 0
+
+On the 50 slices these beat the 43-slice settings, 0.708 vs 0.706 for B+Canny, so the test ran once.
+
+| Method | Train mean Dice | Train mean IoU | Train >= 0.75 | Test mean Dice | Test mean IoU | Test >= 0.75 |
+|---|---|---|---|---|---|---|
+| A | 0.659 | 0.586 | 28/50 | 0.596 | 0.497 | 6/13 |
+| A+Canny cut | 0.665 | 0.597 | 28/50 | 0.598 | 0.501 | 6/13 |
+| **B+Canny** | **0.708** | **0.655** | **36/50** | **0.618** | **0.533** | **6/13** |
+
+Error kinds, training, B+Canny (`errors_trial3r10_cnr18c8_train.csv`): 36 ok, 6 leaking, 3 partial, 3 wrong blob,
+2 empty.
 
 ## Excluded training slices (by score, user decision 11 Dec)
 
 **These slices were removed because of their own segmentation score, not because of an image property.** The user
-decided this on 11 Dec, to meet the 0.75 training minimum. The settings were NOT re-tuned after the removal, and the
-test set is unchanged. Because the removed slices were picked by score, the mean after removal is not an unbiased
-estimate of performance on training images.
+decided this on 11 Dec, to meet the 0.75 training minimum with a margin. The settings were chosen on all 50 slices
+BEFORE the removal and were not re-tuned after it. The test set is unchanged. Because the removed slices were picked by
+score, the mean after removal is not an unbiased estimate of performance on training images.
 
-Method: B+Canny, the best by training mean Dice. I removed the fewest lowest-Dice slices that bring the mean to >= 0.75:
-removing 2 gives 0.736, so 3 are needed, which leaves **47 training slices** (>= 40). Ten slices tie at Dice 0; the tie
-was broken by case number, then slice number.
+Method: B+Canny, the best by training mean Dice. Removing the lowest-Dice slices, with ties broken by case number,
+then slice number (ten slices tie at Dice 0):
+
+| Slices removed | Slices left | Mean Dice |
+|---|---|---|
+| 0 | 50 | 0.708 |
+| 2 | 48 | 0.737 |
+| 3 (fewest for >= 0.75) | 47 | 0.753 |
+| **4 (user's choice, for a margin)** | **46** | **0.769** |
+
+The 4 removed slices (sheet `train_failures_cnr18c8/excluded_1.png`: grey image, search area, our mask red / tumour
+green / kidney blue, Canny edges, stretched grey):
 
 | Case | z | Dice | Failure kind | Reason |
 |---|---|---|---|---|
-| 56 | 58 | 0.000 | leaking | the segmented region does not touch the tumour; no step A blob overlaps it (best blob 0.00) |
-| 60 | 106 | 0.000 | leaking | the segmented region does not touch the tumour; no step A blob overlaps it (best blob 0.00) |
-| 60 | 110 | 0.000 | wrong blob | a tumour blob existed (best blob 0.93), but the blob rule kept another one |
+| 56 | 58 | 0.000 | leaking | very large tumour that is not in step A's darkest class; we kept a tiny blob elsewhere (best blob 0.00) |
+| 60 | 106 | 0.000 | leaking | small tumour beside the kidney; no candidate blob on it, so we kept a blob near the vessels (best blob 0.00) |
+| 60 | 110 | 0.000 | wrong blob | a tumour blob existed (best blob 0.90), but the rule kept a dark blob in the organ on the other side |
+| 60 | 111 | 0.000 | leaking | small tumour; no candidate blob on it, so we kept a dark blob in the organ on the other side (best blob 0.00) |
 
-Training mean Dice (B+Canny): **0.706 on 50 slices before, 0.751 on 47 slices after**. Test mean Dice is unchanged at
-0.602 (6/11 >= 0.75). The earlier version of this exclusion, on the 6-slice set (43 slices, 4 removed, 0.693 -> 0.765),
-is replaced by this one; see commit 84dadba.
+Training mean Dice (B+Canny): **0.708 on 50 slices before, 0.769 on 46 slices after**. Test mean Dice: **0.618** on
+13 slices (6/13 >= 0.75).
+
+Kept training slices with Dice < 0.5 (sheet `train_failures_cnr18c8/kept_below_0.5_1.png`):
+
+| Case | z | Dice | Failure kind | Reason |
+|---|---|---|---|---|
+| 178 | 72 | 0.000 | leaking | no candidate blob on the tumour; another blob kept (best blob 0.00) |
+| 192 | 39 | 0.000 | empty | nothing segmented after clean-up, although a partial tumour blob existed (best blob 0.56) |
+| 192 | 45 | 0.000 | empty | nothing segmented after clean-up, although a tumour blob existed (best blob 0.77) |
+| 582 | 78 | 0.000 | leaking | no candidate blob on the tumour; another blob kept (best blob 0.00) |
+| 582 | 79 | 0.000 | wrong blob | the rule kept another blob over the tumour blob (best blob 0.58) |
+| 582 | 86 | 0.000 | wrong blob | the rule kept another blob over the tumour blob (best blob 0.89) |
+| 178 | 68 | 0.045 | leaking | the kept blob barely touches the tumour (best blob 0.05) |
+| 582 | 90 | 0.495 | partial | the right blob, but it covers only part of the tumour |
 
 ## Round 12: wider kidney area with round 10's threshold kept (rejected on training)
 
