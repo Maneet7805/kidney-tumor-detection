@@ -17,6 +17,7 @@ combinations use that area and A's seed. Ties go to the first (milder) value. Te
 The ground truth is used only for the image-selection rule, for choosing on training, and for scoring
 (including the area's tumour coverage, which is measured, not used).
 """
+import json
 import sys
 from itertools import product
 from multiprocessing import Pool
@@ -127,11 +128,18 @@ R10 = "r10" in sys.argv[1:] or R11
 WALL_FRAC = [1.0]                 # reject a blob if more than this share of its outline lies on the outer body wall
 SPINE_BAND = [0]                  # remove a band of this width (px) around the vertebral body box first
 WALL_PX = 5                       # outer body wall = body minus body eroded by this many px (fixed)
+SET_NAME = next((a for a in sys.argv[1:] if not a.startswith(("r", "doctors", "trainonly"))), None)
+R9_FILE = OUT / f"r9_choice_{SET_NAME}.json"     # round 9's training choices on this image set (cnr15more: below)
+R9_SAVED = json.loads(R9_FILE.read_text()) if R9_FILE.exists() else None
 if R10:                           # round 9's chosen area, plus the round 10 lists
     MASS_MAXFRAC = [0.35, 0.25, 0.20, 0.15, 0.10]   # organ size limit, share of the body; mildest first (ties)
     WALL_FRAC = [1.0, 0.5, 0.3, 0.2]                # 1.0 = no wall rule
     SPINE_BAND = [0, 10, 20, 30]                    # 0 = no band
     FAT_CLASSES, SE_SHAPE, SE_SIZE, DARK, MASS_PICK, AREA_CLOSE = [4], ["ellipse_h"], [8], ["off"], ["nearest"], ["none"]
+    if R9_SAVED:                  # this image set's round 9 area: mass|<shape><size>|<close>|<pick>|fc<n>|dark<on/off>
+        _, se, cl, pk, fc, dk = R9_SAVED["jobs"]["A"][2][1].split("|")
+        SE_SHAPE, SE_SIZE = [se.rstrip("0123456789")], [int(se[len(se.rstrip("0123456789")):])]
+        AREA_CLOSE, MASS_PICK, FAT_CLASSES, DARK = [cl], [pk], [int(fc[2:])], [dk[4:]]
 
 
 def mass_key(sh, r, c, pk, fc, dk, f, wf, sb):
@@ -649,7 +657,7 @@ def round8(pool, train, test_raw, tag, a_job=None, how=None, extra=None, prep=No
     train_final = run(pool, train, list(final.values()), how)
     print(pd.DataFrame({n: t2.stats(train_final[:, k]) for k, n in enumerate(final)}).T.to_string(), flush=True)
     if TRAINONLY:
-        return
+        return final
     test = pool.map(prep or prepare, test_raw)
     test_final = run(pool, test, list(final.values()), how)
     rows = [{"algorithm": n, **{f"train {k}": v for k, v in t2.stats(train_final[:, i]).items()},
@@ -686,7 +694,10 @@ def round9(pool, train_raw, test_raw, tag):
     hows = [f"{rule}+{c}" for c in CLEANUP]
     how, _ = t2.first_best(hows, np.concatenate([run(pool, train, [a_job], h) for h in hows], axis=1))
     print(f"[{tag}] clean-up chosen: {how}", flush=True)
-    return round8(pool, train, [(s, grey, False) for s in test_raw], tag, a_job, how, extra={}, prep=prepare9)
+    final = round8(pool, train, [(s, grey, False) for s in test_raw], tag, a_job, how, extra={}, prep=prepare9)
+    if TRAINONLY and final:     # round 10 on this image set starts from these training choices
+        R9_FILE.write_text(json.dumps({"grey": grey, "how": how, "jobs": final}))
+        print(f"[{tag}] choices saved to {R9_FILE.name}", flush=True)
 
 
 # Round 11: kidney anchor. Per side, the kidney = a top-class blob (3-class Multi-Otsu over soft tissue: above the
@@ -742,6 +753,15 @@ R11_DILATE = ["off", 10, 20, 30]
 
 
 R9_GREY, R9_HOW = (20, 1, 99.7), "area_circ+hull"   # round 9's training choices (trial3r9_train.log)
+if R9_SAVED:
+    R9_GREY, R9_HOW = tuple(R9_SAVED["grey"]), R9_SAVED["how"]
+
+
+def swap_key(job, old, new):
+    """`job` (nested lists/tuples) with the area key `old` replaced by `new`, as tuples."""
+    if isinstance(job, (list, tuple)):
+        return tuple(swap_key(j, old, new) for j in job)
+    return new if job == old else job
 
 
 def round10(pool, train_raw, test_raw, tag):
@@ -750,6 +770,9 @@ def round10(pool, train_raw, test_raw, tag):
     (first of equal maxima = mildest, lists are ordered mildest first). Then a training-only ablation read off the
     same grid, then one test run."""
     def jobs(key):
+        if R9_SAVED:                                          # this image set's round 9 methods, area swapped
+            old = R9_SAVED["jobs"]["A"][2][1]
+            return {n: swap_key(R9_SAVED["jobs"][n], old, key) for n in ("A", "A+Canny cut", "B+Canny")}
         a = ("none", key, 2, 3, 4)
         return {"A": ("P", (("A", a, None), 5, 0), a), "A+Canny cut": ("P", (("AE", 1, a), 5, 3), a),
                 "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), a), 5, 0), a)}
@@ -766,9 +789,10 @@ def round10(pool, train_raw, test_raw, tag):
     print(f"[{tag}] chosen: area {key}, clean-up {how}", flush=True)
     f, w, sb = key.split("|")[-3:]
     base = "|".join(key.split("|")[:-3])
-    r9 = (f"{base}|f0.35|w1.0|s0", "hull")
-    rows = {"round 9": r9, "+ (a) organ size": (f"{base}|{f}|w1.0|s0", "hull"),
-            "+ (b) body wall": (f"{base}|f0.35|{w}|s0", "hull"), "+ (c) spine band": (f"{base}|f0.35|w1.0|{sb}", "hull"),
+    c9 = R9_HOW.split("+")[1]                                 # round 9's clean-up on this image set
+    r9 = (f"{base}|f0.35|w1.0|s0", c9)
+    rows = {"round 9": r9, "+ (a) organ size": (f"{base}|{f}|w1.0|s0", c9),
+            "+ (b) body wall": (f"{base}|f0.35|{w}|s0", c9), "+ (c) spine band": (f"{base}|f0.35|w1.0|{sb}", c9),
             "+ (d) hull option": (r9[0], opt), "all four": (key, opt)}
     print(f"[{tag}] ablation, training only, B+Canny mean Dice:", flush=True)
     for name, c in rows.items():

@@ -41,6 +41,15 @@ if "r10" in sys.argv[1:]:         # round 10 choices (trial3r10_full.log): spine
             "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 0), A)}
     TAG, PREP = "r10", (20, 1, 99.7)
 
+SET = "cnr15more"
+if "cnr18" in sys.argv[1:]:       # CNR >= 1.8 image set: round 10 re-chosen on it (trial3r10_cnr18_full.log)
+    import json
+    saved = json.loads((t2.OUT / "r9_choice_cnr18.json").read_text())
+    KEY, HOW = "mass|ellipse_v5|none|all|fc4|darkoff|f0.35|w1.0|s30", "area_circ+hull_o3"
+    old = saved["jobs"]["A"][2][1]
+    JOBS = {n: t3.swap_key(saved["jobs"][n], old, KEY) for n in ("A", "A+Canny cut", "B+Canny")}
+    A, SET, TAG, PREP = JOBS["A"][2], "cnr18", "r10_cnr18", tuple(saved["grey"])
+
 
 def prepared(pool, raw):
     if PREP is None:
@@ -55,7 +64,7 @@ def masks(args):
 
 
 def main():
-    train_raw, _ = t2.load_set("cnr15more")
+    train_raw, _ = t2.load_set(SET)
     with Pool(12) as pool:
         train = prepared(pool, train_raw)
         chosen = pool.map(masks, [(d, HOW) for d in train])
