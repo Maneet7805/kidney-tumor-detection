@@ -121,7 +121,8 @@ def area_key(sp, z, pk, o, f, d):
 
 # Round 10 (prepared, not run until the parent reviews the round 9 sheets). Lists written before any round 10 result.
 # Training failures showed the ROI taking the spleen/liver edge and the psoas beside the spine:
-R11 = "r11" in sys.argv[1:]       # round 11 builds on round 10's area lists
+R12 = "r12" in sys.argv[1:]       # round 12 = round 11's wider areas, with step A's threshold taken from round 10's area
+R11 = "r11" in sys.argv[1:] or R12   # round 11 builds on round 10's area lists
 R10 = "r10" in sys.argv[1:] or R11
 WALL_FRAC = [1.0]                 # reject a blob if more than this share of its outline lies on the outer body wall
 SPINE_BAND = [0]                  # remove a band of this width (px) around the vertebral body box first
@@ -436,6 +437,8 @@ def prepare(s):
         kid = np.logical_or.reduce([np.zeros(grey.shape, bool)] + list(pick_kidneys(grey)[R11_PICK].values()))
         for d in R11_DILATE[1:]:
             areas[f"{R10_KEY}|kd{d}"] = areas[R10_KEY] | (cv2.dilate(kid.astype(np.uint8), disk(d)).astype(bool) & (grey > 0))
+            if R12:                  # same area; "|fixed" tells step A to take its threshold from round 10's area
+                areas[f"{R10_KEY}|kd{d}|fixed"] = areas[f"{R10_KEY}|kd{d}"]
     cover = {k: ((a & tumor).sum() / tumor.sum(), a.sum() / tumor.sum()) for k, a in areas.items()}
     union = np.logical_or.reduce(list(areas.values()))
     ys, xs = np.nonzero(union)
@@ -506,11 +509,27 @@ def post(mask, seed, ro, rc):
     return ndi.binary_fill_holes(m)
 
 
+def strategy_a(d, a):
+    """Step A (trial 1's strategy_a). Round 12: for a "|fixed" area the Multi-Otsu threshold comes from round 10's
+    area, so round 10's candidate blobs stay as they were and the wider area only adds new ones."""
+    sm, key, classes, open_r, close_r = a
+    image, area = d["images"][sm], d["areas"][key]
+    if not key.endswith("|fixed"):
+        return t2.strategy_a(image, area, d["bright"], classes, open_r, close_r)
+    base = d["areas"][key.split("|kd")[0]]
+    if area.sum() < 50:
+        return np.zeros_like(area)
+    cut = threshold_multiotsu(image[base if base.sum() >= 50 else area], classes=classes)[0]
+    return t2.keep_one(t2.clean(area & (image < cut), open_r, close_r), d["bright"])
+
+
 def segment(d, job, cache):
     a = job[2]
+    if job[0] == "A" and job[1][1].endswith("|fixed"):
+        return strategy_a(d, job[1])
     if job[0] in ("P", "AE"):
         if a not in cache:
-            cache[a] = t2.strategy_a(d["images"][a[0]], d["areas"][a[1]], d["bright"], *a[2:])
+            cache[a] = strategy_a(d, a)
         seed = centroid_seed(cache[a])
         if job[0] == "AE":
             return part_with(cache[a] & ~t2.canny(d["images"][a[0]], sigma=job[1]), seed)
@@ -521,7 +540,7 @@ def segment(d, job, cache):
         d = {**d, "bright": d["kidneys"][key]}
     if job[0] in ("B6", "S"):
         if a not in cache:
-            cache[a] = t2.strategy_a(d["images"][a[0]], d["areas"][a[1]], d["bright"], *a[2:])
+            cache[a] = strategy_a(d, a)
         sm, value, o, c = job[1]
         image, area = d["images"][sm], d["areas"][a[1]]
         if job[0] == "B6":
@@ -529,7 +548,7 @@ def segment(d, job, cache):
         t, pct = value
         return grow(image, area, d["bright"], cache[a], t, o, c, sobel_stop(image, area, pct))
     if job[0] not in ("A", "HK") and a is not None and a not in cache:   # A's seed with the chosen blob rule
-        cache[a] = t2.strategy_a(d["images"][a[0]], d["areas"][a[1]], d["bright"], *a[2:])
+        cache[a] = strategy_a(d, a)
     if job[0] != "HK":
         return t2.segment(d, job, cache)
     op, jh, jk = job[1]
@@ -798,14 +817,53 @@ def round11(pool, train_raw, test_raw, tag):
     print(out.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
 
 
+def round12(pool, train_raw, test_raw, tag):
+    """Check first (training only): rule and best-blob ceiling per dilation. Full choice + test only if the rule
+    beats round 10 (0.638) at a wider area."""
+    def jobs(key):
+        a = ("none", key, 2, 3, 4)
+        return {"A": ("P", (("A", a, None), 5, 0), a), "A+Canny cut": ("P", (("AE", 1, a), 5, 3), a),
+                "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), a), 5, 0), a)}
+    dil = ["off", 10, 20]
+    keys = [R10_KEY] + [f"{R10_KEY}|kd{d}|fixed" for d in dil[1:]]
+    train = pool.map(prepare9, [(s, R9_GREY, False) for s in train_raw])
+    b_jobs = [jobs(k)["B+Canny"] for k in keys]
+    rule = run(pool, train, b_jobs, R10_HOW)[:, :, 0].mean(axis=0)
+    best = run(pool, train, b_jobs, "best+" + R10_HOW.split("+")[1])[:, :, 0].mean(axis=0)
+    err = pd.read_csv(OUT / "errors_trial3r10_train.csv")
+    miss = {(r.case, r.z) for r in err[(err.method == "B+Canny") & (err.kind == "area misses")].itertuples()}
+    for d, k, r, b in zip(dil, keys, rule, best):
+        held = sum(dd["cover"][k][0] >= 0.5 for dd in train if (dd["case"], dd["z"]) in miss)
+        print(f"[{tag}] dilation {d}: rule {r:.3f}  best-blob ceiling {b:.3f}  area-miss slices >= 50% inside {held}/{len(miss)}",
+              flush=True)
+    if rule[1:].max() <= rule[0]:
+        print(f"[{tag}] the rule does not beat round 10 at any wider area: stop (no test run)", flush=True)
+        return
+    key = keys[int(np.argmax(rule))]
+    print(f"[{tag}] chosen: {key}", flush=True)
+    final = jobs(key)
+    train_final = run(pool, train, list(final.values()), R10_HOW)
+    table = {f"train {n}": t2.stats(train_final[:, i]) for i, n in enumerate(final)}
+    if not TRAINONLY:
+        test = pool.map(prepare9, [(s, R9_GREY, False) for s in test_raw])     # test patients: once
+        test_final = run(pool, test, list(final.values()), R10_HOW)
+        overlays(tag, test, final, R10_HOW, test_final)
+        table.update({f"test {n}": t2.stats(test_final[:, i]) for i, n in enumerate(final)})
+    out = pd.DataFrame(table).T
+    out.to_csv(OUT / f"summary_{tag}.csv")
+    print(out.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
+
+
 def main():
     self_check()
-    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8", "r9", "r10", "r11"))
-    tag = f"trial3r{11 if R11 else 10 if R10 else 9 if R9 else 8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
+    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8", "r9", "r10", "r11", "r12"))
+    tag = f"trial3r{12 if R12 else 11 if R11 else 10 if R10 else 9 if R9 else 8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
     train_raw, test_raw = t2.load_set(set_name)
     with Pool(12) as pool:
         if R9:                                                   # its own grey rule, so its own prepare
             return round9(pool, train_raw, test_raw, tag)
+        if R12:
+            return round12(pool, train_raw, test_raw, tag)
         if R11:
             return round11(pool, train_raw, test_raw, tag)
         if R10:

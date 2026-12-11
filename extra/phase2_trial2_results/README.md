@@ -7,7 +7,25 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Round 11: kidney anchor (rejected on training, latest)
+## Round 12: wider kidney area with round 10's threshold kept (rejected on training, latest)
+
+Code: `phase2_trial3.py ... r12` (`strategy_a` with "|fixed" areas, `round12`). Log: `raw_downloads/trial3r12_full.log`.
+A training-only ceiling check on round 11 suggested that the wider area hurt because step A's Multi-Otsu threshold
+moved, which changed the candidate blobs. Round 12 takes the threshold from round 10's area and applies it inside the
+wider area (round 10's area ∪ the picked kidney blob dilated by d). Round 10's blobs then stay as they were, and only
+new ones are added. Gate set in advance: run the training choice and the test only if the rule beats 0.638 at a wider area.
+
+| Kidney dilation | B+Canny rule (train) | Best-blob ceiling (GT, upper bound) | Area-miss slices ≥ 50 % inside |
+|---|---|---|---|
+| off (= round 10) | **0.638** | 0.668 | 0/15 |
+| 10 px | 0.541 (round 11: 0.579) | 0.614 (0.611) | 3/15 |
+| 20 px | 0.543 (round 11: 0.455) | 0.582 (0.486) | 4/15 |
+
+The fixed threshold recovers part of the loss, but every wider area stays below round 10, even with a perfect blob pick,
+so there was no test run. The rest of the loss most likely comes after the pick: region growing and the hull clean-up
+run inside the wider area. That was not measured directly. Negative result; round 10 stays the method.
+
+## Round 11: kidney anchor (rejected on training)
 
 Code: `phase2_trial3.py ... r11` (`pick_kidneys`, `round11`). Log: `raw_downloads/trial3r11_full.log`.
 
