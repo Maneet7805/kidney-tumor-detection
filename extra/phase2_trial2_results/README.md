@@ -7,7 +7,81 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Final pair (method frozen): A Multi-Otsu (threshold) + K region growing with texture (region)
+## Rounds 3 and 4: both sides kept, structuring elements, centroid seed (latest)
+
+Same 16 patients and rules. **Held-out set** (never segmented yet, for the very final frozen method): cases
+**172, 408, 519, 530**. These are the next cases in the same ranking that pass the same CNR >= 1.5 rule; 24
+more cases were downloaded to find them (`phase2_heldout.py`, `visibility_heldout.csv`,
+`new_image_set_heldout.csv`). Every round below chose its settings in a training-only run first (`trainonly`).
+
+**Final pair after round 4 (A threshold + K region), our own search area:**
+
+| Round | Method | Train mean Dice | Train mean IoU | Train >= 0.75 | Test mean Dice | Test mean IoU | Test >= 0.75 |
+|---|---|---|---|---|---|---|---|
+| baseline (rounds 1-2) | A Multi-Otsu | 0.463 | 0.396 | 29/70 | 0.585 | 0.487 | 8/21 |
+| baseline (rounds 1-2) | K, seed = deepest point | 0.479 | 0.418 | 28/70 | 0.596 | 0.503 | 10/21 |
+| round 4 | A Multi-Otsu | 0.463 | 0.396 | 29/70 | 0.585 | 0.487 | 8/21 |
+| round 4 | **K, seed = centroid** | 0.472 | 0.414 | 31/70 | **0.604** | 0.514 | 10/21 |
+
+**0.75 is not reached on training or test.** Neither round helped. Round 3 was trained but not tested,
+because training chose the same settings as before.
+
+**Round 3: keep every candidate mass on both sides.** The area had already kept one mass per side; round 3
+adds the option "all", which keeps every mass that passes the size and liver rules, on both sides. Then the
+final blob rule (largest, largest x circularity, most circular) picks the tumour.
+- Training coverage got better. Slices where the area covers less than half of the tumour fell from 31%
+  (baseline) to 21%. The median coverage stayed at 98-99%.
+- But the area is bigger: 3.5-3.9x the tumour instead of 2.1x. A and K then pick the wrong blob more often.
+- Training kept the old area (`mass|o5|u97|f0.35|nearest|d0`). The settings are identical, so the test result is
+  the baseline's.
+
+**Round 4: custom structuring elements (brief Phase 2 step 1) and the centroid seed** (docs/rules.md).
+- **SE list:**
+  - shape: disk, horizontal ellipse (1.5x wider), vertical ellipse (1.5x taller), square
+  - half-size: 3, 5, 8 px
+  - closing: none, or closing with the same SE, then hole filling
+- **What each operation does:** opening with the SE cuts the thin necks to bowel or liver; closing and hole
+  filling fill voids inside the mass. The 97 bright cut, the 35% size limit and no dilation were fixed,
+  because training chose them in rounds 1-3.
+- **Which SE won:** a disk of radius 5, no closing, nearest mass. That is the same area as before.
+- **Coverage on training:** the small SEs (half-size 3) cover the tumour best. Only 20-23% of slices have
+  coverage under 50% (disk 3 with closing: 20%), against 31% for the winning area. But the methods score
+  lower inside them (`area_coverage_trial3r4_train.csv`). Shape mattered less than size.
+- **Centroid seed:** K's seed is now the spatial centroid of A's blob, or the blob pixel nearest that
+  centroid if the centroid falls outside the blob. The brief asks for "seeded region growing initialised via
+  spatial centroids". On training it is slightly lower than the old deepest-point seed (0.472 vs 0.479); it
+  is kept because the brief asks for it.
+- **Overlays** (red = ours, green = doctors' tumour, all 21 test slices with Dice):
+  `overlay_trial3r4_cnr15more_A.png`, `overlay_trial3r4_cnr15more_K.png`. Two slices of case 516 show an
+  empty picture: our area found nothing there, so the crop is empty.
+
+### Why the best-covering area still misses the tumour (`phase2_trial3_area_errors.py`, training only)
+
+Area `mass|disk3|close|all`. It covers less than half of the tumour on **14 of 70** training slices. The
+cause is the first step after which less than half of the tumour is left:
+
+| Cause | Count | Slices (case z) |
+|---|---|---|
+| (a) outside the zone beside the spine | 0 | - |
+| (b) grey outside the soft-tissue band: tumour as dark as fat or darker (cystic/necrotic) | **12** | 56 z48, z51, z55, z58; 60 z105, z106, z107, z108, z110; 178 z56, z57, z58 |
+| (c) merged with liver/spleen and removed by the 35% rule | 0 | - |
+| (d) the opening cut it off | 2 | 60 z109, 178 z59 |
+| (e) other | 0 | - |
+
+On the "dark" slices the tumour's mean grey is at or below the Multi-Otsu fat cut. For case 56 it is 21-28
+against a fat cut of 40-62, so the tumour is darker than the fat cut. Cases 60 and 178 sit right on the cut.
+
+**Proposed in-rule fixes (not run yet):**
+- **(b) dark tumours:** a lower fat cut from multilevel thresholding, with the number of Multi-Otsu classes
+  for the fat cut chosen from 3, 4, 5. More classes put the lowest cut closer to the fat peak, so a dark mass
+  stays in the soft-tissue band. A second option is a "dark mass" candidate: round, uniform blobs below the
+  fat cut but inside the body. Both are thresholding plus shape description, both taught.
+- **(d) opening:** the smaller SE (half-size 3) is already in the list. Here the opening only ends what the
+  grey cut started (both slices already lose half the tumour at the grey step), so fixing (b) should fix these.
+- **Seen on the test overlays (NOT used for any choice):** for case 516 the zone's straight edge next to the
+  spine cuts a giant tumour that crosses the midline. This is noted only. Acting on it would use the test set.
+
+## Round 2 final pair: A Multi-Otsu (threshold) + K region growing with texture (region)
 
 The brief asks for 2 algorithms from DIFFERENT categories. H (split and merge) and K (region growing +
 texture) are both region methods, so the final pair is **A (threshold) + K (region)**. K was picked over H on

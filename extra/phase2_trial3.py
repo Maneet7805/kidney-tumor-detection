@@ -57,7 +57,9 @@ MASS_ZONE = ((-0.5, 0.15), (0.08, 0.6))   # rows and |dx| from the spine, in bod
 MASS_OPEN = [3, 5, 8]               # opening disk radius: cuts bowel loops and thin links off the mass
 MASS_UPPER = [97, 99.5]             # bright cut (body percentile)
 MASS_MAXFRAC = [0.25, 0.35]         # bigger than this share of the body = liver, rejected
-MASS_PICK = ["nearest", "largest", "circular", "area_circ"]   # per side (shape rules added in round 2)
+MASS_PICK = ["nearest", "largest", "circular", "area_circ", "all"]   # per side (shape: round 2; all: round 3)
+# Round 3 (Track 2): "all" keeps EVERY qualifying mass on both sides (size and liver rules as before), so the
+# tumour is not lost when another blob is nearer the kidney spot; the final blob rule then picks the tumour.
 MASS_DILATE = [0, 5, 10, 15]        # round 2: was [0, 6]
 BLOB = ["contact", "largest", "circular", "area_circ"]   # final "keep one blob" rule (shape rules: round 2)
 CLEANUP = ["fill", "hull"]          # after the blob choice: holes filled only, or the convex hull (round 2)
@@ -70,14 +72,47 @@ MIN_SHAPE_PX = 500                  # "circular": only blobs at least this big c
 TRAINONLY = "trainonly" in sys.argv[1:]     # choose and print training results only; test patients not loaded
 COMBO = ["and", "or"]               # H with K: intersection or union, then fill holes + keep the kidney-touching blob
 MARGIN = 15
+# Round 4 (brief Phase 2 step 1 and docs/rules.md, lists written before any round 4 result):
+#  - custom structuring elements (SE) for the search area: opening with the SE disconnects touching organs
+#    at thin necks; optional closing with the same SE + hole filling fills voids inside the mass.
+#  - region growing (K, H) is seeded at the spatial CENTROID of A's blob (brief: "seeded region growing
+#    initialised via spatial centroids"); if the centroid falls outside the blob, the blob pixel nearest to it.
+#  - bright cut 97, size limit 35% and no dilation are fixed: training chose them in rounds 1-3.
+SE_SHAPE = ["disk", "ellipse_h", "ellipse_v", "rect"]   # disk; ellipse 1.5x wider or taller; square
+SE_SIZE = [3, 5, 8]                                     # half-size r in pixels (ellipse long half-axis 1.5 r)
+AREA_CLOSE = ["none", "close"]                          # no closing, or closing with the same SE, before hole fill
+MASS_UPPER, MASS_MAXFRAC, MASS_DILATE = [97], [0.35], [0]
+
+
+def make_se(shape, r):
+    long = int(round(1.5 * r))
+    if shape == "disk":
+        return disk(r).astype(np.uint8)
+    if shape == "rect":
+        return np.ones((2 * r + 1, 2 * r + 1), np.uint8)
+    size = (2 * long + 1, 2 * r + 1) if shape == "ellipse_h" else (2 * r + 1, 2 * long + 1)   # (width, height)
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, size)
+
+
+def centroid_seed(mask):
+    """One-pixel seed at the blob's centroid (mean row, mean column), or the blob pixel nearest to it."""
+    seed = np.zeros_like(mask)
+    ys, xs = np.nonzero(mask)
+    if not len(ys):
+        return seed
+    k = int(np.argmin((ys - ys.mean()) ** 2 + (xs - xs.mean()) ** 2))
+    seed[ys[k], xs[k]] = True
+    return seed
+
+
+t2.deepest = centroid_seed          # every seeded method in trial 2's code now starts at the centroid
 
 
 def area_key(sp, z, pk, o, f, d):
     return f"s{sp}|{z}|{pk}|o{o}|f{f}|d{d}"
 
 
-MASS_KEYS = [f"mass|o{o}|u{u}|f{f}|{pk}|d{d}" for o, u, f, pk, d in
-             product(MASS_OPEN, MASS_UPPER, MASS_MAXFRAC, MASS_PICK, MASS_DILATE)]
+MASS_KEYS = [f"mass|{sh}{r}|{c}|{pk}" for sh, r, c, pk in product(SE_SHAPE, SE_SIZE, AREA_CLOSE, MASS_PICK)]
 AREA_KEYS = [area_key(*p) for p in product(SEED_PCT, AREA_ZONE, SEED_PICK, AREA_OPEN, AREA_MAXFRAC, AREA_DILATE)]
 
 
@@ -97,9 +132,11 @@ def mass_areas(grey):
     (r0, r1), (d0, d1) = MASS_ZONE
     zone = (yy > sy + r0 * h) & (yy < sy + r1 * h) & (abs(xx - sx) > d0 * w) & (abs(xx - sx) < d1 * w)
     out = {}
-    for o, u in product(MASS_OPEN, MASS_UPPER):
-        tissue = ((smooth > fat_cut) & (smooth < np.percentile(smooth[inside], u)) & inside).astype(np.uint8)
-        blobs = label(cv2.morphologyEx(tissue, cv2.MORPH_OPEN, disk(o)).astype(bool) & zone, connectivity=1)
+    u, = MASS_UPPER
+    tissue = ((smooth > fat_cut) & (smooth < np.percentile(smooth[inside], u)) & inside).astype(np.uint8)
+    for sh, r in product(SE_SHAPE, SE_SIZE):
+        se = make_se(sh, r)
+        blobs = label(cv2.morphologyEx(tissue, cv2.MORPH_OPEN, se).astype(bool) & zone, connectivity=1)
         sizes = np.bincount(blobs.ravel())
         circ = {r.label: 4 * np.pi * r.area / max(r.perimeter, 1) ** 2 for r in regionprops(blobs)}
         for f, pk in product(MASS_MAXFRAC, MASS_PICK):
@@ -119,12 +156,13 @@ def mass_areas(grey):
                         score = np.hypot(rows - ty, cols - tx).min()
                     if best is None or score < best[0]:
                         best = (score, b)
-                if best and np.isfinite(best[0]):
+                    if pk == "all":
+                        area |= blobs == b
+                if best and np.isfinite(best[0]) and pk != "all":
                     area |= blobs == best[1]
-            area = ndi.binary_fill_holes(area)
-            for d in MASS_DILATE:
-                out[f"mass|o{o}|u{u}|f{f}|{pk}|d{d}"] = (cv2.dilate(area.astype(np.uint8), disk(d)).astype(bool)
-                                                         & body) if d else area
+            for c in AREA_CLOSE:
+                closed = cv2.morphologyEx(area.astype(np.uint8), cv2.MORPH_CLOSE, se).astype(bool) if c == "close" else area
+                out[f"mass|{sh}{r}|{c}|{pk}"] = ndi.binary_fill_holes(closed)
     return out
 
 
@@ -270,10 +308,37 @@ def run(pool, data, jobs, how):
     return np.array(pool.map(run_slice, [(d, jobs, how) for d in data]))
 
 
+def overlays(tag, data, final, how, scores):
+    """Brief deliverable: our mask in RED, the doctors' tumour in GREEN, on the Phase 1 picture. One file per
+    method of the final pair (A, K), every test slice, Dice in each title."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    for k, name in enumerate(final):
+        if name not in ("A", "K"):
+            continue
+        cols = 7
+        fig, axes = plt.subplots(-(-len(data) // cols), cols, figsize=(3 * cols, 3.2 * -(-len(data) // cols)))
+        for ax in axes.ravel():
+            ax.axis("off")
+        for ax, d, sc in zip(axes.ravel(), data, scores[:, k]):
+            t2.PICK.update(how=how, tumor=d["tumor"])
+            m = segment(d, final[name], {})
+            ax.imshow(d["images"]["none"], cmap="gray", vmin=0, vmax=255)
+            for mask, colour in ((d["tumor"], "lime"), (m, "red")):
+                if mask.any():
+                    ax.contour(mask, levels=[0.5], colors=colour, linewidths=1.2)
+            ax.set_title(f"case {d['case']} z{d['z']}  Dice {sc[0]:.2f}", fontsize=9)
+        fig.suptitle(f"{name}: ours red, doctors' tumour green (test patients)")
+        fig.tight_layout()
+        fig.savefig(OUT / f"overlay_{tag}_{name}.png", dpi=90)
+        plt.close(fig)
+
+
 def main():
     self_check()
     set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly"))
-    tag = f"trial3r2_{set_name}" + ("_doctors" if REF else "")
+    tag = f"trial3r4_{set_name}" + ("_doctors" if REF else "")
     train_raw, test_raw = t2.load_set(set_name)
     with Pool(12) as pool:
         train = pool.map(prepare, train_raw)
@@ -303,6 +368,7 @@ def main():
             return
         test = pool.map(prepare, test_raw)                       # test patients: once, chosen settings only
         test_final = run(pool, test, list(final.values()), how)
+    overlays(tag, test, final, how, test_final)
     area = a_job[1][1]
     rows, per_slice = [], []
     for k, (name, job) in enumerate(final.items()):

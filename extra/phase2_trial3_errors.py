@@ -1,6 +1,6 @@
 """Error analysis of trial 3, TRAINING patients only (test patients are not loaded).
 
-Run from the project root:  python extra/phase2_trial3_errors.py
+Run from the project root:  python extra/phase2_trial3_errors.py   (needs phase2_trial3.py as of commit 145c228)
 For each training slice with Dice < 0.75 (chosen H and K settings of commit 4d6be58, blob rule "largest"):
   area misses  our search area holds less than half of the tumour (no blob choice inside it can fix this)
   empty        nothing was segmented
