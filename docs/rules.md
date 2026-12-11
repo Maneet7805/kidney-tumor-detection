@@ -33,7 +33,7 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - L: Morphology is applied **after** segmentation, "if you need": you decide the structuring element's size and shape to improve the result.
 - B step 3: measure overlap with the expert masks using **Dice and IoU**.
 - L: Choose the best output **by the two metrics and by visual inspection**.
-- L: **"Segmentation accuracy minimum 75%, Dice or IoU, whatever. I will not accept less than this."** Average or per image is not stated clearly; ask him.
+- L: **"Segmentation accuracy minimum 75%, Dice or IoU, whatever. I will not accept less than this."** Answered 11 Dec: the average over the TRAINING images (test may be lower).
 - L: A segmentation accuracy around 50% means "you did something wrong", whether in image choice, segmentation or enhancement.
 - B learning outcome: edge-, threshold-, **morphological**- and region-based segmentation all count as categories.
 
@@ -54,6 +54,14 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - B: Individual 10–15 min video: slides, live demo, and walking through the source code. Each member presents individually.
 - B marks: techniques 20, implementation 30, results 20, critical analysis 20, overall 10; prototype/video 20.
 - B: Workload matrix, plus one page per member of reflection.
+
+## Lecturer's answers, 11 Dec (asked in class)
+- **75% Dice is the average over the training images.** The test set may score lower.
+- **Algorithms:** any algorithm from the Ch. 7 segmentation diagram (slide 64) is fine. The four categories are edge, clustering, thresholding and region. A member using more than two algorithms may overlap with another member, with a justification.
+- **Failed images:** yes, write about them in the report and explain why they failed. This includes our first image set.
+- **Morphology:** use it both **before** and **after** segmentation.
+- **Image format:** any (NPZ, PNG, ...), but smaller files are preferred, since there will be 40+ images.
+- **Group:** the code is combined into one GUI. Phase 3 feature columns are the same for every member.
 
 ## Our own standing decisions (Tumor A)
 - No HU input. Ground truth is used only for scoring and the stated image-selection rule (CNR ≥ 1.5).
