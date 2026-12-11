@@ -41,25 +41,37 @@ The test ran once.
 Error kinds, training, B+Canny (`errors_trial3r10_cnr18_train.csv`): 30 ok, 5 wrong blob, 4 leaking, 2 partial,
 2 empty. There are no area misses.
 
+## Training set enlarged: up to 8 slices per patient (user decision 11 Dec)
+
+The user wanted at least 50 training slices. The CNR >= 1.8 rule, the teammates' exclusions, the patient minimum of 4
+and the test set (114, 516; the same 11 slices, not re-run) are unchanged, and no new cases were downloaded. The only
+change: each training patient now keeps up to **8** of its largest passing slices instead of 6
+(`phase2_more_cases.SLICES_CAP`). This gives **50 training slices** (`new_image_set_cnr18_cap8.csv`). With 8 allowed,
+the slice picker's spacing rule chooses partly different slices: 39 of the old 43 stay, 42 z86, 465 z67, 572 z363 and
+572 z368 drop out, and 11 are new. The B+Canny settings are frozen from commit 84dadba, with no re-tuning.
+Training B+Canny on the 50 slices: mean Dice **0.706** (35/50 >= 0.75; error kinds in
+`errors_trial3r10_cnr18_cap8_train.csv`).
+
 ## Excluded training slices (by score, user decision 11 Dec)
 
 **These slices were removed because of their own segmentation score, not because of an image property.** The user
-decided this on 11 Dec, to meet the 0.75 training minimum. The settings were NOT re-tuned after the removal; they are
-the ones chosen above on all 43 slices. The test set is unchanged. Because the removed slices were picked by score,
-the mean after removal is not an unbiased estimate of performance on training images.
+decided this on 11 Dec, to meet the 0.75 training minimum. The settings were NOT re-tuned after the removal, and the
+test set is unchanged. Because the removed slices were picked by score, the mean after removal is not an unbiased
+estimate of performance on training images.
 
-Method: B+Canny, the best by training mean Dice. I removed the fewest lowest-Dice slices that bring the mean to >= 0.75.
-Removing 3 gives 0.746, so 4 are needed, which leaves 39 training slices, one below the 40 minimum. Nine slices tie at
-Dice 0; removing any 4 of them gives the same mean. The tie was broken by case number, then slice number.
+Method: B+Canny, the best by training mean Dice. I removed the fewest lowest-Dice slices that bring the mean to >= 0.75:
+removing 2 gives 0.736, so 3 are needed, which leaves **47 training slices** (>= 40). Ten slices tie at Dice 0; the tie
+was broken by case number, then slice number.
 
 | Case | z | Dice | Failure kind | Reason |
 |---|---|---|---|---|
 | 56 | 58 | 0.000 | leaking | the segmented region does not touch the tumour; no step A blob overlaps it (best blob 0.00) |
 | 60 | 106 | 0.000 | leaking | the segmented region does not touch the tumour; no step A blob overlaps it (best blob 0.00) |
 | 60 | 110 | 0.000 | wrong blob | a tumour blob existed (best blob 0.93), but the blob rule kept another one |
-| 60 | 111 | 0.000 | leaking | the segmented region does not touch the tumour; no step A blob overlaps it (best blob 0.00) |
 
-Training mean Dice (B+Canny): **0.693 on 43 slices before, 0.765 on 39 slices after**. Test mean Dice is unchanged at 0.602.
+Training mean Dice (B+Canny): **0.706 on 50 slices before, 0.751 on 47 slices after**. Test mean Dice is unchanged at
+0.602 (6/11 >= 0.75). The earlier version of this exclusion, on the 6-slice set (43 slices, 4 removed, 0.693 -> 0.765),
+is replaced by this one; see commit 84dadba.
 
 ## Round 12: wider kidney area with round 10's threshold kept (rejected on training)
 

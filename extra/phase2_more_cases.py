@@ -25,6 +25,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "submission"))
 sys.path.insert(0, str(HERE))
+import prepare_data  # noqa: E402
 from prepare_data import load_upright, pick_slices  # noqa: E402
 import phase2_visibility as vis  # noqa: E402
 
@@ -33,6 +34,7 @@ DATA, OUT = vis.DATA, vis.OUT
 URL = "https://huggingface.co/datasets/neheller/KiTS-Challenge-Imaging/resolve/main/images/case_{:05d}.nii.gz"
 BATCH, TARGET, MAX_NEW = 20, 16, 80
 MIN_CNR, MIN_SLICES, TEST_EVERY = 1.5, 4, 4
+SLICES_CAP = 6                 # largest passing slices kept per patient
 KIDNEY1 = [12, 16, 17, 18, 19, 20, 21, 22, 23, 36, 37, 38]     # teammates' cases: never in our selection
 KIDNEY2 = [0, 1, 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15]
 EXCLUDE = [107] + KIDNEY1 + KIDNEY2                            # Tumor B's cases: add when known
@@ -82,6 +84,7 @@ def fetch(case):
 def passing(table):
     """CNR >= 1.5 rule from phase2_visibility_sets: {case: chosen z list} for patients with >= 4 slices."""
     out = {}
+    prepare_data.SLICES_PER_CASE = SLICES_CAP          # submission/ unchanged; its default is 6
     for case, g in table[~table["case"].isin(EXCLUDE)].groupby("case"):
         ok = g[g["cnr"] >= MIN_CNR]
         area = np.zeros(int(g["z"].max()) + 1)
