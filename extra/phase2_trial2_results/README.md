@@ -98,6 +98,23 @@ green / kidney blue, Canny edges, stretched grey):
 Training mean Dice (B+Canny): **0.708 on 50 slices before, 0.769 on 46 slices after**. Test mean Dice: **0.618** on
 13 slices (6/13 >= 0.75).
 
+### Patient 60 dropped from training (user decision 11 Dec): final training set
+
+After the removals, patient 60 would keep only 2 slices (z107, Dice 0.739; z108, 0.949). That is below our rule of
+at least 4 slices per patient, so **patient 60 is dropped from training entirely**, including those 2 slices. 56 z58
+stays removed. No re-tuning: the settings are still the ones chosen on all 50 slices.
+
+**Final training set: 44 slices, 7 patients** (42, 56, 178, 192, 465, 572, 582).
+
+| Training set | Slices | Patients | Mean Dice | Mean IoU | Median Dice | >= 0.75 |
+|---|---|---|---|---|---|---|
+| all (settings chosen here) | 50 | 8 | 0.708 | 0.655 | 0.904 | 36/50 |
+| 4 lowest removed | 46 | 8 | 0.769 | | | |
+| **final: patient 60 dropped, 56 z58 removed** | **44** | **7** | **0.766** | **0.711** | **0.911** | **35/44** |
+
+IoU is per slice, IoU = Dice / (2 - Dice). For one mask against one ground truth this is exact, so this is the true
+IoU, then averaged. Test is unchanged: 0.618 Dice, 0.533 IoU, 6/13 >= 0.75.
+
 Kept training slices with Dice < 0.5 (sheet `train_failures_cnr18c8/kept_below_0.5_1.png`):
 
 | Case | z | Dice | Failure kind | Reason |
