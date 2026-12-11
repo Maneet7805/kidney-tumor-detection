@@ -67,3 +67,9 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - No HU input. Ground truth is used only for scoring and the stated image-selection rule (CNR ≥ 1.5).
 - Settings are chosen on training from value lists fixed beforehand. Test is used once. Held-out set (172, 408, 519, 530) is kept for the final frozen method.
 - Final Phase 2 pair: Multi-Otsu (threshold) + seeded region growing with texture (region). The kidney search area is our own, not a teammate's.
+
+## Teammates' Phase 2 algorithms (11 Dec, avoid as a main method)
+- Kidney 1: global thresholding + Canny edges.
+- Kidney 2: Laplacian of Gaussian + region splitting and merging.
+- Tumor B: adaptive local thresholding + marker-controlled watershed.
+- Tumor A (us): Multi-Otsu + seeded region growing. Canny is used only as a stop rule inside region growing (overlap with Kidney 1, justified as a helper, not our main method).
