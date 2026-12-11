@@ -57,7 +57,7 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 
 ## Lecturer's answers, 11 Dec (asked in class)
 - **75% Dice is the average over the training images.** The test set may score lower.
-- **Algorithms:** any algorithm from the Ch. 7 segmentation diagram (slide 64) is fine. The four categories are edge, clustering, thresholding and region. A member using more than two algorithms may overlap with another member, with a justification.
+- **Algorithms:** any algorithm from the Ch. 7 segmentation diagram (slide 64) is fine. The four categories are edge, clustering, thresholding and region. A member using more than two algorithms may overlap with another member, with a justification. The justification must be strong: show that the other methods were tried and failed, so the overlap is a last resort.
 - **Failed images:** yes, write about them in the report and explain why they failed. This includes our first image set.
 - **Morphology:** use it both **before** and **after** segmentation.
 - **Image format:** any (NPZ, PNG, ...), but smaller files are preferred, since there will be 40+ images.
@@ -66,7 +66,8 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 ## Our own standing decisions (Tumor A)
 - No HU input. Ground truth is used only for scoring and the stated image-selection rule (CNR ≥ 1.5).
 - Settings are chosen on training from value lists fixed beforehand. Test is used once. Held-out set (172, 408, 519, 530) is kept for the final frozen method.
-- Final Phase 2 pair: Multi-Otsu (threshold) + seeded region growing with texture (region). The kidney search area is our own, not a teammate's.
+- Phase 2 pair (current): Multi-Otsu (threshold) + seeded region growing from A's centroid with a Canny edge stop as a helper (region). Texture was dropped because it isn't in the lecturer's four categories.
+- No watershed, not even as a helper, unless there is truly no other way. It is Tumor B's main method, i.e. our direct tumour partner's, so the overlap is closer than Canny (a kidney teammate's). Decided 11 Dec. The kidney search area is our own, not a teammate's.
 
 ## Teammates' Phase 2 algorithms (11 Dec, avoid as a main method)
 - Kidney 1: global thresholding + Canny edges.
