@@ -121,7 +121,8 @@ def area_key(sp, z, pk, o, f, d):
 
 # Round 10 (prepared, not run until the parent reviews the round 9 sheets). Lists written before any round 10 result.
 # Training failures showed the ROI taking the spleen/liver edge and the psoas beside the spine:
-R10 = "r10" in sys.argv[1:]
+R11 = "r11" in sys.argv[1:]       # round 11 builds on round 10's area lists
+R10 = "r10" in sys.argv[1:] or R11
 WALL_FRAC = [1.0]                 # reject a blob if more than this share of its outline lies on the outer body wall
 SPINE_BAND = [0]                  # remove a band of this width (px) around the vertebral body box first
 WALL_PX = 5                       # outer body wall = body minus body eroded by this many px (fixed)
@@ -431,6 +432,10 @@ def prepare(s):
         areas, kidneys = kidney_areas(grey)
     else:
         areas = mass_areas(grey)
+    if R11:                          # round 11: round 10's area UNION the picked kidney blobs dilated by d px
+        kid = np.logical_or.reduce([np.zeros(grey.shape, bool)] + list(pick_kidneys(grey)[R11_PICK].values()))
+        for d in R11_DILATE[1:]:
+            areas[f"{R10_KEY}|kd{d}"] = areas[R10_KEY] | (cv2.dilate(kid.astype(np.uint8), disk(d)).astype(bool) & (grey > 0))
     cover = {k: ((a & tumor).sum() / tumor.sum(), a.sum() / tumor.sum()) for k, a in areas.items()}
     union = np.logical_or.reduce(list(areas.values()))
     ys, xs = np.nonzero(union)
@@ -665,6 +670,58 @@ def round9(pool, train_raw, test_raw, tag):
     return round8(pool, train, [(s, grey, False) for s in test_raw], tag, a_job, how, extra={}, prep=prepare9)
 
 
+# Round 11: kidney anchor. Per side, the kidney = a top-class blob (3-class Multi-Otsu over soft tissue: above the
+# fat cut, below the 97th-percentile bone cap; opening disk 2) that passes fixed rules; the closest to the spine wins.
+# Lists written before any round 11 result. The first area lists (min {1, 2} %, max {8, 12} %) were sized for the
+# whole kidney; only its bright cortex is in the top class, so step A found the kidney on 21 % of sides and stopped.
+# Second lists (fixed before the second step A), with a closing that joins the cortex into one kidney shape:
+KID11_CLOSE = [0, 5, 10]          # closing disk radius on the top-class mask, before measuring blobs
+KID11_LATERAL = [20, 30, 40]      # centroid at least this many px left/right of the spine centre (drops aorta / IVC)
+KID11_FRONT = [20, 40]            # centroid at most this many px in front of the vertebral body's front edge
+KID11_MIN = [0.001, 0.0025, 0.005]   # blob area at least this share of the body
+KID11_MAX = [0.03, 0.05]          # and at most this share
+KID11_KEYS = list(product(KID11_CLOSE, KID11_LATERAL, KID11_FRONT, KID11_MIN, KID11_MAX))
+
+
+def pick_kidneys(grey):
+    """{(close, lateral, front, min, max): {side: mask}} with side -1 / +1 = image left / right of the spine. No ground truth."""
+    body = grey > 0
+    spine = find_spine(grey)
+    if spine is None:
+        return {k: {} for k in KID11_KEYS}
+    sy, sx, _ = spine
+    smooth = cv2.GaussianBlur(grey, (0, 0), 1.5)
+    inside = ndi.binary_erosion(body, iterations=6)
+    fat_cut = threshold_multiotsu(smooth[inside], classes=3)[0]
+    soft = inside & (smooth > fat_cut) & (smooth < np.percentile(smooth[inside], 97))
+    bright = soft & (smooth > threshold_multiotsu(smooth[soft], classes=3)[-1])
+    opened = cv2.morphologyEx(bright.astype(np.uint8), cv2.MORPH_OPEN, disk(2))
+    vertebra = spine_band(grey, body, sy, sx, 0)
+    front_edge = np.nonzero(vertebra)[0].min() if vertebra.any() else sy
+    out, found = {}, {}
+    for c in KID11_CLOSE:
+        closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, disk(c)) if c else opened
+        blobs = label(ndi.binary_fill_holes(closed.astype(bool)), connectivity=1)
+        found[c] = (blobs, [(r.label, r.area / body.sum(), *r.centroid) for r in regionprops(blobs)])
+    for key in KID11_KEYS:
+        c, lat, front, lo, hi = key
+        blobs, props = found[c]
+        out[key] = {}
+        for side in (-1, 1):
+            ok = [(np.hypot(cy - sy, cx - sx), b) for b, frac, cy, cx in props
+                  if side * (cx - sx) >= lat and cy >= front_edge - front and lo <= frac <= hi]
+            if ok:
+                out[key][side] = blobs == min(ok)[1]
+    return out
+
+
+R10_KEY, R10_HOW = "mass|ellipse_h8|none|nearest|fc4|darkoff|f0.35|w1.0|s20", "area_circ+hull_o5"   # round 10's choices
+# Round 11 step B. Step A (training only) found the healthy kidney on 51 % of sides at best, below the 75 % gate; the
+# parent ran step B anyway because a union can only add candidates and "off" (= round 10) is in the list:
+R11_PICK = (5, 40, 40, 0.001, 0.05)   # step A's best kidney-pick setting (closing, lateral, front, min, max)
+R11_DILATE = ["off", 10, 20, 30]
+
+
 R9_GREY, R9_HOW = (20, 1, 99.7), "area_circ+hull"   # round 9's training choices (trial3r9_train.log)
 
 
@@ -710,14 +767,47 @@ def round10(pool, train_raw, test_raw, tag):
     print(out.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
 
 
+def round11(pool, train_raw, test_raw, tag):
+    """Choose the kidney dilation (off first = round 10) on training by B+Canny mean Dice, then test once."""
+    def jobs(key):
+        a = ("none", key, 2, 3, 4)
+        return {"A": ("P", (("A", a, None), 5, 0), a), "A+Canny cut": ("P", (("AE", 1, a), 5, 3), a),
+                "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), a), 5, 0), a)}
+    keys = [R10_KEY] + [f"{R10_KEY}|kd{d}" for d in R11_DILATE[1:]]
+    train = pool.map(prepare9, [(s, R9_GREY, False) for s in train_raw])
+    sc = run(pool, train, [jobs(k)["B+Canny"] for k in keys], R10_HOW)[:, :, 0].mean(axis=0)
+    for d, m in zip(R11_DILATE, sc):
+        print(f"[{tag}] kidney dilation {d}: B+Canny {m:.3f}", flush=True)
+    key = keys[int(np.argmax(sc))]
+    print(f"[{tag}] chosen: {key}", flush=True)
+    err = pd.read_csv(OUT / "errors_trial3r10_train.csv")
+    miss = {(r.case, r.z) for r in err[(err.method == "B+Canny") & (err.kind == "area misses")].itertuples()}
+    for k, d in zip(keys, R11_DILATE):
+        held = sum(dd["cover"][k][0] >= 0.5 for dd in train if (dd["case"], dd["z"]) in miss)
+        print(f"[{tag}] dilation {d}: {held}/{len(miss)} round 10 area-miss slices hold >= 50% of the tumour", flush=True)
+    final = jobs(key)
+    train_final = run(pool, train, list(final.values()), R10_HOW)
+    table = {f"train {n}": t2.stats(train_final[:, i]) for i, n in enumerate(final)}
+    if not TRAINONLY:
+        test = pool.map(prepare9, [(s, R9_GREY, False) for s in test_raw])     # test patients: once
+        test_final = run(pool, test, list(final.values()), R10_HOW)
+        overlays(tag, test, final, R10_HOW, test_final)
+        table.update({f"test {n}": t2.stats(test_final[:, i]) for i, n in enumerate(final)})
+    out = pd.DataFrame(table).T
+    out.to_csv(OUT / f"summary_{tag}.csv")
+    print(out.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
+
+
 def main():
     self_check()
-    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8", "r9", "r10"))
-    tag = f"trial3r{10 if R10 else 9 if R9 else 8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
+    set_name = next(a for a in sys.argv[1:] if a not in ("doctors", "trainonly", "r6", "r7", "r8", "r9", "r10", "r11"))
+    tag = f"trial3r{11 if R11 else 10 if R10 else 9 if R9 else 8 if R8 else 7 if R7 else 6 if R6 else 5}_{set_name}" + ("_doctors" if REF else "")
     train_raw, test_raw = t2.load_set(set_name)
     with Pool(12) as pool:
         if R9:                                                   # its own grey rule, so its own prepare
             return round9(pool, train_raw, test_raw, tag)
+        if R11:
+            return round11(pool, train_raw, test_raw, tag)
         if R10:
             return round10(pool, train_raw, test_raw, tag)
         train = pool.map(prepare, train_raw)

@@ -7,7 +7,44 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Round 10: organ size, body wall, spine band and hull options (latest)
+## Round 11: kidney anchor (rejected on training, latest)
+
+Code: `phase2_trial3.py ... r11` (`pick_kidneys`, `round11`). Log: `raw_downloads/trial3r11_full.log`.
+
+**Idea.** A training-only measurement found that on 9 of round 10's 15 area-miss slices, the whole tumour lies within 20 px of
+the healthy kidney (the doctors' kidney mask minus the tumour; their mask includes the tumour). So: find the kidney
+without ground truth, then add the area around it to round 10's search area.
+
+**Kidney pick, per side.** Take the top class of a 3-class Multi-Otsu over soft tissue (above the fat cut, below the
+97th-percentile bone cap). Apply an opening (disk 2), then a closing, then hole fill. Keep the blobs whose centroid is far
+enough to the side of the spine centre, not too far in front of the vertebral body's front edge, and within an area range.
+The survivor closest to the spine wins.
+
+**Step A pre-check (training only, gate set in advance: picked blob is the healthy kidney on ≥ 75 % of sides).**
+- First lists (min area {1, 2} %, max {8, 12} %): best 21 %. Those sizes fit the whole kidney, but only its bright
+  cortex (about 40 % of its pixels) is in the top class.
+- Second lists (closing {0, 5, 10}, min {0.1, 0.25, 0.5} %, max {3, 5} %, lateral ≥ {20, 30, 40} px, front ≤ {20, 40} px):
+  best **51 %** of 105 sides, with closing 5, lateral 40, front 40, min 0.1 %, max 5 %. That setting picked a wrong organ
+  on 19 sides, picked nothing on 32, and made 11 picks on sides with no healthy kidney.
+
+**Step B was run anyway, with "off" as an option.** The gate was 75 % and the result was 51 %. The parent ran step B
+anyway, because a union can only add candidates and "off" (= round 10) was in the list, so training could reject the
+idea. New search area = round 10's area ∪ (the picked kidney blobs dilated by d px), with d chosen from {off, 10, 20, 30}
+by B+Canny training mean Dice.
+
+| Kidney dilation | B+Canny training mean Dice | Round 10 area-miss slices with ≥ 50 % of the tumour in the area |
+|---|---|---|
+| off (= round 10) | **0.638** | 0/15 |
+| 10 px | 0.579 | 3/15 |
+| 20 px | 0.455 | 4/15 |
+| 30 px | 0.407 | 4/15 |
+
+Training chose **off**. The bigger area reaches a few missed tumours, but it gives the blob rule more wrong candidates,
+and that costs far more on the other slices. So round 11's final settings equal round 10's. The test run (once) gave the
+round 10 numbers: A 0.515, A+Canny cut 0.525, B+Canny 0.523 test mean Dice, 10/21 at ≥ 0.75. The error counts are
+round 10's: B+Canny 15 area misses, 4 leaking, 6 wrong blob, 1 empty, 44 ok.
+
+## Round 10: organ size, body wall, spine band and hull options
 
 Code: `phase2_trial3.py ... r10` (`round10`, `spine_band`, `wall_share`, `hull_cleanup`). Log: `raw_downloads/trial3r10_full.log`.
 It keeps round 9's picture, area settings, methods and blob rule (`area_circ`). Four rules were chosen together on training
