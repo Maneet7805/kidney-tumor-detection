@@ -34,6 +34,12 @@ if "r9" in sys.argv[1:]:          # round 9 choices, from its training-only run 
     JOBS = {"A+Canny cut": ("P", (("AE", 1, A), 5, 3), A),
             "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 0), A)}
     TAG, PREP = "r9", (20, 1, 99.7)
+if "r10" in sys.argv[1:]:         # round 10 choices (trial3r10_full.log): spine band 20 px, hull after opening r5
+    A = ("none", "mass|ellipse_h8|none|nearest|fc4|darkoff|f0.35|w1.0|s20", 2, 3, 4)
+    HOW = "area_circ+hull_o5"
+    JOBS = {"A+Canny cut": ("P", (("AE", 1, A), 5, 3), A),
+            "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), A), 5, 0), A)}
+    TAG, PREP = "r10", (20, 1, 99.7)
 
 
 def prepared(pool, raw):

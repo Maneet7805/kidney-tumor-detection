@@ -7,7 +7,57 @@ training patients. When two settings score exactly the same, the milder one wins
 once, with the chosen settings only. The doctors' masks were used only for scoring and for the visibility
 measurement.
 
-## Round 9: air-free grey stretch and body-mask repair (latest)
+## Round 10: organ size, body wall, spine band and hull options (latest)
+
+Code: `phase2_trial3.py ... r10` (`round10`, `spine_band`, `wall_share`, `hull_cleanup`). Log: `raw_downloads/trial3r10_full.log`.
+It keeps round 9's picture, area settings, methods and blob rule (`area_circ`). Four rules were chosen together on training
+by B+Canny mean Dice, from lists written before any result and ordered mildest first (an exact tie goes to the first):
+- (a) organ size limit {0.35, 0.25, 0.20, 0.15, 0.10} of the body;
+- (b) reject a blob if more than {1.0 = off, 0.5, 0.3, 0.2} of its outline lies on the outer body wall (5 px rim);
+- (c) remove a band of {0, 10, 20, 30} px around the vertebral body (the bright blob that `find_spine` uses);
+- (d) final clean-up {hull, hull only if solidity ≥ 0.8, ≥ 0.9, opening r3 then hull, opening r5 then hull, no hull}.
+
+**What the training sheets of round 9 showed** (parent's review):
+- Spleen/liver chosen instead of the tumour: 60 z107/z110, 418 z26/z27, 582 z91, 178 z69, and 453 z71 (empty,
+  liver inside the area). Rules (a) and (b) were aimed at these.
+- Hull overshoot, with big triangles from the tumour down to the psoas: 192 z41/z43/z44/z45, 178 z56/z68, 465 z53, 418 z25,
+  575 z151. The tumour itself is caught well on these. Rule (d) was aimed at them.
+- Lower-pole tumours outside the beside-the-spine zone: 575 z127, z148-152; 450 z47/z49/z58; 192 z39. They are left as reported failures.
+- 582 z89: a huge dark necrotic tumour, only partly covered; left as is.
+
+**Chosen:** (a) off (0.35, as round 9), (b) off, (c) spine band 20 px, (d) opening r5 then hull.
+
+| Method | Train Dice / IoU | Train ≥ 0.75 | Test Dice / IoU | Test ≥ 0.75 |
+|---|---|---|---|---|
+| A, round 9 | 0.605 / 0.537 | 43/70 | 0.514 / 0.430 | 10/21 |
+| A+Canny cut, round 9 | 0.620 / 0.559 | 45/70 | 0.528 / 0.451 | 10/21 |
+| B+Canny, round 9 | 0.627 / 0.561 | 43/70 | 0.523 / 0.442 | 10/21 |
+| **A, round 10** | 0.611 / 0.546 | 44/70 | 0.515 / 0.431 | 10/21 |
+| **A+Canny cut, round 10** | 0.619 / 0.559 | 44/70 | 0.525 / 0.447 | 10/21 |
+| **B+Canny, round 10** | **0.638** / 0.575 | 44/70 | **0.523** / 0.443 | 10/21 |
+
+**Ablation, training only** (B+Canny mean Dice; round 9 settings plus one rule at its chosen value):
+
+| Setting | Training mean Dice |
+|---|---|
+| round 9 | 0.627 |
+| + (a) organ size (chosen off) | 0.627 |
+| + (b) body wall (chosen off) | 0.627 |
+| + (c) spine band 20 px | 0.627 |
+| + (d) opening r5 then hull | 0.635 |
+| all four | 0.638 |
+
+Only the hull option helps on its own. The spine band adds a little, but only together with it. The organ-size and
+body-wall rules did not raise training Dice at any listed value, so they were left off.
+
+**Errors, training slices below 0.75** (`errors_trial3r10_train.csv`; round 9 in brackets):
+
+| Method | area misses | leaking | wrong blob | partial | empty | ok |
+|---|---|---|---|---|---|---|
+| A+Canny cut | 15 (15) | 5 (5) | 5 (5) | 1 (0) | 0 (0) | 44 (45) |
+| B+Canny | 15 (15) | 4 (3) | 6 (8) | 0 (0) | 1 (1) | 44 (43) |
+
+## Round 9: air-free grey stretch and body-mask repair
 
 Code: `extra/phase2_grey9.py` (`to_grey9`, `body_mask9`) and `phase2_trial3.py ... r9`. `submission/phase1.py` is unchanged.
 Logs: `raw_downloads/trial3r9_train.log`, `trial3r9_full.log`.

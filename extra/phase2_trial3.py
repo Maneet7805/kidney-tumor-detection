@@ -366,7 +366,28 @@ def keep_one(mask, kidney_bright):
         t2.PICK["how"] = rule
         m = _keep_one(mask, kidney_bright)
         t2.PICK["how"] = f"{rule}+{cleanup}"
-    return convex_hull_image(m) if cleanup == "hull" and m.any() else m
+    return hull_cleanup(m, cleanup)
+
+
+# Round 10 (d): the hull drew big triangles from the tumour down to the psoas. Options, mildest (= round 9) first:
+HULL_OPTIONS = ["hull", "hull_s0.8", "hull_s0.9", "hull_o3", "hull_o5", "fill"]
+#   hull_sX: hull only if the blob's solidity (area / hull area) >= X, else the blob as is
+#   hull_oR: opening with a disk of radius R first (cuts thin necks), keep the largest part, then the hull
+#   fill:    no hull
+
+
+def hull_cleanup(m, cleanup):
+    if not cleanup.startswith("hull") or not m.any():
+        return m
+    if cleanup.startswith("hull_s"):
+        hull = convex_hull_image(m)
+        return hull if m.sum() / hull.sum() >= float(cleanup[6:]) else m
+    if cleanup.startswith("hull_o"):
+        opened = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, make_se("disk", int(cleanup[6:]))).astype(bool)
+        if opened.any():
+            parts = label(opened)
+            m = parts == np.argmax(np.bincount(parts.ravel())[1:]) + 1
+    return convex_hull_image(m)
 
 
 _keep_one = t2.__dict__.setdefault("_keep_one_trial2", t2.keep_one)    # trial 2's rule, saved once
@@ -648,28 +669,45 @@ R9_GREY, R9_HOW = (20, 1, 99.7), "area_circ+hull"   # round 9's training choices
 
 
 def round10(pool, train_raw, test_raw, tag):
-    """Round 10: round 9's picture, area settings and methods; choose the organ size / wall / spine-band rule
-    on training by B+Canny mean Dice (first of equal maxima = mildest), then test once."""
+    """Round 10: round 9's picture, area settings and methods. Choose (a) organ size limit, (b) body-wall rule,
+    (c) spine band [the area key] and (d) the hull option [the clean-up] together on training by B+Canny mean Dice
+    (first of equal maxima = mildest, lists are ordered mildest first). Then a training-only ablation read off the
+    same grid, then one test run."""
     def jobs(key):
         a = ("none", key, 2, 3, 4)
         return {"A": ("P", (("A", a, None), 5, 0), a), "A+Canny cut": ("P", (("AE", 1, a), 5, 3), a),
                 "B+Canny": ("P", (("J", ("none", (10, 1), 1, 4), a), 5, 0), a)}
+    rule = R9_HOW.split("+")[0]
     train = pool.map(prepare9, [(s, R9_GREY, False) for s in train_raw])
     b_jobs = [jobs(k)["B+Canny"] for k in MASS_KEYS]
-    sc = run(pool, train, b_jobs, R9_HOW)
-    for k, m in zip(MASS_KEYS, sc[:, :, 0].mean(axis=0)):
-        print(f"[{tag}] {k}: B+Canny {m:.3f}", flush=True)
-    key = MASS_KEYS[int(np.argmax(sc[:, :, 0].mean(axis=0)))]
-    print(f"[{tag}] area chosen: {key}", flush=True)
+    grid = {}                                                 # (key, hull option) -> training mean Dice
+    for opt in HULL_OPTIONS:
+        sc = run(pool, train, b_jobs, f"{rule}+{opt}")[:, :, 0].mean(axis=0)
+        grid.update({(k, opt): m for k, m in zip(MASS_KEYS, sc)})
+        print(f"[{tag}] {opt}: best {sc.max():.3f} ({MASS_KEYS[int(np.argmax(sc))]})", flush=True)
+    key, opt = max(grid, key=lambda c: (round(grid[c], 12), -list(grid).index(c)))
+    how = f"{rule}+{opt}"
+    print(f"[{tag}] chosen: area {key}, clean-up {how}", flush=True)
+    f, w, sb = key.split("|")[-3:]
+    base = "|".join(key.split("|")[:-3])
+    r9 = (f"{base}|f0.35|w1.0|s0", "hull")
+    rows = {"round 9": r9, "+ (a) organ size": (f"{base}|{f}|w1.0|s0", "hull"),
+            "+ (b) body wall": (f"{base}|f0.35|{w}|s0", "hull"), "+ (c) spine band": (f"{base}|f0.35|w1.0|{sb}", "hull"),
+            "+ (d) hull option": (r9[0], opt), "all four": (key, opt)}
+    print(f"[{tag}] ablation, training only, B+Canny mean Dice:", flush=True)
+    for name, c in rows.items():
+        print(f"[{tag}]   {name:20s} {c[0].split('|', 6)[-1]} {c[1]}: {grid[c]:.3f}", flush=True)
     final = jobs(key)
-    train_final = run(pool, train, list(final.values()), R9_HOW)
+    train_final = run(pool, train, list(final.values()), how)
     table = {f"train {n}": t2.stats(train_final[:, i]) for i, n in enumerate(final)}
     if not TRAINONLY:
         test = pool.map(prepare9, [(s, R9_GREY, False) for s in test_raw])     # test patients: once
-        test_final = run(pool, test, list(final.values()), R9_HOW)
-        overlays(tag, test, final, R9_HOW, test_final)
+        test_final = run(pool, test, list(final.values()), how)
+        overlays(tag, test, final, how, test_final)
         table.update({f"test {n}": t2.stats(test_final[:, i]) for i, n in enumerate(final)})
-    print(pd.DataFrame(table).T.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
+    out = pd.DataFrame(table).T
+    out.to_csv(OUT / f"summary_{tag}.csv")
+    print(out.to_string(float_format=lambda v: f"{v:.3f}"), flush=True)
 
 
 def main():
