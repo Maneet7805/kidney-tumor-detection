@@ -29,6 +29,15 @@ SLICES = {
     572: [369, 370, 371, 372, 373, 374, 376, 377],
     582: [78, 79, 86, 87, 88, 89, 90],
 }
+# Phase 3 "no tumour" rows. Rule: kidney visible (500 px or more), no tumour or cyst on the slice or the 4 slices
+# either side, evenly spaced, 2 per training patient and 2 per extra test patient. Training patients without such
+# slices give none. Test patients 114 and 516 have none, so the three lowest-numbered downloaded cases in nobody's set stand in for testing.
+NO_TUMOUR = {
+    "train": {42: [168, 174], 56: [40, 42], 192: [67, 69], 572: [252, 263], 582: [62, 70]},
+    "test": {8: [59, 65], 25: [11, 19], 41: [7, 17]},
+}
+NO_TUMOUR_OUT = ROOT / "data" / "slices_no_tumour"   # its own folder, so Phase 1 and 2 results do not change
+LOCAL = ROOT.parents[1] / "data" / "kits23"          # scans already downloaded for the case search
 SLICES_PER_CASE, MIN_GAP = 6, 5              # used by pick_slices (the selection scripts)
 IMG_URL = "https://huggingface.co/datasets/neheller/KiTS-Challenge-Imaging/resolve/main/images/case_{:05d}.nii.gz"
 
@@ -43,6 +52,9 @@ def get_imaging(case):
     """Download imaging.nii.gz for one case next to its labels; return (ct_path, seg_path)."""
     folder = TMP / "dataset" / f"case_{case:05d}"
     ct = folder / "imaging.nii.gz"
+    local = LOCAL / "images" / f"case_{case:05d}.nii.gz"
+    if local.exists():
+        return local, folder / "segmentation.nii.gz"
     if not ct.exists():
         urllib.request.urlretrieve(IMG_URL.format(case), ct)
     return ct, folder / "segmentation.nii.gz"
@@ -70,9 +82,9 @@ def pick_slices(tumor_area):
     return chosen
 
 
-def save_png(case, z, raw, kidney, tumor):
+def save_png(case, z, raw, kidney, tumor, out=OUT):
     """One slice as PNG files: the image keeps every raw value, the masks are black and white."""
-    name = OUT / f"case_{case:05d}_z{z:03d}"
+    name = out / f"case_{case:05d}_z{z:03d}"
     image = (raw + OFFSET).astype(np.uint16)
     assert np.array_equal(image.astype(np.float32) - OFFSET, raw), f"values do not fit in {name.name}"
     for suffix, picture in (("", image), ("_kidney", kidney.astype(np.uint8) * 255),
@@ -80,13 +92,22 @@ def save_png(case, z, raw, kidney, tumor):
         assert cv2.imwrite(f"{name}{suffix}.png", picture), f"could not write {name.name}{suffix}"
 
 
-def save_slices(case, zs):
+def pick_no_tumour(seg, count=2):
+    """Evenly spaced slices that show kidney and are at least 5 slices from any tumour or cyst."""
+    lesion = np.nonzero((seg >= 2).any((0, 1)))[0]
+    kidney = (seg == 1).sum((0, 1))
+    free = [z for z in range(seg.shape[2]) if kidney[z] >= 500 and np.abs(lesion - z).min() >= 5]
+    return [free[int((i + 0.5) * len(free) / count)] for i in range(count)] if len(free) >= count else free
+
+
+def save_slices(case, zs, out=OUT):
     """Save the listed slices of one case."""
     ct_path, seg_path = get_imaging(case)
     raw, seg = load_upright(ct_path), load_upright(seg_path).astype(np.uint8)
     assert raw.shape == seg.shape and raw.shape[:2] == (512, 512), f"unexpected shape {raw.shape}"
     for z in zs:
-        save_png(case, z, raw[:, :, z], seg[:, :, z] > 0, seg[:, :, z] >= 2)
+        assert out == OUT or not (seg[:, :, z] >= 2).any(), f"case {case} slice {z} has a tumour"
+        save_png(case, z, raw[:, :, z], seg[:, :, z] > 0, seg[:, :, z] >= 2, out)
 
 
 def main():
@@ -95,6 +116,10 @@ def main():
     for case, zs in SLICES.items():
         save_slices(case, zs)
     print(f"{len(list(OUT.glob('case_*_z???.png')))} slices in {OUT}")
+    for split, cases in NO_TUMOUR.items():
+        (NO_TUMOUR_OUT / split).mkdir(parents=True, exist_ok=True)
+        for case, zs in cases.items():
+            save_slices(case, zs, NO_TUMOUR_OUT / split)
 
 
 if __name__ == "__main__":

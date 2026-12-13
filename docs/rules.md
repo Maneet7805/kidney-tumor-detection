@@ -41,6 +41,10 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - B: Shape (compactness, circularity, eccentricity, area, perimeter-to-area, solidity), GLCM over several angles (energy, contrast, homogeneity, correlation, entropy), first-order stats (mean, variance, skewness, kurtosis).
 - B: Normalised feature vectors; a **classical** classifier; **70/30 split with 5-fold cross-validation**.
 - B: Confusion matrix; accuracy, sensitivity (recall), specificity, F1.
+- L (recorded briefing, see `../group_plan.md` and `../lecturer_questions.md`): CSV with **one row per image** and yes/no label columns; at least 10 features; features come from **your own segmented mask**; no-tumour cases = all-zero rows with label 0, or 10–20 images without a tumour; no HU. 40 train / 10 test or 70/30 with 5-fold are both fine (at least 50 images, 10 test).
+- Phase 3 reference: **Lab 13** (`../../Lab/13 Lab/`, given by the lecturer). It includes Random Forest, so Random Forest needs no separate approval.
+- Decided 13 Dec (Tumor A): compare **Random Forest and Decision Tree**, chosen by 5-fold cross-validation on training. Still open: group approval of the shared columns.
+- No-tumour slices (13 Dec): 10 training (patients 42, 56, 192, 572, 582) and 6 test (patients 8, 25, 41), in `submission/data/slices_no_tumour/`. Rule in `submission/prepare_data.py`. Phase 1 and 2 do not use them. Patients 8, 25 and 41 are new: check against Tumor B's cases.
 
 ## Deliverables
 - B code: commented, modular Python from raw slice to final class; include all test files.
