@@ -50,7 +50,7 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
   3. overlay the **detected mask in red** and the **ground truth in green** on the original image, per organ and all organs together;
   4. show Dice for segmentation, and accuracy, F1 and recall for classification.
 - L: In the demo, load one of your 10 test images and show the mask and overlay.
-- B report: about 5000 words, APA, scholarly references. Must include maths, block diagrams, raw vs enhanced images, overlays and GLCM tables. **Critical analysis of failed images.**
+- B report: about 8000 words (updated by the lecturer), APA, scholarly references. Must include maths, block diagrams, raw vs enhanced images, overlays and GLCM tables. **Critical analysis of failed images.**
 - B: Individual 10–15 min video: slides, live demo, and walking through the source code. Each member presents individually.
 - B marks: techniques 20, implementation 30, results 20, critical analysis 20, overall 10; prototype/video 20.
 - B: Workload matrix, plus one page per member of reflection.
@@ -64,10 +64,18 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - **Group:** the code is combined into one GUI. Phase 3 feature columns are the same for every member.
 
 ## Our own standing decisions (Tumor A)
-- No HU input. Ground truth is used only for scoring and the stated image-selection rule (CNR ≥ 1.5).
-- Settings are chosen on training from value lists fixed beforehand. Test is used once. Held-out set (172, 408, 519, 530) is kept for the final frozen method.
+- No HU input. Ground truth is used only for scoring and the stated image-selection rule: CNR ≥ 1.8 (raised from 1.5 on 11 Dec, after seeing training results), up to 8 slices per patient, at least 4 per patient.
+- Final image set (12 Dec): training 42, 56, 178, 192, 465, 572, 582 (44 slices); test 114, 516 (13 slices); held-out 172, 519. Patient 60 and slice 56 z58 were removed by score (user's decision), and the report must say so.
+- Settings are chosen on training from value lists fixed beforehand. Test is used once. The held-out set is kept for the final frozen method.
 - Phase 2 pair (current): Multi-Otsu (threshold) + seeded region growing from A's centroid with a Canny edge stop as a helper (region). Texture was dropped because it isn't in the lecturer's four categories.
 - No watershed, not even as a helper, unless there is truly no other way. It is Tumor B's main method, i.e. our direct tumour partner's, so the overlap is closer than Canny (a kidney teammate's). Decided 11 Dec. The kidney search area is our own, not a teammate's.
+
+- Common input and output format for the combined code is PNG (13 Dec): 16-bit image (raw + 2048), 0/255 masks. Teammates still need to agree to the same layout.
+
+## Teammates' cases (11 Dec, never use in our sets)
+- Kidney 1: 12, 16, 17, 18, 19, 20, 21, 22, 23, 36, 37, 38.
+- Kidney 2: 0, 1, 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15.
+- Tumor B: not known yet. Check for overlap once known.
 
 ## Teammates' Phase 2 algorithms (11 Dec, avoid as a main method)
 - Kidney 1: global thresholding + Canny edges.

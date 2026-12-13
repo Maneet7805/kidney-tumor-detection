@@ -211,7 +211,7 @@ def main():
     square[:2] = True
     assert dice_iou(square, np.roll(square, 1, axis=0)) == (0.5, 4 / 12)   # self-check: half overlapping
 
-    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / "masks").mkdir(parents=True, exist_ok=True)
     scores = []
     for split, test in (("train", False), ("test", True)):
         rows = []
@@ -220,6 +220,8 @@ def main():
             image, _, masks = segment(s["raw"])
             rows.append((f"case {case} z{z}", image, masks, truth))
             for method, mask in masks.items():
+                name = f"case_{case:05d}_z{z:03d}_{method.lower().replace('+', '_')}.png"
+                assert cv2.imwrite(str(RESULTS / "masks" / name), mask.astype(np.uint8) * 255), name
                 dice, iou = dice_iou(mask, truth)
                 scores.append({"split": split, "case": case, "slice": z, "method": method, "Dice": dice, "IoU": iou})
         for method in ("A", "B+Canny"):

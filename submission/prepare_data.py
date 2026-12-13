@@ -1,6 +1,7 @@
 """Prepare KiTS23 data: save the chosen slices of the chosen cases.
 
-Output: data/slices/case_XXXXX_zNNN.npz with keys raw, kidney, tumor, case, z
+Output per slice in data/slices: case_XXXXX_zNNN.png (16-bit, raw value + 2048)
+and the 0/255 masks ..._kidney.png and ..._tumor.png
 Run: python prepare_data.py
 """
 import subprocess
@@ -8,11 +9,13 @@ import urllib.request
 from pathlib import Path
 
 import nibabel as nib
+import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 TMP = ROOT.parent / "extra" / "raw_downloads"   # 12 GB of downloads, kept outside the submission
 OUT = ROOT / "data" / "slices"
+OFFSET = 2048   # PNG cannot store negative values; phase1.load_slices subtracts it again
 # The final image set (test patients: 114 and 516). Rule: tumour clearly visible (CNR >= 1.8), up to 8 slices per
 # patient, at least 4. Then patient 60 and slice 56/58 were removed because their segmentation scored too low.
 SLICES = {
@@ -67,14 +70,23 @@ def pick_slices(tumor_area):
     return chosen
 
 
+def save_png(case, z, raw, kidney, tumor):
+    """One slice as PNG files: the image keeps every raw value, the masks are black and white."""
+    name = OUT / f"case_{case:05d}_z{z:03d}"
+    image = (raw + OFFSET).astype(np.uint16)
+    assert np.array_equal(image.astype(np.float32) - OFFSET, raw), f"values do not fit in {name.name}"
+    for suffix, picture in (("", image), ("_kidney", kidney.astype(np.uint8) * 255),
+                            ("_tumor", tumor.astype(np.uint8) * 255)):
+        assert cv2.imwrite(f"{name}{suffix}.png", picture), f"could not write {name.name}{suffix}"
+
+
 def save_slices(case, zs):
     """Save the listed slices of one case."""
     ct_path, seg_path = get_imaging(case)
     raw, seg = load_upright(ct_path), load_upright(seg_path).astype(np.uint8)
     assert raw.shape == seg.shape and raw.shape[:2] == (512, 512), f"unexpected shape {raw.shape}"
     for z in zs:
-        np.savez_compressed(OUT / f"case_{case:05d}_z{z:03d}.npz", raw=raw[:, :, z],
-                            kidney=seg[:, :, z] > 0, tumor=seg[:, :, z] >= 2, case=case, z=z)
+        save_png(case, z, raw[:, :, z], seg[:, :, z] > 0, seg[:, :, z] >= 2)
 
 
 def main():
@@ -82,7 +94,7 @@ def main():
     get_labels()
     for case, zs in SLICES.items():
         save_slices(case, zs)
-    print(f"{len(list(OUT.glob('case_*.npz')))} slices in {OUT}")
+    print(f"{len(list(OUT.glob('case_*_z???.png')))} slices in {OUT}")
 
 
 if __name__ == "__main__":

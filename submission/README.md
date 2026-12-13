@@ -8,6 +8,7 @@ Classical image processing on kidney CT slices from KiTS23.
     python phase2.py              # segmentation, Dice and IoU tables, overlay pictures (under a minute)
 
 - `data/slices/`: 57 tumour slices (raw values, kidney mask, tumor mask): 44 training slices from 7 patients
+- **Common format (PNG):** input per slice is `case_XXXXX_zNNN.png` (16-bit grey, raw value + 2048; read with `cv2.IMREAD_UNCHANGED`, then subtract 2048) plus `_kidney.png` and `_tumor.png` masks (0/255). Output masks (0/255) go to `results/masks/case_XXXXX_zNNN_<method>.png`.
   and 13 test slices from 2 patients (cases 114 and 516).
 - `prepare_data.py`: how the slices were made. Only needed to rebuild them (12 GB download).
 - `phase1.py`: image enhancement. Opens a window with one tab per step of the brief (normalisation,

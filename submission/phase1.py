@@ -47,6 +47,7 @@ HM_CUTOFF = 6        # homomorphic: where slow turns into fast, in cycles per pi
 
 BODY_CLOSE = 10      # normalisation: closing radius that repairs the body mask
 LOW_PCT, HIGH_PCT = 1, 99.5   # normalisation: tissue percentiles that become 0 and 255
+PNG_OFFSET = 2048    # added by prepare_data.py so raw values fit in a 16-bit PNG
 MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means little); not tuned
 
 
@@ -54,8 +55,16 @@ MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means li
 
 def load_slices(test=False):
     """The saved slices of the training patients, or of the test patients."""
-    slices = [np.load(f) for f in sorted((ROOT / "data" / "slices").glob("*.npz"))]
-    return [s for s in slices if (int(s["case"]) in TEST_CASES) == test]
+    slices = []
+    for path in sorted((ROOT / "data" / "slices").glob("case_*_z???.png")):
+        case, z = int(path.stem[5:10]), int(path.stem[-3:])
+        if (case in TEST_CASES) != test:
+            continue
+        image, kidney, tumor = (cv2.imread(str(path.with_name(f"{path.stem}{part}.png")), cv2.IMREAD_UNCHANGED)
+                                for part in ("", "_kidney", "_tumor"))
+        slices.append({"raw": image.astype(np.float32) - PNG_OFFSET, "kidney": kidney > 0,
+                       "tumor": tumor > 0, "case": case, "z": z})
+    return slices
 
 
 def body_mask(raw, with_threshold=False):
