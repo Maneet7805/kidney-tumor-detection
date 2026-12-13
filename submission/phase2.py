@@ -2,15 +2,15 @@
 
 Run from this folder:  python phase2.py
 
-1. Start from Phase 1's picture (normalised, then anisotropic diffusion).
+1. Start from Phase 1's picture (normalised, then Butterworth low-pass, its first-ranked method).
 2. Search area: soft tissue beside the spine, opened with our own structuring element (morphology BEFORE).
 3. Method A (threshold): the darkest Multi-Otsu class of the search area.
 4. Method B+Canny (region): region growing from the centroid of A's blob, stopped by Canny edges.
 5. Morphology AFTER: clean-up, one blob kept, convex hull, a second opening and closing, holes filled.
 6. Dice and IoU against the doctors' masks, and overlay pictures (ours red, doctors' green).
 
-Settings were chosen on the training patients from value lists fixed beforehand; the test patients only
-report. The doctors' masks are used only to score.
+Settings were chosen on the training patients from value lists fixed beforehand. They were re-chosen after
+the input changed from anisotropic diffusion to Butterworth, so the test patients had been looked at once before. The doctors' masks are used only to score.
 """
 import cv2
 from matplotlib.figure import Figure
@@ -22,22 +22,23 @@ from skimage.filters import threshold_multiotsu
 from skimage.measure import label, regionprops
 from skimage.morphology import convex_hull_image, disk
 
-from phase1 import RESULTS, anisotropic, load_slices, to_grey
+from phase1 import RESULTS, butterworth, load_slices, to_grey
 
 # Search area. Zone: (rows from, to) x body height and (distance from, to) x body width, measured from the spine.
 ZONE = ((-0.5, 0.15), (0.08, 0.6))
 FAT_CLASSES = 4          # Multi-Otsu classes; the lowest threshold separates fat from soft tissue
 BONE_PCT = 97            # brighter than this percentile of the body = bone or contrast dye
-AREA_SE = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 17))   # custom SE: ellipse 11 wide, 17 tall
+AREA_SE = np.ones((11, 11), np.uint8)   # custom SE: 11 x 11 square
 SPINE_BAND = 30          # pixels removed around the vertebra, so the back muscles come apart from the kidney
 MIN_BLOB, MAX_BLOB = 300, 0.35   # blob size: at least this many pixels, at most this share of the body
+SOLIDITY = 0.9           # the convex hull is used only if the blob already fills this share of it
 
 # Method A: classes, opening radius, closing radius; then the opening and closing after segmentation
-A_CLASSES, A_OPEN, A_CLOSE = 2, 1, 2
-A_POST = (12, 3)
+A_CLASSES, A_OPEN, A_CLOSE = 2, 2, 2
+A_POST = (12, 0)       # 0 = that step is skipped
 # Method B+Canny: grey tolerance from the seed, Canny sigma, opening, closing; then the same after-step
 TOLERANCE, CANNY_SIGMA, B_OPEN, B_CLOSE = 10, 1, 1, 4
-B_POST = (5, 3)
+B_POST = (0, 0)
 
 
 # ---------- Search area (morphology before segmentation) ----------
@@ -104,13 +105,13 @@ def clean(mask, open_r, close_r):
 
 
 def keep_tumour(mask):
-    """Keep one blob, the largest and roundest (area x circularity; tumours are round), then its convex hull."""
+    """Keep the largest blob. A nearly convex one is replaced by its convex hull (tumours are round)."""
     blobs = label(mask)
     if blobs.max() == 0:
         return mask
-    props = regionprops(blobs)
-    score = [r.area * (4 * np.pi * r.area / max(r.perimeter, 1) ** 2) for r in props]
-    return convex_hull_image(blobs == props[int(np.argmax(score))].label)
+    blob = blobs == np.argmax(np.bincount(blobs.ravel())[1:]) + 1
+    hull = convex_hull_image(blob)
+    return hull if blob.sum() / hull.sum() >= SOLIDITY else blob
 
 
 def centroid_seed(mask):
@@ -138,9 +139,11 @@ def post(mask, seed, open_r, close_r):
     """Opening breaks thin leaks, the part at the seed is kept, closing and hole filling tidy it."""
     if not mask.any():
         return mask
-    opened = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN, disk(open_r)).astype(bool)
-    closed = cv2.morphologyEx(part_with(opened, seed).astype(np.uint8), cv2.MORPH_CLOSE, disk(close_r))
-    return ndi.binary_fill_holes(closed)
+    opened = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN, disk(open_r)).astype(bool) if open_r else mask
+    part = part_with(opened, seed)
+    if close_r:
+        part = cv2.morphologyEx(part.astype(np.uint8), cv2.MORPH_CLOSE, disk(close_r))
+    return ndi.binary_fill_holes(part)
 
 
 # ---------- The two segmentation methods ----------
@@ -169,7 +172,7 @@ def region_method(image, area, a_mask):
 def segment(raw):
     """Phase 1 picture, search area and both methods' tumour masks for one raw slice."""
     grey = to_grey(raw)
-    image = anisotropic(grey)
+    image = butterworth(grey)
     area = search_area(grey)
     a_mask = threshold_method(image, area)
     seed = centroid_seed(a_mask)
