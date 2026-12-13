@@ -25,10 +25,11 @@ import pandas as pd
 from scipy import ndimage as ndi
 from skimage.filters import threshold_otsu
 from skimage.measure import label
+from skimage.morphology import disk
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
-TEST_CASES = (104, 107, 111, 112)   # patients kept for testing; no setting is chosen on them
+TEST_CASES = (114, 516)           # patients kept for testing; no setting is chosen on them
 
 # Settings. Unless a comment says otherwise, each value is the winner of compare_settings().
 SIGMA = 0.5          # Gaussian: spread of the weights
@@ -38,12 +39,14 @@ ITERATIONS = 5      # anisotropic: rounds of smoothing
 GAMMA = 0.2          # anisotropic: fixed, stable up to 0.25 with 4 neighbours (Perona & Malik 1990)
 CLIP = 1.0           # CLAHE: limit on how strongly a tile's contrast is stretched
 TILES = 8            # CLAHE: the picture is cut into TILES x TILES tiles
-BW_CUTOFF = 120      # Butterworth: frequency kept at half strength, in cycles per picture width
+BW_CUTOFF = 90     # Butterworth: frequency kept at half strength, in cycles per picture width
 BW_ORDER = 1         # Butterworth: how sharply it cuts
 LOW_GAIN = 0.7       # homomorphic: gain for slow changes (shading)
 HIGH_GAIN = 1.5      # homomorphic: gain for fast changes (detail)
 HM_CUTOFF = 6        # homomorphic: where slow turns into fast, in cycles per picture width
 
+BODY_CLOSE = 10      # normalisation: closing radius that repairs the body mask
+LOW_PCT, HIGH_PCT = 1, 99.5   # normalisation: tissue percentiles that become 0 and 255
 MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means little); not tuned
 
 
@@ -55,31 +58,41 @@ def load_slices(test=False):
     return [s for s in slices if (int(s["case"]) in TEST_CASES) == test]
 
 
-def body_mask(raw):
+def body_mask(raw, with_threshold=False):
     """True where the patient is, found from the picture's own values (Otsu threshold)."""
     values = raw.ravel()
     for _ in range(2):
         threshold = threshold_otsu(values)
         # Opening cuts off the scanner table. 3 steps: using 5 changes at most 0.03% of a training picture.
-        parts = label(ndi.binary_opening(raw > threshold, iterations=3))
+        mask = ndi.binary_opening(raw > threshold, iterations=3)
+        # Closing + hole fill, so bowel gas cannot split the body into pieces.
+        mask = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_CLOSE, disk(BODY_CLOSE))
+        parts = label(ndi.binary_fill_holes(mask))
         body = ndi.binary_fill_holes(parts == np.bincount(parts.ravel())[1:].argmax() + 1)  # largest part
-        # Some scanners pad everything outside a circle, and a circle covers pi/4 of its square.
-        # A "body" that big is the circle itself, so threshold again inside it.
-        if body.mean() < np.pi / 4:
+        # Some scanners pad everything outside a circle. That circle touches all four picture edges,
+        # which a body does not, so in that case threshold again inside it.
+        if not (body[0].any() and body[-1].any() and body[:, 0].any() and body[:, -1].any()):
             break
         values = values[values > threshold]
-    return body
+    return (body, threshold) if with_threshold else body
+
+
+def stretch_limits(raw):
+    """The body and the two raw values that become 0 and 255 (air and gas are not counted)."""
+    body, air_cut = body_mask(raw, with_threshold=True)
+    inside = raw[body]
+    low, high = np.percentile(inside[inside > air_cut], [LOW_PCT, HIGH_PCT])
+    return body, low, high
 
 
 def to_grey(raw):
-    """8-bit picture: the body's 1st to 99.7th percentile is stretched to 0-255, outside is black.
+    """8-bit picture: the body tissue's 1st to 99.5th percentile is stretched to 0-255, outside is black.
 
-    The limits come from each scan itself, so no fixed scanner units are needed.
-    1 and 99.7 are common choices that ignore a few extreme pixels; they were not tuned.
-    Known limit: a lot of bowel gas lowers the 1st percentile, which makes the tissue paler.
+    The limits come from each scan itself, so no fixed scanner units are needed. Air and gas inside the
+    body are left out of the percentiles, otherwise the same tissue gets a different grey on each slice.
+    The percentiles and the closing size were chosen on the training slices.
     """
-    body = body_mask(raw)
-    low, high = np.percentile(raw[body], [1, 99.7])
+    body, low, high = stretch_limits(raw)
     stretched = np.clip((raw - low) / (high - low), 0, 1) * 255
     return np.round(stretched * body).astype(np.uint8)
 
@@ -290,8 +303,8 @@ def scores_text(per_slice, sample, name):
 
 def normalisation_tab(fig, sample, image):
     """Step 1: the raw slice, the body the stretch is measured in, and the result."""
-    raw, body = sample["raw"], body_mask(sample["raw"])
-    low, high = np.percentile(raw[body], [1, 99.7])
+    raw = sample["raw"]
+    body, low, high = stretch_limits(raw)
     axes = fig.subplots(2, 3)
     picture(axes[0, 0], raw, "Raw slice (scanner values)")
     picture(axes[0, 1], body, "Body, found with Otsu")
@@ -301,8 +314,8 @@ def normalisation_tab(fig, sample, image):
         axes[1, 0].axvline(value, color="red")
     axes[1, 1].axis("off")
     histogram(axes[1, 2], image[body], "Normalised values inside the body")
-    fig.suptitle(f"Step 1, normalisation: the body's 1st percentile ({low:.0f}) becomes 0 and its "
-                 f"99.7th ({high:.0f}) becomes 255 (red lines)")
+    fig.suptitle(f"Step 1, normalisation: the body tissue's {LOW_PCT}st percentile ({low:.0f}) becomes 0 and its "
+                 f"{HIGH_PCT}th ({high:.0f}) becomes 255 (red lines)")
 
 
 def comparison_tab(fig, sample, image, per_slice, names, below, question):

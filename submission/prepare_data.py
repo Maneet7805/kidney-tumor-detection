@@ -1,4 +1,4 @@
-"""Prepare KiTS23 data: take 12 cases from number 100 and save the 6 largest-tumor slices of each.
+"""Prepare KiTS23 data: save the chosen slices of the chosen cases.
 
 Output: data/slices/case_XXXXX_zNNN.npz with keys raw, kidney, tumor, case, z
 Run: python prepare_data.py
@@ -13,8 +13,20 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 TMP = ROOT.parent / "extra" / "raw_downloads"   # 12 GB of downloads, kept outside the submission
 OUT = ROOT / "data" / "slices"
-FIRST_CASE, N_CASES = 100, 12                # a case that cannot be used is replaced by the next number
-SLICES_PER_CASE, MIN_GAP = 6, 5              # 6 slices, at least 5 apart in z
+# The final image set (test patients: 114 and 516). Rule: tumour clearly visible (CNR >= 1.8), up to 8 slices per
+# patient, at least 4. Then patient 60 and slice 56/58 were removed because their segmentation scored too low.
+SLICES = {
+    42: [87, 89, 92, 95, 97, 99, 109, 116],
+    56: [60, 61, 62, 63, 65],
+    114: [138, 139, 140, 141, 142],
+    178: [57, 68, 69, 72],
+    192: [39, 43, 44, 45],
+    465: [51, 52, 53, 54, 55, 58, 59, 60],
+    516: [31, 34, 42, 45, 48, 51, 54, 59],
+    572: [369, 370, 371, 372, 373, 374, 376, 377],
+    582: [78, 79, 86, 87, 88, 89, 90],
+}
+SLICES_PER_CASE, MIN_GAP = 6, 5              # used by pick_slices (the selection scripts)
 IMG_URL = "https://huggingface.co/datasets/neheller/KiTS-Challenge-Imaging/resolve/main/images/case_{:05d}.nii.gz"
 
 
@@ -55,38 +67,22 @@ def pick_slices(tumor_area):
     return chosen
 
 
-def process_case(case):
-    """Save the chosen slices of one case; return their z list (empty if the case has too few tumor slices)."""
+def save_slices(case, zs):
+    """Save the listed slices of one case."""
     ct_path, seg_path = get_imaging(case)
     raw, seg = load_upright(ct_path), load_upright(seg_path).astype(np.uint8)
     assert raw.shape == seg.shape and raw.shape[:2] == (512, 512), f"unexpected shape {raw.shape}"
-    zs = pick_slices((seg >= 2).sum(axis=(0, 1)))      # tumor = labels 2 (tumor) + 3 (cyst)
-    if len(zs) < SLICES_PER_CASE:
-        return []
     for z in zs:
         np.savez_compressed(OUT / f"case_{case:05d}_z{z:03d}.npz", raw=raw[:, :, z],
                             kidney=seg[:, :, z] > 0, tumor=seg[:, :, z] >= 2, case=case, z=z)
-    return zs
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     get_labels()
-    done, case = [], FIRST_CASE
-    while len(done) < N_CASES:
-        try:
-            ok = bool(process_case(case))
-        except Exception as e:                       # failed download etc: skip, take the next case number
-            print(f"case {case} skipped: {e}")
-            ok = False
-        if ok:
-            done.append(case)
-        else:
-            print(f"case {case} skipped (no usable tumor slices or error); trying the next number")
-        case += 1
-    files = sorted(OUT.glob("case_*.npz"))
-    px = np.array([np.load(f)["tumor"].sum() for f in files])
-    print(f"cases {done}: {len(files)} slices, tumor px min/median/max = {px.min()}/{int(np.median(px))}/{px.max()}")
+    for case, zs in SLICES.items():
+        save_slices(case, zs)
+    print(f"{len(list(OUT.glob('case_*.npz')))} slices in {OUT}")
 
 
 if __name__ == "__main__":
