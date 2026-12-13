@@ -10,7 +10,8 @@ Run from this folder:  python phase2.py
 6. Dice and IoU against the doctors' masks, and overlay pictures (ours red, doctors' green).
 
 Settings were chosen on the training patients from value lists fixed beforehand. They were re-chosen after
-the input changed from anisotropic diffusion to Butterworth, so the test patients had been looked at once before. The doctors' masks are used only to score.
+the input changed from anisotropic diffusion to Butterworth, and the Canny sigma was later raised from 1 to 2 on the training scores,
+so the test patients had been looked at before. The doctors' masks are used only to score.
 """
 import cv2
 from matplotlib.figure import Figure
@@ -37,7 +38,7 @@ SOLIDITY = 0.9           # the convex hull is used only if the blob already fill
 A_CLASSES, A_OPEN, A_CLOSE = 2, 2, 2
 A_POST = (12, 0)       # 0 = that step is skipped
 # Method B+Canny: grey tolerance from the seed, Canny sigma, opening, closing; then the same after-step
-TOLERANCE, CANNY_SIGMA, B_OPEN, B_CLOSE = 10, 1, 1, 4
+TOLERANCE, CANNY_SIGMA, B_OPEN, B_CLOSE = 10, 2, 1, 4
 B_POST = (0, 0)
 
 
