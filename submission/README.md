@@ -23,5 +23,6 @@ Classical image processing on kidney CT slices from KiTS23.
 | A | 0.717 | 0.641 | 0.596 | 0.497 |
 | B+Canny | 0.766 | 0.711 | 0.618 | 0.533 |
 
-Phase 1's ranking rule (training slices) puts Butterworth low-pass first. Phase 2 does not use that result:
-it runs on anisotropic diffusion, the edge-preserving filter its frozen settings were chosen with.
+Phase 1 ranks the six methods by PSNR and CNR (training slices); Butterworth low-pass comes first.
+`phase2.py` takes the normalised picture after anisotropic diffusion as its input. Diffusion ranked first when
+the Phase 2 method was developed, on an earlier set of images; Butterworth was not tried as the Phase 2 input.

@@ -6,8 +6,9 @@ Run from this folder:  python phase1.py              (results, then a window wit
 1. Normalise each raw slice to an 8-bit picture.
 2. Six enhancement methods, each applied to that picture on its own (not one after another).
 3. Choose each method's settings on the training patients.
-4. Measure the six with PSNR and CNR. The one passed to Phase 2 is chosen on the training patients
-   with the same rule as the settings (best_first); the test patients only report the scores.
+4. Measure the six with PSNR and CNR, and rank them on the training patients with the same rule as the
+   settings (best_first); the test patients only report the scores.
+   phase2.py does not read this ranking: it segments the anisotropic diffusion picture.
 
 The tumor and kidney masks are only used to measure results, never as an input to a method.
 """
@@ -358,7 +359,7 @@ def results_tab(fig, sample, image, table):
     cells.auto_set_font_size(False)   # otherwise matplotlib shrinks the text until it is unreadable
     cells.set_fontsize(10)
     fig.suptitle(f"Step 4, validation: mean PSNR and CNR over all {table.attrs['slices']} test slices. "
-                 f"Passed to Phase 2: {table.attrs['winner']} (chosen on the training slices)")
+                 f"Ranked first on the training slices: {table.attrs['winner']}")
 
 
 def make_tabs(table, per_slice):
@@ -455,13 +456,13 @@ def main():
         settings_table.to_csv(RESULTS / "settings_comparison.csv", index=False)
         print("\nWinning settings:", winners)
 
-    # the method passed to Phase 2, chosen on training slices so the test slices stay unseen
+    # the methods are ranked on training slices so the test slices stay unseen
     choice = best_first(compare_methods(training, training_images)[0].dropna(subset=["PSNR"]))
     choice.to_csv(RESULTS / "method_choice_training.csv", index=False)
     winner = choice["Method"].iloc[0]
     print("\nThe six methods on the training slices, best first")
     print(choice.round(4).to_string(index=False))
-    print(f"Passed to Phase 2: {winner}")
+    print(f"Ranked first: {winner}")
 
     table, per_slice = compare_methods(test, test_images)
     table.to_csv(RESULTS / "method_comparison.csv", index=False)
