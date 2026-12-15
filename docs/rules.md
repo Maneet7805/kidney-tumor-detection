@@ -86,3 +86,11 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Kidney 2: Laplacian of Gaussian + region splitting and merging.
 - Tumor B: adaptive local thresholding + marker-controlled watershed.
 - Tumor A (us): Multi-Otsu + seeded region growing. Canny is used only as a stop rule inside region growing (overlap with Kidney 1, justified as a helper, not our main method).
+
+## Phase 3 change log
+- 15 Dec (Tumor A), three changes, all chosen without looking at test results:
+  1. 4 more no-tumour TRAINING slices: cases 5 (z414, z610) and 50 (z35, z43), the two lowest-numbered scans already on disk that nobody uses, picked by the same `pick_no_tumour` rule. No-tumour rows are now 14 train + 6 test = 20 (brief: 10-20). Training rows 58 (44 tumour, 14 none).
+  2. Model choice now uses the MEAN macro F1 of 5-fold patient-grouped CV repeated over 20 shuffled fold arrangements (seeds 100-119, fixed beforehand), with spread (SD) reported. Winner changed from Gradient Boosting (mean macro F1 0.721, SD 0.060) to Decision Tree depth 3 (0.757, SD 0.052).
+  3. The probability cut-off is chosen on training CV probabilities (best balanced accuracy), not fixed at 0.5: 0.68. Applied once to test.
+- Test numbers (Decision Tree depth 3): accuracy 0.895, recall 0.846, specificity 1.00, macro F1 0.887, AUC 0.923 (before: Gradient Boosting, accuracy 0.842, macro F1 0.825, AUC 0.872). The cut-off made no difference on test (same answers at 0.5).
+- The test set has now been used THREE times (and it was looked at after the change in the dummy baseline's tumour F1, 0.81 on test). The test gain is not clean evidence: models changed after seeing results. The report must say this. Test has only 6 no-tumour rows, so specificity 1.00 is 6 of 6.

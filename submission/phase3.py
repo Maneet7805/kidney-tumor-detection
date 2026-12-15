@@ -6,9 +6,10 @@ Run from this folder:  python phase3.py   (about a minute: it segments all slice
 2. extract_features(grey, mask) gives the group's shared columns. No mask found -> every feature is 0.
 3. Label has_tumor comes from the doctors' mask (a label, never a feature). No HU anywhere.
 4. Inspired by Lab 13 (not copied): data checks, scaling, several tree-based classifiers plus a dummy baseline,
-   then confusion matrix, ROC/AUC, feature importance and the wrong images. Models are ranked by macro F1 in
-   5-fold cross-validation on the training patients (folds never split a patient); the winner is scored once
-   on the test patients.
+   then confusion matrix, ROC/AUC, feature importance and the wrong images. Models are ranked by the MEAN macro F1
+   of 5-fold cross-validation repeated over 20 shuffled fold arrangements on the training patients (folds never
+   split a patient). The probability cut-off is the one with the best balanced accuracy in that training CV.
+   The winner and its cut-off are then scored once on the test patients.
 """
 import cv2
 from matplotlib.figure import Figure
@@ -37,6 +38,7 @@ GLCM = [f"{p}_{a}" for p in PROPS for a in ANGLES]
 FEATURES = list(SHAPE) + GLCM + list(STATS)
 ID_LABEL = ["member", "organ", "case", "slice", "split", "has_kidney", "has_tumor"]
 SEED = 42
+SHUFFLES = range(100, 120)        # fold-arrangement seeds, fixed before running
 
 
 def extract_features(grey, mask, stretch=False):
@@ -124,7 +126,21 @@ def candidates():
     return models
 
 
-def save_charts(result, best, truth, prob, cv_prob, importance):
+def repeated_cv(pipe, train):
+    """Out-of-fold probability of 'tumour' for every training row, one row per shuffled fold arrangement."""
+    return np.array([cross_val_predict(pipe, train[FEATURES], train.has_tumor, groups=train.case, method="predict_proba",
+                                       cv=GroupKFold(n_splits=5, shuffle=True, random_state=s))[:, 1] for s in SHUFFLES])
+
+
+def pick_cutoff(truth, probs):
+    """Cut-off with the best balanced accuracy, (recall + specificity) / 2, averaged over the shuffles.
+    Ties give the middle cut-off. Training probabilities only: the test set must never reach this function."""
+    grid = np.arange(0.05, 0.96, 0.01)
+    bal = np.array([np.mean([(m["recall"] + m["specificity"]) / 2 for m in (metrics(truth, p >= c) for p in probs)]) for c in grid])
+    return float(np.median(grid[np.isclose(bal, bal.max())]))
+
+
+def save_charts(result, best, cut, truth, prob, cv_prob, importance):
     """The pictures: model comparison, confusion matrix, ROC curve, Random Forest feature importance."""
     cv = result[result.stage == "CV"]
     fig = Figure(figsize=(7, 4))
@@ -132,18 +148,18 @@ def save_charts(result, best, truth, prob, cv_prob, importance):
     for i, col in enumerate(("accuracy", "macro_F1", "recall", "specificity")):
         ax.bar(np.arange(len(cv)) + i * 0.2 - 0.3, cv[col], 0.2, label=col)
     ax.set_xticks(range(len(cv)), cv.model, rotation=20, ha="right", fontsize=8)
-    ax.set_ylim(0, 1.05); ax.legend(fontsize=8); ax.set_title("5-fold cross-validation on training (no patient split)")
+    ax.set_ylim(0, 1.05); ax.legend(fontsize=8); ax.set_title("Cross-validation on training: mean of 20 shuffles (no patient split)")
     fig.tight_layout(); fig.savefig(RESULTS / "phase3_comparison.png", dpi=100)
 
     fig = Figure(figsize=(12, 4))
     a, b, c = fig.subplots(1, 3)
-    cm = confusion_matrix(truth, prob >= 0.5, labels=[0, 1])
+    cm = confusion_matrix(truth, prob >= cut, labels=[0, 1])
     a.imshow(cm, cmap="Blues")
     for (i, j), v in np.ndenumerate(cm):
         a.text(j, i, v, ha="center", va="center", fontsize=14)
     a.set_xticks([0, 1], ["no tumour", "tumour"]); a.set_yticks([0, 1], ["no tumour", "tumour"])
-    a.set_xlabel("Predicted"); a.set_ylabel("Actual"); a.set_title(f"Test confusion matrix: {best}")
-    for name, y, p in (("test", truth, prob), ("training CV", cv_prob[0], cv_prob[1])):
+    a.set_xlabel("Predicted"); a.set_ylabel("Actual"); a.set_title(f"Test confusion matrix: {best}, cut-off {cut:.2f}", fontsize=9)
+    for name, y, p in (("test", truth, prob), ("training CV (mean of shuffles)", cv_prob[0], cv_prob[1])):
         fpr, tpr, _ = roc_curve(y, p)
         b.plot(fpr, tpr, label=f"{name} (AUC {roc_auc_score(y, p):.2f})")
     b.plot([0, 1], [0, 1], "k--", label="random"); b.legend(fontsize=8); b.set_title(f"ROC: {best}")
@@ -154,6 +170,7 @@ def save_charts(result, best, truth, prob, cv_prob, importance):
 
 def main():
     assert metrics([0, 0, 1, 1], [0, 1, 1, 1])["specificity"] == 0.5          # self-check
+    assert 0.2 < pick_cutoff(np.array([0, 0, 1, 1]), np.array([[0.1, 0.2, 0.6, 0.7]])) <= 0.6   # inside the perfect range
     table = make_table()
     assert table.shape[1] == 37 and set(table["split"]) == {"train", "test"}
     assert not table.isna().any().any(), "missing values"                       # data-quality check
@@ -164,29 +181,31 @@ def main():
 
     models, scores, cv_prob = candidates(), [], {}
     for name, model in models.items():
-        pipe = make_pipeline(StandardScaler(), model)
-        cv_prob[name] = cross_val_predict(pipe, train[FEATURES], train.has_tumor, groups=train.case,
-                                          cv=GroupKFold(n_splits=5), method="predict_proba")[:, 1]
-        scores.append({"model": name, "stage": "CV", **metrics(train.has_tumor, cv_prob[name] >= 0.5),
-                       "AUC": roc_auc_score(train.has_tumor, cv_prob[name])})
+        cv_prob[name] = repeated_cv(make_pipeline(StandardScaler(), model), train)
+        per = pd.DataFrame([{**metrics(train.has_tumor, p >= 0.5), "AUC": roc_auc_score(train.has_tumor, p)} for p in cv_prob[name]])
+        scores.append({"model": name, "stage": "CV mean of 20 shuffles", **per.mean().to_dict(),
+                       **{f"{c}_sd": per[c].std() for c in ("macro_F1", "specificity", "AUC")}})
     best = max(scores[1:], key=lambda s: s["macro_F1"])["model"]                # training only
+    cut = pick_cutoff(train.has_tumor.to_numpy(), cv_prob[best])                # training only
     dummy_fit = make_pipeline(StandardScaler(), models["Dummy baseline"]).fit(train[FEATURES], train.has_tumor)
     fitted = make_pipeline(StandardScaler(), models[best]).fit(train[FEATURES], train.has_tumor)
     prob = fitted.predict_proba(test[FEATURES])[:, 1]
-    scores.append({"model": best, "stage": "test (used once)", **metrics(test.has_tumor, prob >= 0.5),
+    scores.append({"model": best, "stage": f"test (used once, cut-off {cut:.2f})", **metrics(test.has_tumor, prob >= cut),
                    "AUC": roc_auc_score(test.has_tumor, prob)})
+    scores.append({"model": best, "stage": "test at 0.5 (shown for comparison, not used to choose)",
+                   **metrics(test.has_tumor, prob >= 0.5), "AUC": roc_auc_score(test.has_tumor, prob)})
     scores.append({"model": "Dummy baseline", "stage": "test (used once)",
                    **metrics(test.has_tumor, dummy_fit.predict(test[FEATURES])), "AUC": 0.5})
     result = pd.DataFrame(scores)
     result.to_csv(RESULTS / "phase3_scores.csv", index=False)
     show = ["model", "stage", "TN", "FP", "FN", "TP", "accuracy", "recall", "specificity", "macro_F1", "AUC"]
-    print(result[show].round(3).to_string(index=False))
-    print(f"\nbest by macro F1 in cross-validation: {best}\n")
-    print(classification_report(test.has_tumor, prob >= 0.5, target_names=["no tumour", "tumour"], zero_division=0))
+    print(result[show + ["macro_F1_sd", "specificity_sd", "AUC_sd"]].round(3).to_string(index=False))
+    print(f"\nbest by mean macro F1 in repeated cross-validation: {best}; cut-off from training CV: {cut:.2f}\n")
+    print(classification_report(test.has_tumor, prob >= cut, target_names=["no tumour", "tumour"], zero_division=0))
 
     # Failed images (for the report): wrong answers of the best model, with its probability of "tumour".
-    parts = ((train, cv_prob[best], "CV"), (test, prob, "test"))
-    wrong = pd.concat([d.assign(stage=s, p_tumour=p)[(p >= 0.5) != d.has_tumor.to_numpy()] for d, p, s in parts])
+    parts = ((train, cv_prob[best].mean(0), "CV"), (test, prob, "test"))
+    wrong = pd.concat([d.assign(stage=s, p_tumour=p)[(p >= cut) != d.has_tumor.to_numpy()] for d, p, s in parts])
     wrong = wrong[["stage", "case", "slice", "has_tumor", "p_tumour", "area", "solidity", "mean"]]
     wrong.to_csv(RESULTS / "phase3_wrong_images.csv", index=False)
     print("wrong answers (has_tumor 0 = false alarm, 1 = missed tumour):")
@@ -195,7 +214,7 @@ def main():
     forest = make_pipeline(StandardScaler(), models["Random Forest"]).fit(train[FEATURES], train.has_tumor)
     importance = pd.Series(forest[-1].feature_importances_, FEATURES).sort_values(ascending=False)
     importance.rename("importance").to_csv(RESULTS / "phase3_feature_importance.csv")
-    save_charts(result, best, test.has_tumor.to_numpy(), prob, (train.has_tumor.to_numpy(), cv_prob[best]), importance)
+    save_charts(result, best, cut, test.has_tumor.to_numpy(), prob, (train.has_tumor.to_numpy(), cv_prob[best].mean(0)), importance)
 
 
 if __name__ == "__main__":
