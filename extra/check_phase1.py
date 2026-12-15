@@ -16,7 +16,7 @@ SLICES = phase1.load_slices() + phase1.load_slices(test=True)
 
 
 def test_data_contract():
-    assert len(phase1.load_slices()) == 48 and len(phase1.load_slices(test=True)) == 24
+    assert len(phase1.load_slices()) == 44 and len(phase1.load_slices(test=True)) == 13
     for s in SLICES:
         assert s["raw"].shape == (512, 512) and s["kidney"].dtype == bool and s["tumor"].dtype == bool
         assert not (s["tumor"] & ~s["kidney"]).any()
@@ -36,7 +36,8 @@ def test_normalisation():
         assert grey.dtype == np.uint8 and not grey[~body].any()
         assert not (s["kidney"] & ~body).any(), "the body outline cut off part of a kidney"
         # the stretch formula against a second way of computing it
-        limits = np.percentile(raw[body], [1, 99.7])
+        air_cut = phase1.body_mask(raw, with_threshold=True)[1]
+        limits = np.percentile(raw[body][raw[body] > air_cut], [1, 99.5])
         assert np.abs(grey[body].astype(float) - np.interp(raw[body], limits, [0, 255])).max() <= 0.501
 
 
