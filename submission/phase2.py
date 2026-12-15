@@ -11,6 +11,7 @@ Run from this folder:  python phase2.py
 
 Settings were chosen on the training patients from value lists fixed beforehand. They were re-chosen after
 the input changed from anisotropic diffusion to Butterworth, and the Canny sigma was later raised from 1 to 2 on the training scores,
+and TOLERANCE was raised from 10 to 14 (15 Dec) from a fixed list of changes tried one at a time on the training scores,
 so the test patients had been looked at before. The doctors' masks are used only to score.
 """
 import cv2
@@ -38,7 +39,7 @@ SOLIDITY = 0.9           # the convex hull is used only if the blob already fill
 A_CLASSES, A_OPEN, A_CLOSE = 2, 2, 2
 A_POST = (12, 0)       # 0 = that step is skipped
 # Method B+Canny: grey tolerance from the seed, Canny sigma, opening, closing; then the same after-step
-TOLERANCE, CANNY_SIGMA, B_OPEN, B_CLOSE = 10, 2, 1, 4
+TOLERANCE, CANNY_SIGMA, B_OPEN, B_CLOSE = 14, 2, 1, 4   # TOLERANCE 10 -> 14 (15 Dec): chosen on training
 B_POST = (0, 0)
 
 

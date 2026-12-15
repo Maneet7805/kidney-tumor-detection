@@ -26,7 +26,7 @@ if __name__ == "__main__":
         print(r[0], r[1], r[2], round(r[3], 3), round(r[4], 3), round(r[5], 1))
 
     chosen = next(r for r in rows if r[:3] == (10, 1, 99.5))
-    assert round(chosen[4], 3) == 0.793   # self-check against the submitted result
+    assert round(chosen[4], 3) == 0.808   # self-check against the submitted result
     print("min-max", run((10, 0, 100))[3:])
 
     def stretch_with_gas(raw):

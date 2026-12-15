@@ -94,3 +94,11 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
   3. The probability cut-off is chosen on training CV probabilities (best balanced accuracy), not fixed at 0.5: 0.68. Applied once to test.
 - Test numbers (Decision Tree depth 3): accuracy 0.895, recall 0.846, specificity 1.00, macro F1 0.887, AUC 0.923 (before: Gradient Boosting, accuracy 0.842, macro F1 0.825, AUC 0.872). The cut-off made no difference on test (same answers at 0.5).
 - The test set has now been used THREE times (and it was looked at after the change in the dummy baseline's tumour F1, 0.81 on test). The test gain is not clean evidence: models changed after seeing results. The report must say this. Test has only 6 no-tumour rows, so specificity 1.00 is 6 of 6.
+
+## Phase 2 change log
+- 15 Dec (Tumor A): region-growing TOLERANCE 10 -> 14 in `submission/phase2.py`. Nothing else changed.
+  - Why: 28 one-at-a-time changes were tried on the 44 TRAINING slices from fixed lists; only this one helped. Our rule: reopen Phase 2 if training Dice improves. (SOLIDITY 0.95 on top gave 0.811 but was NOT adopted.)
+  - Train B+Canny: Dice 0.793 -> 0.808, IoU 0.719 -> 0.731, slices at 0.75 or higher 34 -> 35. Method A unchanged (0.744). Test B+Canny (not used to choose): Dice 0.616 -> 0.609, IoU 0.529 -> 0.518.
+  - Caution for the report: the gain was found on the same 44 slices it is scored on, and comes mostly from four slices (56 z65, 582 z86/z88/z90). Patients 572, 465, 178 and 192 got slightly worse. It is a small, tuned-on-training gain, not proof of better generalisation.
+  - Test (114, 516) looked at again: Phase 2 test and Phase 3 test have now been used a FOURTH time. Held-out 172, 519 still unused.
+  - Phase 3 re-run on the new masks (features, model, cut-off all re-chosen on training CV). Chosen model changed: Decision Tree depth 3 -> depth 5, cut-off 0.68 -> 0.50. CV mean macro F1 0.757 -> 0.768, CV specificity 0.757 -> 0.736, CV AUC 0.788 -> 0.788. Test: accuracy 0.895 -> 0.737, recall 0.846 -> 0.769, specificity 1.00 -> 0.667, macro F1 0.887 -> 0.708, AUC 0.923 -> 0.718. Test is only 19 rows (6 no-tumour), so one slice moves these a lot. The earlier 0.895 was already not clean evidence (see Phase 3 change log).

@@ -22,8 +22,9 @@ Classical image processing on kidney CT slices from KiTS23.
 | Method | Train Dice | Train IoU | Test Dice | Test IoU |
 |---|---|---|---|---|
 | A | 0.744 | 0.678 | 0.612 | 0.523 |
-| B+Canny | 0.766 | 0.700 | 0.616 | 0.529 |
+| B+Canny | 0.808 | 0.731 | 0.609 | 0.518 |
 
 Phase 1 ranks the six methods by PSNR and CNR (training slices). The first, Butterworth low-pass, is passed
 to Phase 2. The Phase 2 settings were re-chosen on the training slices for this input, so the test slices had
-been looked at once before, with the earlier anisotropic diffusion input.
+been looked at once before, with the earlier anisotropic diffusion input. The region-growing tolerance was
+later raised from 10 to 14 on the training scores (see `docs/rules.md`), so the test slices were looked at again.

@@ -82,6 +82,6 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(14) as pool:
         table = pd.DataFrame(pool.map(run, range(len(list(variants())))))
     base = table.iloc[0]
-    assert (round(base["A"], 3), round(base["B+Canny"], 3)) == (0.744, 0.793)   # matches the submitted result
+    assert (round(base["A"], 3), round(base["B+Canny"], 3)) == (0.744, 0.808)   # matches the submitted result
     table.to_csv(Path(__file__).with_suffix(".csv"), index=False)
     print(table.to_string(index=False))
