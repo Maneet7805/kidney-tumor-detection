@@ -1,0 +1,88 @@
+# Rules: source of truth
+
+Taken from the brief (`CT036-3-3-IPPR - Assignment Question (September 2026 intake).pdf`) and the class recording.
+Read this before any decision. If something here conflicts with a later idea, this file wins.
+B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
+
+## General rules
+- B: Group of 4, KiTS dataset. Each member works on at least one target (kidney or tumour).
+- B: **Each member uses different algorithms in each phase. No two members may use the same algorithm.**
+- B: **Each member uses different images (different cases/patients).**
+- B: **At least 10 test images per organ.**
+- B: No deep learning, no pre-trained models, no Haar cascade, TensorFlow or pattern matching. Classical algorithms only.
+- L: Any algorithm from the lectures or the reference book is allowed. Anything else, **especially clustering**, needs his approval.
+- L: Two members in the same category must pick different algorithms (e.g. one region growing, one watershed; Roberts vs Sobel/Canny).
+- L: AI rating is **yellow**: AI is allowed for some tasks, **not for writing the report** (penalty, possibly 0). The AI use goes in an appendix.
+
+## Phase 1: enhancement
+- B: Normalise the clipped array to a grey range.
+- B: Compare edge-preserving filtering (bilateral or anisotropic diffusion) against median or Gaussian.
+- B: CLAHE on the soft-tissue band vs histogram equalisation; compare.
+- B: 2D DFT and log-magnitude spectrum; Butterworth low-pass or homomorphic filter.
+- B: Validate with **PSNR and CNR** (soft tissue vs background).
+- L: No minimum or maximum for enhancement; choose by your own judgement.
+
+## Phase 2: morphology and segmentation (main part of the assignment)
+- B goal: **isolate the target organ (kidney) and the lesion masks** from surrounding anatomy.
+- B step 1, **morphological operations**: **design custom structuring elements** for erosion, dilation, opening and closing, to **disconnect touching organs** and **fill internal holes** in organ masks.
+- B step 2: **implement and compare at least two classical segmentation approaches**.
+  - Strategy A example: Multi-Otsu or adaptive local thresholding.
+  - Strategy B example: marker-controlled watershed **or** seeded region growing initialised via spatial centroids.
+- L: **Two algorithms from two different categories.**
+- L: If an algorithm gives bad results you may add more (3 or 4 is fine). Show all of the work.
+- L: Morphology is applied **after** segmentation, "if you need": you decide the structuring element's size and shape to improve the result.
+- B step 3: measure overlap with the expert masks using **Dice and IoU**.
+- L: Choose the best output **by the two metrics and by visual inspection**.
+- L: **"Segmentation accuracy minimum 75%, Dice or IoU, whatever. I will not accept less than this."** Answered 11 Dec: the average over the TRAINING images (test may be lower).
+- L: A segmentation accuracy around 50% means "you did something wrong", whether in image choice, segmentation or enhancement.
+- B learning outcome: edge-, threshold-, **morphological**- and region-based segmentation all count as categories.
+
+## Phase 3: features and classification
+- B: Shape (compactness, circularity, eccentricity, area, perimeter-to-area, solidity), GLCM over several angles (energy, contrast, homogeneity, correlation, entropy), first-order stats (mean, variance, skewness, kurtosis).
+- B: Normalised feature vectors; a **classical** classifier; **70/30 split with 5-fold cross-validation**.
+- B: Confusion matrix; accuracy, sensitivity (recall), specificity, F1.
+- L (recorded briefing, see `../group_plan.md` and `../lecturer_questions.md`): CSV with **one row per image** and yes/no label columns; at least 10 features; features come from **your own segmented mask**; no-tumour cases = all-zero rows with label 0, or 10–20 images without a tumour; no HU. 40 train / 10 test or 70/30 with 5-fold are both fine (at least 50 images, 10 test). Corrected 14 Dec (Tumor A): the lecturer said the group uses ONE shared CSV for all 4 members; each member then does their own classification.
+- Phase 3 reference: **Lab 13** (`../../Lab/13 Lab/`, given by the lecturer). It includes Random Forest, so Random Forest needs no separate approval.
+- Decided 13 Dec (Tumor A): compare **Random Forest and Decision Tree**, chosen by 5-fold cross-validation on training. Still open: group approval of the shared columns.
+- No-tumour slices (13 Dec): 10 training (patients 42, 56, 192, 572, 582) and 6 test (patients 8, 25, 41), in `submission/data/slices_no_tumour/`. Rule in `submission/prepare_data.py`. Phase 1 and 2 do not use them. Patients 8, 25 and 41 are new: check against Tumor B's cases.
+
+## Deliverables
+- B code: commented, modular Python from raw slice to final class; include all test files.
+- B prototype minimum:
+  1. load an image or group of images;
+  2. show the segmented mask per organ;
+  3. overlay the **detected mask in red** and the **ground truth in green** on the original image, per organ and all organs together;
+  4. show Dice for segmentation, and accuracy, F1 and recall for classification.
+- L: In the demo, load one of your 10 test images and show the mask and overlay.
+- B report: about 8000 words (updated by the lecturer), APA, scholarly references. Must include maths, block diagrams, raw vs enhanced images, overlays and GLCM tables. **Critical analysis of failed images.**
+- B: Individual 10–15 min video: slides, live demo, and walking through the source code. Each member presents individually.
+- B marks: techniques 20, implementation 30, results 20, critical analysis 20, overall 10; prototype/video 20.
+- B: Workload matrix, plus one page per member of reflection.
+
+## Lecturer's answers, 11 Dec (asked in class)
+- **75% Dice is the average over the training images.** The test set may score lower.
+- **Algorithms:** any algorithm from the Ch. 7 segmentation diagram (slide 64) is fine. The four categories are edge, clustering, thresholding and region. A member using more than two algorithms may overlap with another member, with a justification. The justification must be strong: show that the other methods were tried and failed, so the overlap is a last resort.
+- **Failed images:** yes, write about them in the report and explain why they failed. This includes our first image set.
+- **Morphology:** use it both **before** and **after** segmentation.
+- **Image format:** any (NPZ, PNG, ...), but smaller files are preferred, since there will be 40+ images.
+- **Group:** the code is combined into one GUI. Phase 3 feature columns are the same for every member.
+
+## Our own standing decisions (Tumor A)
+- No HU input. Ground truth is used only for scoring and the stated image-selection rule: CNR ≥ 1.8 (raised from 1.5 on 11 Dec, after seeing training results), up to 8 slices per patient, at least 4 per patient.
+- Final image set (12 Dec): training 42, 56, 178, 192, 465, 572, 582 (44 slices); test 114, 516 (13 slices); held-out 172, 519. Patient 60 and slice 56 z58 were removed by score (user's decision), and the report must say so.
+- Settings are chosen on training from value lists fixed beforehand. Test is used once. The held-out set is kept for the final frozen method.
+- Phase 2 pair (current): Multi-Otsu (threshold) + seeded region growing from A's centroid with a Canny edge stop as a helper (region). Texture was dropped because it isn't in the lecturer's four categories.
+- No watershed, not even as a helper, unless there is truly no other way. It is Tumor B's main method, i.e. our direct tumour partner's, so the overlap is closer than Canny (a kidney teammate's). Decided 11 Dec. The kidney search area is our own, not a teammate's.
+
+- Common input and output format for the combined code is PNG (13 Dec): 16-bit image (raw + 2048), 0/255 masks. Teammates still need to agree to the same layout.
+
+## Teammates' cases (11 Dec, never use in our sets)
+- Kidney 1: 12, 16, 17, 18, 19, 20, 21, 22, 23, 36, 37, 38.
+- Kidney 2: 0, 1, 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15.
+- Tumor B: not known yet. Check for overlap once known.
+
+## Teammates' Phase 2 algorithms (11 Dec, avoid as a main method)
+- Kidney 1: global thresholding + Canny edges.
+- Kidney 2: Laplacian of Gaussian + region splitting and merging.
+- Tumor B: adaptive local thresholding + marker-controlled watershed.
+- Tumor A (us): Multi-Otsu + seeded region growing. Canny is used only as a stop rule inside region growing (overlap with Kidney 1, justified as a helper, not our main method).

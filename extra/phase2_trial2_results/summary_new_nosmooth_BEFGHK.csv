@@ -1,0 +1,8 @@
+image set,smoothing,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
+new,no extra smoothing,A,0.15922031712804854,0.0,0.1268447464178278,5/48,0.26223409224112076,0.10179789212647242,0.19270512064825068,3/18,"smooth=none, zone=tight, classes=2, open=1, close=2"
+new,no extra smoothing,B,0.18036301005795294,0.0,0.1477077621514764,5/48,0.2354696161788247,0.0,0.17596707029815128,3/18,"smooth=none, tolerance=20, open=1, close=2 | seed/zone from A(none, tight, 2, 1, 2)"
+new,no extra smoothing,E,0.16526495454664436,0.0,0.13890603483240832,6/48,0.2501306582408682,0.07754754216002871,0.18574173568722638,3/18,"smooth=none, tolerance=10, open=1, close=2 | seed/zone from A(none, tight, 2, 1, 2)"
+new,no extra smoothing,F,0.18798859171295954,0.0,0.15228320597904826,7/48,0.28028146633331014,0.12233329120721093,0.20225281722185767,2/18,"smooth=none, window=9, side=low, open=1, close=4 | seed/zone from A(none, tight, 2, 1, 2)"
+new,no extra smoothing,G,0.16209115200848603,0.0,0.1347886395562438,6/48,0.22987544096376458,0.0,0.17095434237821142,2/18,"smooth=none, sigma=1, open=1, close=4 | seed/zone from A(none, tight, 2, 1, 2)"
+new,no extra smoothing,H,0.18647157173697101,0.0,0.15429878191013685,6/48,0.2381171184936175,0.0,0.17925550905727394,3/18,"smooth=none, split_std,merge_diff=(10, 20), open=3, close=2 | seed/zone from A(none, tight, 2, 1, 2)"
+new,no extra smoothing,K,0.17986212107733235,0.0,0.1516929311729297,7/48,0.25031221346965205,0.10488283687912867,0.1864156491350191,3/18,"smooth=none, tolerance,window,tex_tol=(30, 5, 12), open=2, close=2 | seed/zone from A(none, tight, 2, 1, 2)"

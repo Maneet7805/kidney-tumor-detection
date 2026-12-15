@@ -1,0 +1,5 @@
+search area,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
+ours,A,0.46302825449422247,0.48392870487104633,0.39630908324724007,29/70,0.5849335941070375,0.7235000608494584,0.48677071824587664,8/21,"smooth=none, zone=mass|disk5|none|nearest, classes=2, open=1, close=4 | blob rule=largest+fill"
+ours,H,0.45770448229579025,0.5439215214251324,0.39772086662652106,30/70,0.593762906545051,0.7279622031580256,0.5012307326715368,8/21,"smooth=none, split_std,merge_diff=(5, 10), open=3, close=2 | seed/zone from A(none, mass|disk5|none|nearest, 2, 1, 4) | blob rule=largest+fill"
+ours,K,0.47209195189313896,0.607963471334042,0.41410288206788515,31/70,0.6038950501824578,0.7230413625304136,0.514465550999096,10/21,"smooth=none, tolerance,window,tex_tol=(10, 5, 12), open=2, close=4 | seed/zone from A(none, mass|disk5|none|nearest, 2, 1, 4) | blob rule=largest+fill"
+ours,H+K,0.4627903079746967,0.5486163855402997,0.40570322189867625,31/70,0.5991311110000632,0.732620320855615,0.508324279530924,10/21,combo=and | blob rule=largest+fill
