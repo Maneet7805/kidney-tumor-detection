@@ -14,6 +14,7 @@ import pandas as pd
 from scipy.stats import kurtosis, skew
 from skimage.feature import graycomatrix, graycoprops
 from skimage.measure import label, regionprops
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import GroupKFold, cross_val_predict
@@ -120,16 +121,34 @@ def main():
                   n_estimators=200, class_weight="balanced", random_state=SEED)),
               "Decision Tree": make_pipeline(StandardScaler(), DecisionTreeClassifier(
                   max_depth=5, class_weight="balanced", random_state=SEED))}
-    cv, scores = GroupKFold(n_splits=5), []
-    for name, model in models.items():
-        pred = cross_val_predict(model, train[FEATURES], train.has_tumor, groups=train.case, cv=cv)
-        scores.append({"model": name, "stage": "5-fold CV on training", **metrics(train.has_tumor, pred)})
-    best = max(scores, key=lambda s: s["F1"])["model"]                         # chosen on training only
+    baseline = DummyClassifier(strategy="most_frequent")      # always answers "tumour": the score to beat
+    cv, scores, cv_pred = GroupKFold(n_splits=5), [], {}
+    for name, model in {**models, "Dummy baseline": baseline}.items():
+        cv_pred[name] = cross_val_predict(model, train[FEATURES], train.has_tumor, groups=train.case, cv=cv)
+        scores.append({"model": name, "stage": "5-fold CV on training", **metrics(train.has_tumor, cv_pred[name])})
+    best = max(scores[:2], key=lambda s: s["F1"])["model"]                    # chosen on training only
     fitted = models[best].fit(train[FEATURES], train.has_tumor)
-    scores.append({"model": best, "stage": "test (used once)", **metrics(test.has_tumor, fitted.predict(test[FEATURES]))})
+    test_pred = fitted.predict(test[FEATURES])
+    scores.append({"model": best, "stage": "test (used once)", **metrics(test.has_tumor, test_pred)})
+    scores.append({"model": "Dummy baseline", "stage": "test (used once)", **metrics(
+        test.has_tumor, baseline.fit(train[FEATURES], train.has_tumor).predict(test[FEATURES]))})
     result = pd.DataFrame(scores)
     result.to_csv(RESULTS / "phase3_scores.csv", index=False)
     print(result.round(3).to_string(index=False))
+
+    # Failed images (for the report): the best model's wrong answers, in cross-validation and on test.
+    wrong = [d.assign(stage=stage, predicted=p)[d.has_tumor.to_numpy() != p]
+             for d, p, stage in ((train, cv_pred[best], "CV"), (test, test_pred, "test"))]
+    wrong = pd.concat(wrong)[["stage", "case", "slice", "has_tumor", "predicted", "area", "solidity", "mean"]]
+    wrong.to_csv(RESULTS / "phase3_wrong_images.csv", index=False)
+    print("\nwrong answers of", best, "(has_tumor 0 = false alarm, 1 = missed tumour):")
+    print(wrong.round(2).to_string(index=False))
+
+    # Which features the Random Forest relied on (fitted on training only).
+    forest = models["Random Forest"].fit(train[FEATURES], train.has_tumor)
+    importance = pd.Series(forest[-1].feature_importances_, FEATURES).sort_values(ascending=False)
+    importance.rename("importance").to_csv(RESULTS / "phase3_feature_importance.csv")
+    print("\ntop 8 features:\n" + importance.head(8).round(3).to_string())
 
 
 if __name__ == "__main__":
