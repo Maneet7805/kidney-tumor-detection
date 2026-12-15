@@ -5,18 +5,21 @@ Run from this folder:  python phase3.py   (about a minute: it segments all slice
 1. Every slice (tumour slices and no-tumour slices) goes through Phase 1 and Phase 2 (B+Canny mask).
 2. extract_features(grey, mask) gives the group's shared columns. No mask found -> every feature is 0.
 3. Label has_tumor comes from the doctors' mask (a label, never a feature). No HU anywhere.
-4. Random Forest and Decision Tree are compared by 5-fold cross-validation on the training patients
-   (folds never split a patient). The better one is scored once on the test patients.
+4. Inspired by Lab 13 (not copied): data checks, scaling, several tree-based classifiers plus a dummy baseline,
+   then confusion matrix, ROC/AUC, feature importance and the wrong images. Models are ranked by macro F1 in
+   5-fold cross-validation on the training patients (folds never split a patient); the winner is scored once
+   on the test patients.
 """
 import cv2
+from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 from scipy.stats import kurtosis, skew
 from skimage.feature import graycomatrix, graycoprops
 from skimage.measure import label, regionprops
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import confusion_matrix
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score, roc_curve
 from sklearn.model_selection import GroupKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -100,55 +103,99 @@ def make_table():
 
 
 def metrics(truth, pred):
-    """Confusion matrix and the four scores the brief asks for (tumour = positive)."""
+    """Confusion matrix counts, the scores the brief asks for (tumour = positive) and macro scores."""
     tn, fp, fn, tp = confusion_matrix(truth, pred, labels=[0, 1]).ravel()
-    recall, specificity = tp / (tp + fn), tn / (tn + fp)
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {"TN": tn, "FP": fp, "FN": fn, "TP": tp, "accuracy": (tp + tn) / len(truth),
-            "recall": recall, "specificity": specificity, "F1": f1}
+            "recall": tp / (tp + fn), "specificity": tn / (tn + fp),
+            "F1": f1_score(truth, pred, zero_division=0),
+            "macro_precision": precision_score(truth, pred, average="macro", zero_division=0),
+            "macro_recall": recall_score(truth, pred, average="macro", zero_division=0),
+            "macro_F1": f1_score(truth, pred, average="macro", zero_division=0)}
+
+
+def candidates():
+    """Our own candidate list, fixed before running. Tree-based only (k-NN, SVM, LDA, LR, Naive Bayes are teammates')."""
+    models = {"Dummy baseline": DummyClassifier(strategy="most_frequent")}
+    for depth in (2, 3, 5, 8):
+        models[f"Decision Tree depth {depth}"] = DecisionTreeClassifier(max_depth=depth, class_weight="balanced", random_state=SEED)
+    models["Random Forest"] = RandomForestClassifier(n_estimators=200, class_weight="balanced", random_state=SEED)
+    models["Extra Trees"] = ExtraTreesClassifier(n_estimators=200, class_weight="balanced", random_state=SEED)
+    models["Gradient Boosting"] = HistGradientBoostingClassifier(class_weight="balanced", random_state=SEED)   # library defaults
+    return models
+
+
+def save_charts(result, best, truth, prob, cv_prob, importance):
+    """The pictures: model comparison, confusion matrix, ROC curve, Random Forest feature importance."""
+    cv = result[result.stage == "CV"]
+    fig = Figure(figsize=(7, 4))
+    ax = fig.subplots()
+    for i, col in enumerate(("accuracy", "macro_F1", "recall", "specificity")):
+        ax.bar(np.arange(len(cv)) + i * 0.2 - 0.3, cv[col], 0.2, label=col)
+    ax.set_xticks(range(len(cv)), cv.model, rotation=20, ha="right", fontsize=8)
+    ax.set_ylim(0, 1.05); ax.legend(fontsize=8); ax.set_title("5-fold cross-validation on training (no patient split)")
+    fig.tight_layout(); fig.savefig(RESULTS / "phase3_comparison.png", dpi=100)
+
+    fig = Figure(figsize=(12, 4))
+    a, b, c = fig.subplots(1, 3)
+    cm = confusion_matrix(truth, prob >= 0.5, labels=[0, 1])
+    a.imshow(cm, cmap="Blues")
+    for (i, j), v in np.ndenumerate(cm):
+        a.text(j, i, v, ha="center", va="center", fontsize=14)
+    a.set_xticks([0, 1], ["no tumour", "tumour"]); a.set_yticks([0, 1], ["no tumour", "tumour"])
+    a.set_xlabel("Predicted"); a.set_ylabel("Actual"); a.set_title(f"Test confusion matrix: {best}")
+    for name, y, p in (("test", truth, prob), ("training CV", cv_prob[0], cv_prob[1])):
+        fpr, tpr, _ = roc_curve(y, p)
+        b.plot(fpr, tpr, label=f"{name} (AUC {roc_auc_score(y, p):.2f})")
+    b.plot([0, 1], [0, 1], "k--", label="random"); b.legend(fontsize=8); b.set_title(f"ROC: {best}")
+    b.set_xlabel("False positive rate"); b.set_ylabel("True positive rate")
+    c.barh(importance.index[:10][::-1], importance.values[:10][::-1]); c.set_title("Random Forest: top 10 features")
+    fig.tight_layout(); fig.savefig(RESULTS / "phase3_test_charts.png", dpi=100)
 
 
 def main():
     assert metrics([0, 0, 1, 1], [0, 1, 1, 1])["specificity"] == 0.5          # self-check
     table = make_table()
     assert table.shape[1] == 37 and set(table["split"]) == {"train", "test"}
+    assert not table.isna().any().any(), "missing values"                       # data-quality check
     table.to_csv(RESULTS / "phase3_features.csv", index=False)
     train, test = table[table.split == "train"], table[table.split == "test"]
     print(f"train {len(train)} rows ({train.has_tumor.sum()} tumour), test {len(test)} rows ({test.has_tumor.sum()} tumour)")
+    print("always answering 'tumour' scores", round(train.has_tumor.mean(), 3), "on training and", round(test.has_tumor.mean(), 3), "on test")
 
-    models = {"Random Forest": make_pipeline(StandardScaler(), RandomForestClassifier(
-                  n_estimators=200, class_weight="balanced", random_state=SEED)),
-              "Decision Tree": make_pipeline(StandardScaler(), DecisionTreeClassifier(
-                  max_depth=5, class_weight="balanced", random_state=SEED))}
-    baseline = DummyClassifier(strategy="most_frequent")      # always answers "tumour": the score to beat
-    cv, scores, cv_pred = GroupKFold(n_splits=5), [], {}
-    for name, model in {**models, "Dummy baseline": baseline}.items():
-        cv_pred[name] = cross_val_predict(model, train[FEATURES], train.has_tumor, groups=train.case, cv=cv)
-        scores.append({"model": name, "stage": "5-fold CV on training", **metrics(train.has_tumor, cv_pred[name])})
-    best = max(scores[:2], key=lambda s: s["F1"])["model"]                    # chosen on training only
-    fitted = models[best].fit(train[FEATURES], train.has_tumor)
-    test_pred = fitted.predict(test[FEATURES])
-    scores.append({"model": best, "stage": "test (used once)", **metrics(test.has_tumor, test_pred)})
-    scores.append({"model": "Dummy baseline", "stage": "test (used once)", **metrics(
-        test.has_tumor, baseline.fit(train[FEATURES], train.has_tumor).predict(test[FEATURES]))})
+    models, scores, cv_prob = candidates(), [], {}
+    for name, model in models.items():
+        pipe = make_pipeline(StandardScaler(), model)
+        cv_prob[name] = cross_val_predict(pipe, train[FEATURES], train.has_tumor, groups=train.case,
+                                          cv=GroupKFold(n_splits=5), method="predict_proba")[:, 1]
+        scores.append({"model": name, "stage": "CV", **metrics(train.has_tumor, cv_prob[name] >= 0.5),
+                       "AUC": roc_auc_score(train.has_tumor, cv_prob[name])})
+    best = max(scores[1:], key=lambda s: s["macro_F1"])["model"]                # training only
+    dummy_fit = make_pipeline(StandardScaler(), models["Dummy baseline"]).fit(train[FEATURES], train.has_tumor)
+    fitted = make_pipeline(StandardScaler(), models[best]).fit(train[FEATURES], train.has_tumor)
+    prob = fitted.predict_proba(test[FEATURES])[:, 1]
+    scores.append({"model": best, "stage": "test (used once)", **metrics(test.has_tumor, prob >= 0.5),
+                   "AUC": roc_auc_score(test.has_tumor, prob)})
+    scores.append({"model": "Dummy baseline", "stage": "test (used once)",
+                   **metrics(test.has_tumor, dummy_fit.predict(test[FEATURES])), "AUC": 0.5})
     result = pd.DataFrame(scores)
     result.to_csv(RESULTS / "phase3_scores.csv", index=False)
-    print(result.round(3).to_string(index=False))
+    show = ["model", "stage", "TN", "FP", "FN", "TP", "accuracy", "recall", "specificity", "macro_F1", "AUC"]
+    print(result[show].round(3).to_string(index=False))
+    print(f"\nbest by macro F1 in cross-validation: {best}\n")
+    print(classification_report(test.has_tumor, prob >= 0.5, target_names=["no tumour", "tumour"], zero_division=0))
 
-    # Failed images (for the report): the best model's wrong answers, in cross-validation and on test.
-    wrong = [d.assign(stage=stage, predicted=p)[d.has_tumor.to_numpy() != p]
-             for d, p, stage in ((train, cv_pred[best], "CV"), (test, test_pred, "test"))]
-    wrong = pd.concat(wrong)[["stage", "case", "slice", "has_tumor", "predicted", "area", "solidity", "mean"]]
+    # Failed images (for the report): wrong answers of the best model, with its probability of "tumour".
+    parts = ((train, cv_prob[best], "CV"), (test, prob, "test"))
+    wrong = pd.concat([d.assign(stage=s, p_tumour=p)[(p >= 0.5) != d.has_tumor.to_numpy()] for d, p, s in parts])
+    wrong = wrong[["stage", "case", "slice", "has_tumor", "p_tumour", "area", "solidity", "mean"]]
     wrong.to_csv(RESULTS / "phase3_wrong_images.csv", index=False)
-    print("\nwrong answers of", best, "(has_tumor 0 = false alarm, 1 = missed tumour):")
+    print("wrong answers (has_tumor 0 = false alarm, 1 = missed tumour):")
     print(wrong.round(2).to_string(index=False))
 
-    # Which features the Random Forest relied on (fitted on training only).
-    forest = models["Random Forest"].fit(train[FEATURES], train.has_tumor)
+    forest = make_pipeline(StandardScaler(), models["Random Forest"]).fit(train[FEATURES], train.has_tumor)
     importance = pd.Series(forest[-1].feature_importances_, FEATURES).sort_values(ascending=False)
     importance.rename("importance").to_csv(RESULTS / "phase3_feature_importance.csv")
-    print("\ntop 8 features:\n" + importance.head(8).round(3).to_string())
+    save_charts(result, best, test.has_tumor.to_numpy(), prob, (train.has_tumor.to_numpy(), cv_prob[best]), importance)
 
 
 if __name__ == "__main__":
