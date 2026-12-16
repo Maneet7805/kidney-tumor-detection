@@ -108,7 +108,7 @@ def make_table():
     for split, slices in sets:
         for s in slices:
             _, _, masks = segment(s["raw"])
-            rows.append({"member": "Tumor A", "organ": "tumor", "case": s["case"], "slice": s["z"], "split": split,
+            rows.append({"member": "Maneet", "organ": "tumor", "case": s["case"], "slice": s["z"], "split": split,
                          "has_kidney": int(s["kidney"].any()), "has_tumor": int(s["tumor"].any()),
                          **extract_features(to_grey(s["raw"]), masks["B+Canny"])})
     return pd.DataFrame(rows, columns=ID_LABEL + FEATURES)
