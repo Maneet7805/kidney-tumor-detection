@@ -108,3 +108,12 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Tumor A now uses Suhail's feature formulas (commit ae323f9; Abdul's copy is identical). Grey picture and mask unchanged.
 - Changed: compactness = P^2/(4 pi A), kurtosis = excess (normal 0), 45 and 135 degree texture columns swap names, separate mask pieces are averaged (all of our masks are one piece, so no value changed from this).
 - Re-run: same chosen model (Decision Tree depth 5, cut-off 0.50), test result identical. Training CV accuracy 0.816 -> 0.801, recall 0.841 -> 0.819, specificity 0.736 -> 0.743, macro F1 0.768 -> 0.755, AUC 0.788 -> 0.781. The values are only rescaled or renamed, so the small change should come from column order affecting the tree's tie-breaks (not tested).
+
+## Group GUI (16 Dec 2026)
+
+- Lives in `../project/` (outside this repo). Teammates' repos are cloned into `project/members/` and are not edited; `project/adapters/` only calls their functions.
+- One orientation for every slice: front at the top, patient's right on the image's right. Stephie's slices are flipped into their own view before their code runs and flipped back for display.
+- The GUI shows each member's own result files for averages and Phase 3 tables; it does not recalculate their numbers.
+- Checked (`project/check.py <member>`): per-slice Dice equals the member's own table for Maneet (57), Abdul (72), Suhail (50); Stephie's 40 feature rows are identical.
+- Truth differs between members: Stephie's tumour = label 2 only; Maneet and Abdul count tumour or cyst (label 2 or 3).
+- Stephie's cases 236, 481, 573, 577 are not on the laptop, so those slices are not listed.
