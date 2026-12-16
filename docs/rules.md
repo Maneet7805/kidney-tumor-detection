@@ -120,3 +120,9 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 
 ## Phase 3 feature chart (16 Dec 2026)
 - The top-10 feature chart now comes from the chosen Decision Tree (permutation importance on training, macro F1), not from Random Forest. Model, cut-off and all scores unchanged. Random Forest stays in the comparison until the lecturer answers about repeated classifiers.
+
+## Phase 1 winner rule changed (16 Dec 2026, Tumor A's decision)
+- Old: average of the PSNR rank and CNR rank. New: highest CNR among methods with PSNR >= 30, training slices (the same rule Abdul uses). Settings of each method still chosen by the old rank rule.
+- Reason: CNR says whether the tumour is easier to find; PSNR only rejects filters that change the picture heavily.
+- Changed AFTER seeing that the old rule ties three methods when all slices are averaged. Winner is Butterworth either way; Phase 2 and 3 unchanged.
+- Open: ask the lecturer whether the winner should come from training images or all images.

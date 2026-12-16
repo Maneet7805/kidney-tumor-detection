@@ -7,7 +7,7 @@ Run from this folder:  python phase1.py              (results, then a window wit
 2. Six enhancement methods, each applied to that picture on its own (not one after another).
 3. Choose each method's settings on the training patients.
 4. Measure the six with PSNR and CNR. The one passed to Phase 2 is chosen on the training patients
-   with the same rule as the settings (best_first); the test patients only report the scores.
+   slices: highest CNR among those with PSNR of at least 30 (pick_method); the test patients only report scores.
 
 The tumor and kidney masks are only used to measure results, never as an input to a method.
 """
@@ -47,6 +47,7 @@ HM_CUTOFF = 6        # homomorphic: where slow turns into fast, in cycles per pi
 
 BODY_CLOSE = 10      # normalisation: closing radius that repairs the body mask
 LOW_PCT, HIGH_PCT = 1, 99.5   # normalisation: tissue percentiles that become 0 and 255
+MIN_PSNR = 30        # a method below this PSNR changes the picture too much to be picked (16 Dec)
 PNG_OFFSET = 2048    # added by prepare_data.py so raw values fit in a 16-bit PNG
 MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means little); not tuned
 
@@ -235,6 +236,12 @@ def best_first(table):
     """Rank on PSNR and on CNR, average the two ranks; a tie goes to the higher PSNR (change less)."""
     score = (table["PSNR"].rank() + table["CNR"].rank()) / 2
     return table.assign(Score=score).sort_values(["Score", "PSNR"], ascending=False)
+
+
+def pick_method(table):
+    """Which method goes to Phase 2: the highest CNR among those with PSNR of at least MIN_PSNR."""
+    ok = table["PSNR"] >= MIN_PSNR
+    return table.assign(Allowed=ok.map({True: "yes", False: "no"})).sort_values(["Allowed", "CNR"], ascending=False)
 
 
 # ---------- Choosing the settings (training patients only) ----------
@@ -465,7 +472,7 @@ def main():
         print("\nWinning settings:", winners)
 
     # the method passed to Phase 2, chosen on training slices so the test slices stay unseen
-    choice = best_first(compare_methods(training, training_images)[0].dropna(subset=["PSNR"]))
+    choice = pick_method(compare_methods(training, training_images)[0].dropna(subset=["PSNR"]))
     choice.to_csv(RESULTS / "method_choice_training.csv", index=False)
     winner = choice["Method"].iloc[0]
     print("\nThe six methods on the training slices, best first")
