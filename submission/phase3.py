@@ -20,6 +20,7 @@ from skimage.feature import graycoprops
 from skimage.measure import label, regionprops
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.inspection import permutation_importance
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score, roc_curve
 from sklearn.model_selection import GroupKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
@@ -151,7 +152,7 @@ def pick_cutoff(truth, probs):
 
 
 def save_charts(result, best, cut, truth, prob, cv_prob, importance):
-    """The pictures: model comparison, confusion matrix, ROC curve, Random Forest feature importance."""
+    """The pictures: model comparison, confusion matrix, ROC curve, the chosen model's feature importance."""
     cv = result[result.stage == "CV"]
     fig = Figure(figsize=(7, 4))
     ax = fig.subplots()
@@ -174,7 +175,7 @@ def save_charts(result, best, cut, truth, prob, cv_prob, importance):
         b.plot(fpr, tpr, label=f"{name} (AUC {roc_auc_score(y, p):.2f})")
     b.plot([0, 1], [0, 1], "k--", label="random"); b.legend(fontsize=8); b.set_title(f"ROC: {best}")
     b.set_xlabel("False positive rate"); b.set_ylabel("True positive rate")
-    c.barh(importance.index[:10][::-1], importance.values[:10][::-1]); c.set_title("Random Forest: top 10 features")
+    c.barh(importance.index[:10][::-1], importance.values[:10][::-1]); c.set_title(f"{best}: top 10 features", fontsize=9)
     fig.tight_layout(); fig.savefig(RESULTS / "phase3_test_charts.png", dpi=100)
 
 
@@ -221,8 +222,9 @@ def main():
     print("wrong answers (has_tumor 0 = false alarm, 1 = missed tumour):")
     print(wrong.round(2).to_string(index=False))
 
-    forest = make_pipeline(StandardScaler(), models["Random Forest"]).fit(train[FEATURES], train.has_tumor)
-    importance = pd.Series(forest[-1].feature_importances_, FEATURES).sort_values(ascending=False)
+    # importance of the CHOSEN model: how much the training macro F1 drops when one feature is shuffled
+    shuffled = permutation_importance(fitted, train[FEATURES], train.has_tumor, scoring="f1_macro", n_repeats=20, random_state=SEED)
+    importance = pd.Series(shuffled.importances_mean, FEATURES).sort_values(ascending=False)
     importance.rename("importance").to_csv(RESULTS / "phase3_feature_importance.csv")
     save_charts(result, best, cut, test.has_tumor.to_numpy(), prob, (train.has_tumor.to_numpy(), cv_prob[best].mean(0)), importance)
 

@@ -117,3 +117,6 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Checked (`project/check.py <member>`): per-slice Dice equals the member's own table for Maneet (57), Abdul (72), Suhail (50); Stephie's 40 feature rows are identical.
 - Truth differs between members: Stephie's tumour = label 2 only; Maneet and Abdul count tumour or cyst (label 2 or 3).
 - Stephie's cases 236, 481, 573, 577 are not on the laptop, so those slices are not listed.
+
+## Phase 3 feature chart (16 Dec 2026)
+- The top-10 feature chart now comes from the chosen Decision Tree (permutation importance on training, macro F1), not from Random Forest. Model, cut-off and all scores unchanged. Random Forest stays in the comparison until the lecturer answers about repeated classifiers.
