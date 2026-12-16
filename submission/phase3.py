@@ -16,7 +16,7 @@ from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 from scipy.stats import kurtosis, skew
-from skimage.feature import graycomatrix, graycoprops
+from skimage.feature import graycoprops
 from skimage.measure import label, regionprops
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
@@ -30,7 +30,7 @@ from phase1 import PNG_OFFSET, RESULTS, ROOT, TEST_CASES, load_slices, to_grey
 from phase2 import segment
 
 LEVELS = 32                       # GLCM grey levels, distance 1 (the group's rule)
-ANGLES = {0: 0, 45: np.pi / 4, 90: np.pi / 2, 135: 3 * np.pi / 4}
+ANGLES = {0: (0, 1), 45: (-1, 1), 90: (-1, 0), 135: (-1, -1)}   # (row step, column step)
 PROPS = ("energy", "contrast", "homogeneity", "correlation", "entropy")
 SHAPE = ("area", "perimeter_area_ratio", "compactness", "circularity", "eccentricity", "solidity")
 STATS = ("mean", "variance", "skewness", "kurtosis")
@@ -41,41 +41,51 @@ SEED = 42
 SHUFFLES = range(100, 120)        # fold-arrangement seeds, fixed before running
 
 
-def extract_features(grey, mask, stretch=False):
+def glcm(levels, mask, dy, dx):
+    """Symmetric, normalised GLCM of one direction, only pairs with BOTH pixels inside the mask."""
+    h, w = levels.shape
+    y0, y1, x0, x1 = max(0, -dy), h - max(0, dy), max(0, -dx), w - max(0, dx)
+    a, b = levels[y0:y1, x0:x1], levels[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+    both = mask[y0:y1, x0:x1] & mask[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+    m = np.zeros((LEVELS, LEVELS))
+    np.add.at(m, (a[both], b[both]), 1)
+    m = m + m.T
+    return m / m.sum() if m.sum() else m
+
+
+def piece_features(grey, blob, region):
+    """The 30 values of one connected piece of the mask."""
+    area, perimeter = float(region.area), float(region.perimeter) + 1e-8
+    out = {"area": area, "perimeter_area_ratio": perimeter / area,
+           "compactness": perimeter ** 2 / (4 * np.pi * area), "circularity": 4 * np.pi * area / perimeter ** 2,
+           "eccentricity": region.eccentricity, "solidity": region.solidity}
+    levels = grey.astype(int) * LEVELS // 256
+    for angle, (dy, dx) in ANGLES.items():
+        m = glcm(levels, blob, dy, dx)
+        if not m.sum():                                    # piece too thin for this direction
+            out.update({f"{p}_{angle}": 0.0 for p in PROPS})
+            continue
+        for prop in PROPS[:4]:
+            out[f"{prop}_{angle}"] = float(np.nan_to_num(graycoprops(m[:, :, None, None], prop)[0, 0]))
+        out[f"entropy_{angle}"] = float(-(m[m > 0] * np.log2(m[m > 0])).sum())
+    v = grey[blob].astype(float)
+    out.update(mean=v.mean(), variance=v.var(), skewness=float(np.nan_to_num(skew(v))),
+               kurtosis=float(np.nan_to_num(kurtosis(v))))     # excess kurtosis: normal = 0
+    return out
+
+
+def extract_features(grey, mask):
     """The group's shared feature columns (30) for one 8-bit picture and one predicted mask.
 
-    stretch=True first spreads the grey shades inside the mask over the whole 0-255 range (off: undecided).
-    Shape is in pixels. GLCM pairs are counted only when both pixels are inside the mask.
+    The formulas are Suhail's (github.com/suhaill7/kidney-segmentation, commit ae323f9), used by the group
+    so each column means the same. Shape is in pixels. Each connected piece is measured on its own and the
+    pieces are averaged. No piece -> every feature is 0.
     """
-    mask = mask.astype(bool)
-    if not mask.any():
+    parts = label(mask.astype(bool))
+    rows = [piece_features(grey, parts == r.label, r) for r in regionprops(parts) if r.area >= 2]
+    if not rows:
         return dict.fromkeys(FEATURES, 0.0)
-    blob = max(regionprops(label(mask)), key=lambda r: r.area)
-    area, perimeter = float(mask.sum()), blob.perimeter
-    out = {"area": area, "perimeter_area_ratio": perimeter / area, "compactness": perimeter ** 2 / area,
-           "circularity": 4 * np.pi * area / perimeter ** 2 if perimeter else 0.0,
-           "eccentricity": blob.eccentricity, "solidity": blob.solidity}
-
-    values = grey[mask].astype(float)
-    if stretch and values.max() > values.min():
-        grey = np.round((grey - values.min()) / (values.max() - values.min()) * 255).clip(0, 255)
-        values = grey[mask]
-    out.update(mean=values.mean(), variance=values.var(), skewness=skew(values) if values.std() else 0.0,
-               kurtosis=kurtosis(values, fisher=False) if values.std() else 0.0)
-
-    levels = (grey.astype(int) * LEVELS // 256)
-    levels[~mask] = LEVELS                                   # extra level = outside the mask, dropped below
-    counts = graycomatrix(levels.astype(np.uint8), [1], list(ANGLES.values()), levels=LEVELS + 1, symmetric=True)
-    counts = counts[:LEVELS, :LEVELS].astype(float)          # shape (32, 32, 1, 4)
-    totals = counts.sum((0, 1))
-    probs = counts / np.where(totals == 0, 1, totals)
-    for i, angle in enumerate(ANGLES):
-        p = probs[:, :, :, i:i + 1]
-        nonzero = p[p > 0]
-        for prop in PROPS[:4]:
-            out[f"{prop}_{angle}"] = float(graycoprops(p, prop)[0, 0])
-        out[f"entropy_{angle}"] = float(-(nonzero * np.log2(nonzero)).sum())
-    return out
+    return {c: float(np.mean([row[c] for row in rows])) for c in FEATURES}
 
 
 def load_folder(folder):

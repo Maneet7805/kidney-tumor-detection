@@ -102,3 +102,9 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
   - Caution for the report: the gain was found on the same 44 slices it is scored on, and comes mostly from four slices (56 z65, 582 z86/z88/z90). Patients 572, 465, 178 and 192 got slightly worse. It is a small, tuned-on-training gain, not proof of better generalisation.
   - Test (114, 516) looked at again: Phase 2 test and Phase 3 test have now been used a FOURTH time. Held-out 172, 519 still unused.
   - Phase 3 re-run on the new masks (features, model, cut-off all re-chosen on training CV). Chosen model changed: Decision Tree depth 3 -> depth 5, cut-off 0.68 -> 0.50. CV mean macro F1 0.757 -> 0.768, CV specificity 0.757 -> 0.736, CV AUC 0.788 -> 0.788. Test: accuracy 0.895 -> 0.737, recall 0.846 -> 0.769, specificity 1.00 -> 0.667, macro F1 0.887 -> 0.708, AUC 0.923 -> 0.718. Test is only 19 rows (6 no-tumour), so one slice moves these a lot. The earlier 0.895 was already not clean evidence (see Phase 3 change log).
+
+### 2026-12-16: Phase 3 features switched to the group formulas
+
+- Tumor A now uses Suhail's feature formulas (commit ae323f9; Abdul's copy is identical). Grey picture and mask unchanged.
+- Changed: compactness = P^2/(4 pi A), kurtosis = excess (normal 0), 45 and 135 degree texture columns swap names, separate mask pieces are averaged (all of our masks are one piece, so no value changed from this).
+- Re-run: same chosen model (Decision Tree depth 5, cut-off 0.50), test result identical. Training CV accuracy 0.816 -> 0.801, recall 0.841 -> 0.819, specificity 0.736 -> 0.743, macro F1 0.768 -> 0.755, AUC 0.788 -> 0.781. The values are only rescaled or renamed, so the small change should come from column order affecting the tree's tie-breaks (not tested).
