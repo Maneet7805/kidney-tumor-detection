@@ -24,7 +24,8 @@ Classical image processing on kidney CT slices from KiTS23.
 | A | 0.744 | 0.678 | 0.612 | 0.523 |
 | B+Canny | 0.808 | 0.731 | 0.609 | 0.518 |
 
-Phase 1 picks, on the training slices, the highest CNR among the methods with PSNR of at least 30. That is
+Phase 1 picks, on the training slices, the highest CNR among the methods with PSNR of at least 31 (a change no bigger than
+the grain inside the training tumours, about 7 grey levels). That is
 Butterworth low-pass, which is passed to Phase 2. The Phase 2 settings were re-chosen on the training slices for this input, so the test slices had
 been looked at once before, with the earlier anisotropic diffusion input. The region-growing tolerance was
 later raised from 10 to 14 on the training scores (see `docs/rules.md`), so the test slices were looked at again.

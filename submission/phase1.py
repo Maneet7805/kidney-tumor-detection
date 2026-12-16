@@ -7,7 +7,7 @@ Run from this folder:  python phase1.py              (results, then a window wit
 2. Six enhancement methods, each applied to that picture on its own (not one after another).
 3. Choose each method's settings on the training patients.
 4. Measure the six with PSNR and CNR. The one passed to Phase 2 is chosen on the training patients
-   slices: highest CNR among those with PSNR of at least 30 (pick_method); the test patients only report scores.
+   slices: highest CNR among those with PSNR of at least 31, the grain level (pick_method); the test patients only report scores.
 
 The tumor and kidney masks are only used to measure results, never as an input to a method.
 """
@@ -47,7 +47,7 @@ HM_CUTOFF = 6        # homomorphic: where slow turns into fast, in cycles per pi
 
 BODY_CLOSE = 10      # normalisation: closing radius that repairs the body mask
 LOW_PCT, HIGH_PCT = 1, 99.5   # normalisation: tissue percentiles that become 0 and 255
-MIN_PSNR = 30        # a method below this PSNR changes the picture too much to be picked (16 Dec)
+MIN_PSNR = 31        # a method may not change the picture more than the grain in it; see grain_psnr() (16 Dec)
 PNG_OFFSET = 2048    # added by prepare_data.py so raw values fit in a 16-bit PNG
 MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means little); not tuned
 
@@ -236,6 +236,18 @@ def best_first(table):
     """Rank on PSNR and on CNR, average the two ranks; a tie goes to the higher PSNR (change less)."""
     score = (table["PSNR"].rank() + table["CNR"].rank()) / 2
     return table.assign(Score=score).sort_values(["Score", "PSNR"], ascending=False)
+
+
+def grain_psnr(slices, images):
+    """The PSNR of a change as big as the grain: grey spread in 5 x 5 windows inside the tumour, median over slices."""
+    grain = []
+    for s, image in zip(slices, images):
+        inside = ndi.binary_erosion(s["tumor"], iterations=3)   # leave out the tumour's edge
+        if inside.sum() > 100:
+            g = image.astype(float)
+            spread = np.sqrt(np.maximum(ndi.uniform_filter(g * g, 5) - ndi.uniform_filter(g, 5) ** 2, 0))
+            grain.append(np.median(spread[inside]))
+    return 20 * np.log10(255 / np.median(grain))
 
 
 def pick_method(table):
@@ -472,6 +484,7 @@ def main():
         print("\nWinning settings:", winners)
 
     # the method passed to Phase 2, chosen on training slices so the test slices stay unseen
+    assert round(grain_psnr(training, training_images)) == MIN_PSNR   # self-check: the line matches the data
     choice = pick_method(compare_methods(training, training_images)[0].dropna(subset=["PSNR"]))
     choice.to_csv(RESULTS / "method_choice_training.csv", index=False)
     winner = choice["Method"].iloc[0]

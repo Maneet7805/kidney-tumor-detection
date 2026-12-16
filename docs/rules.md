@@ -126,3 +126,4 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Reason: CNR says whether the tumour is easier to find; PSNR only rejects filters that change the picture heavily.
 - Changed AFTER seeing that the old rule ties three methods when all slices are averaged. Winner is Butterworth either way; Phase 2 and 3 unchanged.
 - Open: ask the lecturer whether the winner should come from training images or all images.
+- Line moved from 30 to 31 (16 Dec): 30 was copied from Abdul and had no reason of its own. 31 = PSNR of a change as big as the grain inside the training tumours (5 x 5 grey spread, median 7.2 levels; phase1.grain_psnr). Worked out after seeing the scores. Limits: a whole-body Laplacian noise estimate gives about 44 (rejects all); per-slice quartiles give about 28 to 34; Butterworth (31.26) passes only just. Winner unchanged.
