@@ -13,6 +13,8 @@ jobs:
           python-version: "3.12"
       - name: No syntax errors in any Python file
         run: python -m compileall -q gui members
+      - name: Pictures laid out as data/<member>/train and test, no patient in both
+        run: python gui/check_layout.py
       - name: No file over 50 MB, no nested git folder
         run: |
           test -z "$(find . -path ./.git -prune -o -type f -size +50M -print)"

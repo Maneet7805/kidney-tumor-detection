@@ -13,7 +13,6 @@ Run from this folder:  python phase3.py   (about a minute: it segments all slice
 """
 import sys
 
-import cv2
 from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
@@ -33,7 +32,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
-from phase1 import DATA, PNG_OFFSET, RESULTS, TEST_CASES, load_slices, to_grey
+from phase1 import RESULTS, load_slices, to_grey
 from phase2 import segment
 
 LEVELS = 32                       # GLCM grey levels, distance 1 (the group's rule)
@@ -96,22 +95,10 @@ def extract_features(grey, mask):
     return {c: float(np.mean([row[c] for row in rows])) for c in FEATURES}
 
 
-def load_folder(folder):
-    """Slices saved by prepare_data.py in one folder (tumour-free ones: the tumour mask is empty)."""
-    rows = []
-    for path in sorted(folder.glob("case_*_z???.png")):
-        raw = cv2.imread(str(path), cv2.IMREAD_UNCHANGED).astype(np.float32) - PNG_OFFSET
-        kidney = cv2.imread(str(path.with_name(f"{path.stem}_kidney.png")), cv2.IMREAD_UNCHANGED) > 0
-        rows.append({"raw": raw, "case": int(path.stem[5:10]), "z": int(path.stem[-3:]),
-                     "tumor": np.zeros_like(kidney), "kidney": kidney})
-    return rows
-
-
 def make_table():
     """One row per slice: ids, labels from the doctors' masks, features from our own mask."""
-    free = DATA / "slices_no_tumour"
     sets = [("train", load_slices()), ("test", load_slices(test=True)),
-            ("train", load_folder(free / "train")), ("test", load_folder(free / "test"))]
+            ("train", load_slices(tumour=False)), ("test", load_slices(test=True, tumour=False))]
     rows = []
     for split, slices in sets:
         for s in slices:

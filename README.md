@@ -29,7 +29,7 @@ Pick a member at the top, then click **Open image** (one picture) or **Open fold
 Nothing is preloaded: the member's own algorithm runs live on the picture you choose.
 The tabs show each phase (enhancement, segmentation steps, classification), the left panel shows the numbers for
 the opened image, and the bottom bar shows the member's training and test averages from the saved results.
-Pictures to try: `data/tumourA/slices/` and `members/tumourA/test_images/`.
+Pictures to try: `data/tumourA/test/` (every member's pictures are in `data/<member>/train` and `test`).
 
 Checks:
 

@@ -578,7 +578,7 @@ def selftest(app, folder):
         print(name, "ok:", it["label"], "| averages bar:", len(app.bar.winfo_children()), "widget(s)", flush=True)
     app.member.set(next(n for n in app.members if n.startswith("Tumour A")))
     app.items[app.member.get()] = []
-    pictures = sorted((common.DATA / "tumourA" / "slices").glob("case_*_z???.png"))[:3]
+    pictures = sorted((common.DATA / "tumourA" / "train").glob("case_*_z???.png"))[:3]
     app.add_files(pictures)
     it = app.current()
     assert it is not None and len(app.shown()) == 3

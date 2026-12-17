@@ -28,9 +28,8 @@ from skimage.measure import label
 from skimage.morphology import disk
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT.parents[1] / "data" / "tumourA"   # the slices and masks: data/tumourA/ at the top of the repo
+DATA = ROOT.parents[1] / "data" / "tumourA"   # the slices and masks: data/tumourA/train and test
 RESULTS = ROOT / "results"
-TEST_CASES = (135, 274, 427)           # patients kept for testing; no setting is chosen on them
 
 # Settings. Unless a comment says otherwise, each value is the winner of compare_settings().
 SIGMA = 0.5          # Gaussian: spread of the weights
@@ -55,17 +54,15 @@ MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means li
 
 # ---------- Loading and normalisation ----------
 
-def load_slices(test=False):
-    """The saved slices of the training patients, or of the test patients."""
+def load_slices(test=False, tumour=True):
+    """The slices in data/tumourA/train (or test): the ones with a tumour, or with tumour=False the no-tumour ones."""
     slices = []
-    for path in sorted((DATA / "slices").glob("case_*_z???.png")):
-        case, z = int(path.stem[5:10]), int(path.stem[-3:])
-        if (case in TEST_CASES) != test:
-            continue
+    for path in sorted((DATA / ("test" if test else "train")).glob("case_*_z???.png")):
         image, kidney, tumor = (cv2.imread(str(path.with_name(f"{path.stem}{part}.png")), cv2.IMREAD_UNCHANGED)
                                 for part in ("", "_kidney", "_tumor"))
-        slices.append({"raw": image.astype(np.float32) - PNG_OFFSET, "kidney": kidney > 0,
-                       "tumor": tumor > 0, "case": case, "z": z})
+        if tumor.any() == tumour:
+            slices.append({"raw": image.astype(np.float32) - PNG_OFFSET, "kidney": kidney > 0,
+                           "tumor": tumor > 0, "case": int(path.stem[5:10]), "z": int(path.stem[-3:])})
     return slices
 
 
@@ -457,16 +454,6 @@ def show_window(tabs, slices, images):
     root.mainloop()
 
 
-def save_test_images(slices, images):
-    """The test slices as ordinary PNG files, each with its true tumor mask."""
-    folder = ROOT / "test_images"
-    folder.mkdir(exist_ok=True)
-    for s, image in zip(slices, images):
-        name = f"case{int(s['case'])}_z{int(s['z']):03d}"
-        cv2.imwrite(str(folder / f"{name}.png"), image)
-        cv2.imwrite(str(folder / f"{name}_tumor_mask.png"), s["tumor"].astype(np.uint8) * 255)
-
-
 def main():
     RESULTS.mkdir(exist_ok=True)
     training, test = load_slices(), load_slices(test=True)
@@ -494,11 +481,10 @@ def main():
     print("\nThe six methods on the test slices (mean over all test slices)")
     print(table.round(4).to_string(index=False))
 
-    save_test_images(test, test_images)
     table.attrs.update(slices=len(test), winner=winner)
     tabs = make_tabs(table, per_slice)
     save_tabs(tabs, test[0], test_images[0])
-    print(f"\nSaved: tables, test images and one PNG per tab in {RESULTS}")
+    print(f"\nSaved: tables and one PNG per tab in {RESULTS}")
     show_window(tabs, test, test_images)
 
 if __name__ == "__main__":

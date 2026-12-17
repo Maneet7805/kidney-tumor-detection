@@ -31,20 +31,18 @@ def _load(path):
 def items():
     """Only for the self-check and check.py: the window itself preloads nothing."""
     found = []
-    for folder in ("slices", "slices_no_tumour/train", "slices_no_tumour/test"):
-        for p in sorted((DATA / "tumourA" / folder).glob("case_*_z???.png")):
-            test = folder.endswith("test") or (folder == "slices" and int(p.stem[5:10]) in p1.TEST_CASES)
-            found.append(item(p.stem, "test" if test else "train", _load(p)))
+    for split in ("train", "test"):
+        for p in sorted((DATA / "tumourA" / split).glob("case_*_z???.png")):
+            found.append(item(p.stem, split, _load(p)))
     return found
 
 
 def all_slices():
     """Your two result files averaged together, each weighted by its number of slices."""
-    cases = [int(p.stem[5:10]) for p in (DATA / "tumourA" / "slices").glob("case_*_z???.png")]
-    n_test = sum(c in p1.TEST_CASES for c in cases)
+    n_test, n_train = len(p1.load_slices(test=True)), len(p1.load_slices())
     chose, tested = (pd.read_csv(RESULTS / f).set_index("Method")[["PSNR", "CNR"]]
                      for f in ("method_choice_training.csv", "method_comparison.csv"))
-    return ((chose * (len(cases) - n_test) + tested.loc[chose.index] * n_test) / len(cases)).reset_index()
+    return ((chose * n_train + tested.loc[chose.index] * n_test) / (n_train + n_test)).reset_index()
 
 
 def segment(d):
