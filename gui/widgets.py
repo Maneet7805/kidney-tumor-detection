@@ -24,7 +24,7 @@ def is_number(text):
 
 
 class Table(ttk.Frame):
-    """Header row shaded, a line between every cell, numbers right-aligned, scrolls when long."""
+    """Header row shaded, a line between every cell, numbers and their headings right-aligned, scrolls when long."""
 
     def __init__(self, parent, headers, rows, max_rows, on_row=None):
         super().__init__(parent)
@@ -40,7 +40,7 @@ class Table(ttk.Frame):
             for c, text in enumerate(row):
                 cell = tk.Label(inner, text=text, font=BOLD if r == 0 else FONT, padx=8, pady=3,
                                 bg=HEAD if r == 0 else "white", fg="#1f3d7a" if r == 0 else "#222",
-                                anchor="e" if numeric[c] and r else "w")
+                                anchor="e" if numeric[c] else "w")
                 cell.grid(row=r, column=c, sticky="nsew", pady=(0, 1))
                 cells.append(cell)
                 if on_row and r:

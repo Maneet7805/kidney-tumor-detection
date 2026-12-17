@@ -130,8 +130,10 @@ def pages(d):
 
     has = truth is not None and truth.any()
     side = f"{p2.AREA_SE.shape[0]} x {p2.AREA_SE.shape[1]}"
-    out["P2-1"] = page([img("Input (Butterworth)", image), img("Body", grey > 0),
-                        img(f"Search area (opened with {side} square)", area)],
+    steps = {}
+    p2.search_area(image, steps)
+    out["P2-1"] = page([img("Input (Butterworth)", image), img("Soft tissue (before opening)", steps["before"]),
+                        img(f"After opening ({side} square)", steps["after"]), img("Search area (beside the spine)", area)],
                        tables=[table(["This image", "Value"], [("Search area (pixels)", int(area.sum())),
                                                                ("Doctor's tumour inside the search area", f"{(truth & area).sum() / truth.sum():.0%}" if has else "no tumour marked")])])
     a_raw = p2.threshold_method(image, area)

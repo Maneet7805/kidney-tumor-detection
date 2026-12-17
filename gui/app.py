@@ -140,7 +140,7 @@ class App:
         self.members, broken = load_members()
         self.items = {name: [] for name in self.members}     # nothing is preloaded: images come from Open image / Open folder
         self.pages, self.dice, self.failed = {}, {}, {}
-        self.page_worker, self.dice_worker = ThreadPoolExecutor(1), ThreadPoolExecutor(1)
+        self.page_worker, self.dice_worker, self.now_worker = ThreadPoolExecutor(1), ThreadPoolExecutor(1), ThreadPoolExecutor(1)
         self.pending = {}
         for name in ("TkDefaultFont", "TkTextFont"):
             tkfont.nametofont(name).configure(family=FONT[0], size=FONT[1])
@@ -189,15 +189,28 @@ class App:
         self.tab_bar.pack(fill="x")
         self.status = ttk.Label(right, foreground="#555", wraplength=900)
         self.status.pack(fill="x")
-        self.lower = ttk.Frame(right)                    # tables keep their height, the pictures take the rest
-        self.lower.pack(side="bottom", fill="x")
-        upper = ttk.Frame(right)
-        upper.pack(fill="both", expand=True)
+        holder = ttk.Frame(right)                        # the whole page scrolls: big pictures, then the tables
+        holder.pack(fill="both", expand=True)
+        self.scroller = tk.Canvas(holder, highlightthickness=0, background=PAPER)
+        bar = ttk.Scrollbar(holder, command=self.scroller.yview)
+        self.scroller.configure(yscrollcommand=bar.set)
+        bar.pack(side="right", fill="y")
+        self.scroller.pack(side="left", fill="both", expand=True)
+        page_box = ttk.Frame(self.scroller)
+        window = self.scroller.create_window((0, 0), window=page_box, anchor="nw")
+        page_box.bind("<Configure>", lambda e: self.scroller.configure(scrollregion=self.scroller.bbox("all")))
+        self.scroller.bind("<Configure>", lambda e: self.scroller.itemconfigure(window, width=e.width))
+        self.scroller.bind_all("<MouseWheel>", lambda e: str(e.widget).startswith(str(holder)) and
+                               self.scroller.yview_scroll(-int(e.delta / 120), "units"))
         self.figure = Figure(layout="constrained")
-        self.canvas = FigureCanvasTkAgg(self.figure, upper)
-        NavigationToolbar2Tk(self.canvas, upper).pack(side="bottom", fill="x")
-        self.canvas.get_tk_widget().config(width=200, height=200)
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        self.canvas = FigureCanvasTkAgg(self.figure, page_box)
+        self.canvas.get_tk_widget().config(width=200, height=640)
+        self.canvas.get_tk_widget().pack(fill="x")
+        NavigationToolbar2Tk(self.canvas, page_box).pack(fill="x")
+        self.lower = ttk.Frame(page_box)
+        self.lower.pack(fill="x")
+        self.panels = {}                                 # axis -> panel, so a double-click can enlarge it
+        self.canvas.mpl_connect("button_press_event", self.enlarge)
         self.ticks = {name: tk.BooleanVar(value=True) for name in self.members}
         if broken:
             self.status.config(text="Not loaded: " + "; ".join(broken))
@@ -314,18 +327,23 @@ class App:
             traceback.print_exception(error)
         done(None if error else future.result(), error)
 
-    def compute(self, key, job):
-        """Run a page calculation once, keep the result, then redraw."""
-        if key in self.pages or key in self.failed or ("page", key) in self.pending:
+    def compute(self, key, job, background=False):
+        """Run a page calculation once, keep the result, then redraw. The page you look at never waits behind the preload."""
+        mine = ("preload" if background else "page", key)
+        if key in self.pages or key in self.failed or mine in self.pending or ("page", key) in self.pending:
             return
-        self.pending[("page", key)] = self.page_worker.submit(job)
+        self.pending[mine] = (self.page_worker if background else self.now_worker).submit(job)
         def done(result, error):
+            if key in self.pages or key in self.failed:     # the other worker got there first
+                return
             if error:
                 self.failed[key] = f"{type(error).__name__}: {error}"
             else:
                 self.pages[key] = result
-            self.show()
-        self.watch(("page", key), done)
+            it = self.current()
+            if it and key[:2] == (self.member.get(), it["label"]):    # other images finishing must not redraw this page
+                self.show()
+        self.watch(mine, done)
 
     # ---------- drawing ----------
     def change_phase(self):
@@ -342,6 +360,7 @@ class App:
 
     def clear(self, message=""):
         self.figure.clear()
+        self.panels.clear()
         for child in self.lower.winfo_children():
             child.destroy()
         self.status.config(text=message)
@@ -349,6 +368,14 @@ class App:
     def show(self):
         it = self.current()
         self.drawn = None if it is None else (self.member.get(), it["label"])
+        if self.all_view.get():                                  # the combined view ignores the tabs, so hide them
+            self.tab_bar.pack_forget()
+        elif not self.tab_bar.winfo_ismapped():
+            self.tab_bar.pack(fill="x", before=self.status)
+        view = (self.drawn, self.phase.get(), self.tab.get(), self.all_view.get())
+        if view != getattr(self, "last_view", None):             # scroll to the top only when the page itself changes
+            self.scroller.yview_moveto(0)
+        self.last_view = view
         self.update_info()
         if it is None:
             self.clear("No image yet. Use Open image or Open folder.")
@@ -366,7 +393,14 @@ class App:
                 self.draw_all(it, self.pages[key])
             else:
                 self.draw_page(self.pages[key][self.tab.get()])
+        self.fit()
         self.canvas.draw_idle()
+
+    def fit(self):
+        """Picture as tall as the window allows (380 to 640 px): short pages show everything at once, tall ones scroll."""
+        self.root.update_idletasks()
+        room = self.scroller.winfo_height() - self.lower.winfo_reqheight() - 50      # 50 = the zoom toolbar
+        self.canvas.get_tk_widget().config(height=int(max(380, min(room, 640))))
 
     def draw_page(self, page):
         self.clear(page["note"])
@@ -378,10 +412,32 @@ class App:
         if rows:
             grid = self.figure.add_gridspec(len(rows), 1)
             for r, row in enumerate(rows):
+                if len(row) == 1 and row[0][0] == "bar":          # a lone bar chart does not need the full width
+                    self.paint(self.figure.add_subplot(grid[r].subgridspec(1, 3, width_ratios=[1, 2, 1])[1]), row[0])
+                    continue
                 cells = grid[r].subgridspec(1, len(row))
                 for c, panel in enumerate(row):
-                    draw_panel(self.figure.add_subplot(cells[c]), panel)
+                    self.paint(self.figure.add_subplot(cells[c]), panel)
         self.add_tables(page["tables"])
+
+    def paint(self, axis, panel):
+        self.panels[axis] = panel
+        draw_panel(axis, panel)
+
+    def enlarge(self, event):
+        """Double-click a picture or chart: open it big in its own window."""
+        panel = self.panels.get(event.inaxes)
+        if not (event.dblclick and panel):
+            return
+        win = tk.Toplevel(self.root)
+        win.title(panel[1])
+        win.geometry("900x900")
+        figure = Figure(layout="constrained")
+        canvas = FigureCanvasTkAgg(figure, win)
+        NavigationToolbar2Tk(canvas, win).pack(side="bottom", fill="x")
+        canvas.get_tk_widget().pack(fill="both", expand=True)
+        draw_panel(figure.add_subplot(), panel)
+        canvas.draw()
 
     def add_tables(self, tables, parent=None):
         """Side by side when they fit, otherwise one under the other with fewer visible rows."""
@@ -430,13 +486,14 @@ class App:
     def draw_all(self, it, result):
         d, found = result
         self.clear(f"{it['label']} (from {self.member.get()}): every member's final method on the same original slice. "
-                   "Green = doctor's mask.")
+                   "Green = doctor's mask (light green = kidney, dark green = tumour).")
         axis = self.figure.add_subplot()
-        draw_panel(axis, common.img(it["label"], d["raw"]))
-        for truth in (truth_for(d, "kidney"), d["tumor"]):
+        self.paint(axis, common.img(it["label"], d["raw"]))
+        legend, rows = [], []
+        for organ, truth, colour in (("kidney", truth_for(d, "kidney"), "lime"), ("tumour", d["tumor"], "darkgreen")):
             if truth is not None and truth.any():
-                axis.contour(truth, levels=[0.5], colors="lime", linewidths=0.8)
-        legend, rows = [Line2D([], [], color="lime", label="doctor")], []
+                axis.contour(truth, levels=[0.5], colors=colour, linewidths=1.0)
+                legend.append(Line2D([], [], color=colour, label=f"doctor: {organ}"))
         for n, (name, module) in enumerate(self.members.items()):
             mask = found[name]
             if isinstance(mask, str):
@@ -481,7 +538,7 @@ class App:
         for it in self.items[member]:                    # calculate every opened image now, in the background
             if it["split"] == "opened":
                 self.ask_dice(member, it)
-                self.compute((member, it["label"], "pages"), lambda it=it: module.pages(it["load"]()))
+                self.compute((member, it["label"], "pages"), lambda it=it: module.pages(it["load"]()), background=True)
 
     def open_image(self):
         paths = filedialog.askopenfilenames(filetypes=[("CT slice", "*.png *.npz")])
