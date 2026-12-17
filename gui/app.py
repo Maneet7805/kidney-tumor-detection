@@ -464,13 +464,14 @@ class App:
     def draw_all(self, it, result):
         d, found = result
         self.clear(f"{it['label']} (from {self.member.get()}): every member's final method on the same original slice. "
-                   "Green = doctor's mask.")
+                   "Green = doctor's mask (light green = kidney, dark green = tumour).")
         axis = self.figure.add_subplot()
         self.paint(axis, common.img(it["label"], d["raw"]))
-        for truth in (truth_for(d, "kidney"), d["tumor"]):
+        legend, rows = [], []
+        for organ, truth, colour in (("kidney", truth_for(d, "kidney"), "lime"), ("tumour", d["tumor"], "darkgreen")):
             if truth is not None and truth.any():
-                axis.contour(truth, levels=[0.5], colors="lime", linewidths=0.8)
-        legend, rows = [Line2D([], [], color="lime", label="doctor")], []
+                axis.contour(truth, levels=[0.5], colors=colour, linewidths=1.0)
+                legend.append(Line2D([], [], color=colour, label=f"doctor: {organ}"))
         for n, (name, module) in enumerate(self.members.items()):
             mask = found[name]
             if isinstance(mask, str):
