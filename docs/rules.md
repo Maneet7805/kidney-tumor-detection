@@ -41,8 +41,8 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - B: Shape (compactness, circularity, eccentricity, area, perimeter-to-area, solidity), GLCM over several angles (energy, contrast, homogeneity, correlation, entropy), first-order stats (mean, variance, skewness, kurtosis).
 - B: Normalised feature vectors; a **classical** classifier; **70/30 split with 5-fold cross-validation**.
 - B: Confusion matrix; accuracy, sensitivity (recall), specificity, F1.
-- L (recorded briefing, see `../group_plan.md` and `../lecturer_questions.md`): CSV with **one row per image** and yes/no label columns; at least 10 features; features come from **your own segmented mask**; no-tumour cases = all-zero rows with label 0, or 10–20 images without a tumour; no HU. 40 train / 10 test or 70/30 with 5-fold are both fine (at least 50 images, 10 test). Corrected 14 Dec (Tumor A): the lecturer said the group uses ONE shared CSV for all 4 members; each member then does their own classification.
-- Phase 3 reference: **Lab 13** (`../../Lab/13 Lab/`, given by the lecturer). It includes Random Forest, so Random Forest needs no separate approval.
+- L (recorded lecturer briefing): CSV with **one row per image** and yes/no label columns; at least 10 features; features come from **your own segmented mask**; no-tumour cases = all-zero rows with label 0, or 10–20 images without a tumour; no HU. 40 train / 10 test or 70/30 with 5-fold are both fine (at least 50 images, 10 test). Corrected 14 Dec (Tumor A): the lecturer said the group uses ONE shared CSV for all 4 members; each member then does their own classification.
+- Phase 3 reference: **Lab 13** (given by the lecturer). It includes Random Forest, so Random Forest needs no separate approval.
 - Decided 13 Dec (Tumor A): compare **Random Forest and Decision Tree**, chosen by 5-fold cross-validation on training. Still open: group approval of the shared columns.
 - No-tumour slices (13 Dec): 10 training (patients 42, 56, 192, 572, 582) and 6 test (patients 8, 25, 41), in `submission/data/slices_no_tumour/`. Rule in `submission/prepare_data.py`. Phase 1 and 2 do not use them. Patients 8, 25 and 41 are new: check against Tumor B's cases.
 
@@ -111,7 +111,7 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 
 ## Group GUI (16 Dec 2026)
 
-- Lives in `gui/` of this repo (first built outside it in `../project/`, now in `archive_old_work/`). Teammates' code stays in `members/<name>/` and is not edited; `gui/adapters/` only calls their functions.
+- Lives in `gui/` of this repo. Teammates' code stays in `members/<name>/` and is not edited; `gui/adapters/` only calls their functions.
 - One orientation for every slice: front at the top, patient's right on the image's right. Stephie's slices are flipped into their own view before their code runs and flipped back for display.
 - The GUI shows each member's own result files for averages and Phase 3 tables; it does not recalculate their numbers.
 - Checked (`gui/check.py <member>`): per-slice Dice equals the member's own table for Maneet (57), Abdul (72), Suhail (50); Stephie's 40 feature rows are identical.
@@ -161,11 +161,11 @@ Rule fixed before the set was built (nothing below was changed after seeing resu
 - Phase 1 setting rule: each method is judged at its best setting that passes the PSNR line (highest CNR); the winner is the method with the highest CNR among those. Settings and line come from training slices only.
 - The earlier 8-patient version of this set gave Phase 3 test accuracy 0.50 (6 training patients, 2 test patients); that is why the set was widened.
 
-### Final new-set decisions and numbers (17 Dec 2026, Tumor A). The new set replaces the old one; the old set is in `../archive_old_work/submission_old_set/`
+### Final new-set decisions and numbers (17 Dec 2026, Tumor A). The new set replaces the old one; the old set is kept outside the repo
 - Phase 1: winner picked on the 42 TRAINING slices only (highest CNR among settings with PSNR at least 35, the grain level, 34.97 on training). Butterworth low-pass (cutoff 120, order 1) PSNR 35.37 / CNR 1.345. Others on training: Anisotropic diffusion 37.40 / 1.294, Gaussian 42.81 / 1.289; Histogram equalisation, CLAHE and Homomorphic fail the PSNR line. The test patients only report scores (Butterworth CNR 1.161, original 1.081).
 - Phase 2: only change after the settings check on training: `A_OPEN` 2 to 1. Multi-Otsu: training Dice 0.757 (30 of 42 at or above 0.75), test 0.637. Canny + seeded region growing: training 0.703, test 0.661. At least one method reaches 0.75 on training (the lecturer's rule).
 - Phase 3: classifier settings and the winner chosen by training repeated GroupKFold cross-validation, mean AUC (20 shuffles); cut-off from training (best balanced accuracy). Winner Logistic Regression (C=10), training AUC 0.806. A slice whose predicted mask is empty gets probability 0. Test, used once for the final score: cut-off 0.61, accuracy 0.783 (18 of 23), recall 0.765, specificity 0.833, AUC 0.794, macro F1 0.753. The "always tumour" baseline gets accuracy 0.739.
 - Test looks, counted honestly: the test patients were scored many times on this set during Phase 2 and Phase 3 trials (several printed runs, a shortlist of 9 variants, a batch of 4 lighter variants, and the widened run). Nothing was chosen by them: every setting, winner and cut-off above comes from the training numbers. Say this plainly in the report.
 - Weak points to state in the report: accuracy is only slightly above the baseline; Phase 2 training Dice is just above the 0.75 line; the test set is small (3 patients with tumour, 6 no-tumour slices).
 - GUI (decision 17 Dec): nothing is preloaded; the user opens one image or a folder and everything is calculated live. Panel titles use method names (Multi-Otsu, Canny + seeded region growing), never letters. The averages come from saved result files and are shown for reference only.
-- Repository (17 Dec): clean layout `gui/`, `members/`, `data/`, `docs/`; old `submission/` and `extra/` moved to `../archive_old_work/` (outside the repo, nothing deleted). `main` is protected and teammates work through pull requests (see `CONTRIBUTING.md`).
+- Repository (17 Dec): clean layout `gui/`, `members/`, `data/`, `docs/`; old `submission/` and `extra/` moved out of the repo (nothing deleted). `main` is protected and teammates work through pull requests (see `CONTRIBUTING.md`).
