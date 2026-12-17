@@ -27,7 +27,7 @@ Your folders: `members/<you>/`, `data/<you>/`, `gui/adapters/<you>.py`. Do not e
 - Settings and methods are chosen on **training** images only. The test images never choose anything.
 - At least 40 training images and 10 test images per organ.
 - No images preloaded in the window: the user opens one image (or a folder) and everything is calculated live for it.
-- Do not rename or move files.
+- Do not rename or move files, except to put your pictures in the standard layout: ALL your pictures in `data/<you>/train/` and `data/<you>/test/`, one patient never in both, no separate demo folder (`test/` is the demo). `python gui/check_layout.py` checks it and runs on every pull request. Tumour A is the worked example.
 - No attribution lines (such as "Co-Authored-By" or "Generated with ...") in commit messages or pull request descriptions, including when an AI assistant writes them.
 
 ## 3. How to make a change
