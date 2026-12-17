@@ -368,6 +368,10 @@ class App:
     def show(self):
         it = self.current()
         self.drawn = None if it is None else (self.member.get(), it["label"])
+        if self.all_view.get():                                  # the combined view ignores the tabs, so hide them
+            self.tab_bar.pack_forget()
+        elif not self.tab_bar.winfo_ismapped():
+            self.tab_bar.pack(fill="x", before=self.status)
         view = (self.drawn, self.phase.get(), self.tab.get(), self.all_view.get())
         if view != getattr(self, "last_view", None):             # scroll to the top only when the page itself changes
             self.scroller.yview_moveto(0)
