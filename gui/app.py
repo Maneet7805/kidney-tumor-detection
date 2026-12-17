@@ -393,7 +393,14 @@ class App:
                 self.draw_all(it, self.pages[key])
             else:
                 self.draw_page(self.pages[key][self.tab.get()])
+        self.fit()
         self.canvas.draw_idle()
+
+    def fit(self):
+        """Picture as tall as the window allows (380 to 640 px): short pages show everything at once, tall ones scroll."""
+        self.root.update_idletasks()
+        room = self.scroller.winfo_height() - self.lower.winfo_reqheight() - 50      # 50 = the zoom toolbar
+        self.canvas.get_tk_widget().config(height=int(max(380, min(room, 640))))
 
     def draw_page(self, page):
         self.clear(page["note"])
@@ -405,6 +412,9 @@ class App:
         if rows:
             grid = self.figure.add_gridspec(len(rows), 1)
             for r, row in enumerate(rows):
+                if len(row) == 1 and row[0][0] == "bar":          # a lone bar chart does not need the full width
+                    self.paint(self.figure.add_subplot(grid[r].subgridspec(1, 3, width_ratios=[1, 2, 1])[1]), row[0])
+                    continue
                 cells = grid[r].subgridspec(1, len(row))
                 for c, panel in enumerate(row):
                     self.paint(self.figure.add_subplot(cells[c]), panel)
