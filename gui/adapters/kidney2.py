@@ -1,4 +1,6 @@
 """Kidney 2 (Suhail): bilateral, LoG vs split-and-merge, SVM."""
+import json
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -15,6 +17,8 @@ ORGAN = "kidney"
 HOME = MEMBERS / "kidney2"
 OUT = HOME / "outputs"
 SETTINGS = load_settings()
+# both methods' tuned settings (training images only), saved by run_all.py
+TUNED = json.loads((OUT / "metrics.json").read_text())["phase2_settings"]
 # joblib files can run code when loaded: these are our own teammates' models from their repos, nothing else
 MODELS = joblib.load(OUT / "phase3_svm_models.joblib")
 
@@ -77,16 +81,14 @@ def pages(d):
 
     results = {}
     for method in ("log", "split_merge"):
-        params = SETTINGS["params"] if method == SETTINGS["segmentation"] else {}
-        results[method] = p2.segment(enhanced, method, **params)
+        results[method] = p2.segment(enhanced, method, **TUNED[method])
     anatomy = results["log"][2]
     zone = p2.kidney_zone(grey.shape, anatomy)
     final = results[SETTINGS["segmentation"]][0]
     out["P2-1"] = page([img("Input (Phase 1 winner)", enhanced), img("Body", body), img("Kidney search zone", zone)])
-    note = "" if SETTINGS["segmentation"] == "log" else "B uses the default settings."
     out["P2-2"] = page([img("Input", enhanced), img("A: LoG, before the position rule", results["log"][1], truth),
                         img("B: split and merge", results["split_merge"][1], truth)],
-                       note=note or "Method B runs with the defaults in Suhail's code (only A's tuned settings were saved).")
+                       note="Both methods run with their own settings, tuned on the 40 training images.")
     out["P2-3"] = page(*[[img(f"{name}: candidates", results[m][1]), img(f"{name}: after the rule", results[m][0])]
                          for name, m in (("A", "log"), ("B", "split_merge"))])
     rows, pictures = [], []
@@ -102,8 +104,18 @@ def pages(d):
     out["P3-1"] = feature_page(img("Our mask (red), doctor (green)", grey, truth, final), features, pred,
                                {"has_kidney": None if truth is None else truth.any(),
                                 "has_tumor": None if d["tumor"] is None else d["tumor"].any()})
-    out["P3-2"] = page(tables=[csv_table(OUT / "phase3_metrics.csv",
-                                         ["target", "accuracy", "recall", "specificity", "f1", "cv_accuracy"])],
-                       note="Suhail uploaded no feature ranking.")
-    out["P3-3"] = page(note="Suhail uploaded one classifier (SVM), so there is nothing to compare here yet.")
+    importance = pd.read_csv(OUT / "phase3_feature_importance.csv")
+    importance = importance[importance.target == "has_kidney"].head(10)
+    out["P3-2"] = page([bar("SVM has_kidney: top 10 features (permutation importance, training)",
+                            importance.feature, importance.train_mean)],
+                       tables=[csv_table(OUT / "phase3_metrics.csv", ["target", "accuracy", "recall", "specificity", "f1",
+                                                                       "cv_accuracy", "TN", "FP", "FN", "TP"])],
+                       note="Test rows: 10 kidney images + 3 no-kidney images (case 35).")
+    comparison = pd.read_csv(OUT / "phase3_classifier_comparison.csv")
+    kidney = comparison[comparison.target == "has_kidney"]
+    out["P3-3"] = page([bar("has_kidney: CV accuracy on training", kidney.model, kidney.cv_accuracy)],
+                       tables=[csv_table(OUT / "phase3_classifier_comparison.csv",
+                                         ["target", "model", "cv_accuracy", "accuracy", "recall", "specificity", "f1"])],
+                       note="The lab's 9 classifiers, lab settings, same split. Main model: SVM (tuned), "
+                            "highest has_kidney CV accuracy.")
     return out
