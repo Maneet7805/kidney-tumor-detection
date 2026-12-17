@@ -23,7 +23,15 @@ import numpy as np
 from scipy.stats import kurtosis, skew
 from skimage.feature import graycoprops
 from skimage.measure import label, regionprops
-from sklearn.metrics import confusion_matrix
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, roc_auc_score
+from sklearn.model_selection import cross_val_score
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -45,7 +53,6 @@ FEATURES = SHAPE_COLUMNS + GLCM_COLUMNS + STAT_COLUMNS          # 30 numbers, us
 EXTRA_COLUMNS = ["split", "image_id"]                            # added by us, at the end only
 COLUMNS = ID_COLUMNS + LABEL_COLUMNS + FEATURES + EXTRA_COLUMNS
 
-N_ZERO_ROWS = {"train": 12, "test": 3}       # all-zero rows = images without a kidney (lecturer)
 PARAM_GRID = {"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.01, 0.1, 1]}
 
 
@@ -130,23 +137,11 @@ def extract(grey, predicted_mask):
     return [values[c] for c in FEATURES]
 
 
-def zero_rows():
-    """All-zero records for images without a kidney (has_kidney = 0, has_tumor = 0).
-    They are not real slices, so case and slice are set to -1."""
-    rows = []
-    for split, n in N_ZERO_ROWS.items():
-        for i in range(n):
-            row = make_row(-1, -1, np.zeros((2, 2), np.uint8), np.zeros((2, 2), bool), 0, 0,
-                           split=split, image_id=f"no_kidney_{split}_{i + 1:02d}")
-            rows.append(row)
-    return rows
-
-
 # ---------------------------------------------------------------- classifier
 def train_and_test(table, target):
     """SVM on the training rows (columns read by name), tuned by grouped 5-fold CV, tested once."""
     train, test = table[table["split"] == "train"], table[table["split"] == "test"]
-    groups = np.where(train["case"] >= 0, train["case"], -1000 - np.arange(len(train)))  # each zero row on its own
+    groups = train["case"].values           # same patient never in both the CV training and validation fold
     search = GridSearchCV(make_pipeline(StandardScaler(), SVC(kernel="rbf", class_weight="balanced")),
                           PARAM_GRID, cv=GroupKFold(n_splits=5), scoring="accuracy")
     search.fit(train[FEATURES].values, train[target].values, groups=groups)
@@ -163,3 +158,58 @@ def train_and_test(table, target):
         "confusion_matrix": [[int(tn), int(fp)], [int(fn), int(tp)]],
         "n_train": int(len(train)), "n_test": int(len(test)),
     }
+
+
+def feature_importance(model, table, target, split="train", repeats=30):
+    """Permutation importance: shuffle one column at a time and measure how much accuracy drops.
+    Bigger drop = the SVM relies on that feature more. Uses the given split's rows (default: training)."""
+    rows = table[table["split"] == split]
+    result = permutation_importance(model, rows[FEATURES].values, rows[target].values,
+                                    scoring="accuracy", n_repeats=repeats, random_state=0)
+    return {f: (float(m), float(s)) for f, m, s in zip(FEATURES, result.importances_mean, result.importances_std)}
+
+
+SEED = 73   # same seed as the lab notebook
+
+
+def lab_classifiers():
+    """The 9 classifiers from the lab notebook, with the lab's settings (no tuning)."""
+    return {
+        "Dummy baseline": DummyClassifier(strategy="most_frequent"),
+        "Logistic Regression": LogisticRegression(max_iter=2500, random_state=SEED),
+        "K-Nearest Neighbours": KNeighborsClassifier(n_neighbors=7),
+        "Support Vector Machine": SVC(kernel="rbf", random_state=SEED),
+        "Decision Tree": DecisionTreeClassifier(max_depth=8, random_state=SEED, class_weight="balanced"),
+        "Random Forest": RandomForestClassifier(n_estimators=250, random_state=SEED, class_weight="balanced"),
+        "Extra Trees": ExtraTreesClassifier(n_estimators=250, random_state=SEED, class_weight="balanced"),
+        "Gaussian Naive Bayes": GaussianNB(),
+        "HistGradientBoosting": HistGradientBoostingClassifier(max_iter=150, learning_rate=0.08, random_state=SEED),
+    }
+
+
+def compare_classifiers(table, target):
+    """Train each lab classifier on the training rows, test once on the test rows.
+    Features are standardised (scaler fitted on training rows only, inside the pipeline).
+    cv_accuracy = 5-fold GroupKFold on training rows (same patient never in train and validation)."""
+    train, test = table[table["split"] == "train"], table[table["split"] == "test"]
+    groups = train["case"].values
+    X_tr, y_tr, X_te, y_te = train[FEATURES].values, train[target].values, test[FEATURES].values, test[target].values
+    out = []
+    for name, clf in lab_classifiers().items():
+        model = make_pipeline(StandardScaler(), clf)
+        cv = cross_val_score(model, X_tr, y_tr, groups=groups, cv=GroupKFold(n_splits=5), scoring="accuracy")
+        model.fit(X_tr, y_tr)
+        pred = model.predict(X_te)
+        tn, fp, fn, tp = confusion_matrix(y_te, pred, labels=[0, 1]).ravel()
+        precision, recall = tp / max(tp + fp, 1), tp / max(tp + fn, 1)
+        if hasattr(model, "predict_proba"):           # score for class 1, used for ROC-AUC
+            prob = model.predict_proba(X_te)[:, list(model.classes_).index(1)] if 1 in model.classes_ else np.zeros(len(y_te))
+        else:                                          # SVM: distance from the boundary instead of a probability
+            prob = model.decision_function(X_te)
+        out.append({"target": target, "model": name, "cv_accuracy": float(cv.mean()),
+                    "accuracy": float((tp + tn) / len(pred)), "precision": float(precision), "recall": float(recall),
+                    "specificity": float(tn / max(tn + fp, 1)),
+                    "f1": float(2 * precision * recall / max(precision + recall, 1e-8)),
+                    "roc_auc": float(roc_auc_score(y_te, prob)) if len(set(y_te)) == 2 else float("nan"),
+                    "TN": int(tn), "FP": int(fp), "FN": int(fn), "TP": int(tp)})
+    return out
