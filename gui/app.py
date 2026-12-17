@@ -140,7 +140,7 @@ class App:
         self.members, broken = load_members()
         self.items = {name: [] for name in self.members}     # nothing is preloaded: images come from Open image / Open folder
         self.pages, self.dice, self.failed = {}, {}, {}
-        self.page_worker, self.dice_worker = ThreadPoolExecutor(1), ThreadPoolExecutor(1)
+        self.page_worker, self.dice_worker, self.now_worker = ThreadPoolExecutor(1), ThreadPoolExecutor(1), ThreadPoolExecutor(1)
         self.pending = {}
         for name in ("TkDefaultFont", "TkTextFont"):
             tkfont.nametofont(name).configure(family=FONT[0], size=FONT[1])
@@ -327,12 +327,15 @@ class App:
             traceback.print_exception(error)
         done(None if error else future.result(), error)
 
-    def compute(self, key, job):
-        """Run a page calculation once, keep the result, then redraw."""
-        if key in self.pages or key in self.failed or ("page", key) in self.pending:
+    def compute(self, key, job, background=False):
+        """Run a page calculation once, keep the result, then redraw. The page you look at never waits behind the preload."""
+        mine = ("preload" if background else "page", key)
+        if key in self.pages or key in self.failed or mine in self.pending or ("page", key) in self.pending:
             return
-        self.pending[("page", key)] = self.page_worker.submit(job)
+        self.pending[mine] = (self.page_worker if background else self.now_worker).submit(job)
         def done(result, error):
+            if key in self.pages or key in self.failed:     # the other worker got there first
+                return
             if error:
                 self.failed[key] = f"{type(error).__name__}: {error}"
             else:
@@ -340,7 +343,7 @@ class App:
             it = self.current()
             if it and key[:2] == (self.member.get(), it["label"]):    # other images finishing must not redraw this page
                 self.show()
-        self.watch(("page", key), done)
+        self.watch(mine, done)
 
     # ---------- drawing ----------
     def change_phase(self):
@@ -521,7 +524,7 @@ class App:
         for it in self.items[member]:                    # calculate every opened image now, in the background
             if it["split"] == "opened":
                 self.ask_dice(member, it)
-                self.compute((member, it["label"], "pages"), lambda it=it: module.pages(it["load"]()))
+                self.compute((member, it["label"], "pages"), lambda it=it: module.pages(it["load"]()), background=True)
 
     def open_image(self):
         paths = filedialog.askopenfilenames(filetypes=[("CT slice", "*.png *.npz")])
