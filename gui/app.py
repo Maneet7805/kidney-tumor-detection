@@ -171,7 +171,7 @@ class App:
         left.pack(side="left", fill="y")
         box = ttk.LabelFrame(left, text="This image", padding=6)
         box.pack(fill="x")
-        self.info = ttk.Frame(box, width=300)
+        self.info = ttk.Frame(box)
         self.info.pack(anchor="w", fill="x")
         ttk.Label(left, text="Opened images").pack(anchor="w", pady=(8, 0))
         self.listing = ImageList(left, self.picked)
@@ -270,8 +270,8 @@ class App:
                 rows.append(("", "Working on it ..."))
             self.count.config(text=f"Image {self.listing.chosen() + 1} of {self.listing.size()}")
         for r, (name, value) in enumerate(rows):
-            ttk.Label(self.info, text=name, foreground="#555").grid(row=r, column=0, sticky="nw", padx=(0, 10), pady=1)
-            ttk.Label(self.info, text=value, wraplength=190, justify="left").grid(row=r, column=1, sticky="nw", pady=1)
+            ttk.Label(self.info, text=name, foreground="#555", wraplength=120, justify="left").grid(row=r, column=0, sticky="nw", padx=(0, 8), pady=1)
+            ttk.Label(self.info, text=value, wraplength=150, justify="left").grid(row=r, column=1, sticky="nw", pady=1)
 
     def step(self, by):
         n = self.listing.chosen()
