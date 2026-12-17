@@ -189,15 +189,28 @@ class App:
         self.tab_bar.pack(fill="x")
         self.status = ttk.Label(right, foreground="#555", wraplength=900)
         self.status.pack(fill="x")
-        self.lower = ttk.Frame(right)                    # tables keep their height, the pictures take the rest
-        self.lower.pack(side="bottom", fill="x")
-        upper = ttk.Frame(right)
-        upper.pack(fill="both", expand=True)
+        holder = ttk.Frame(right)                        # the whole page scrolls: big pictures, then the tables
+        holder.pack(fill="both", expand=True)
+        self.scroller = tk.Canvas(holder, highlightthickness=0, background=PAPER)
+        bar = ttk.Scrollbar(holder, command=self.scroller.yview)
+        self.scroller.configure(yscrollcommand=bar.set)
+        bar.pack(side="right", fill="y")
+        self.scroller.pack(side="left", fill="both", expand=True)
+        page_box = ttk.Frame(self.scroller)
+        window = self.scroller.create_window((0, 0), window=page_box, anchor="nw")
+        page_box.bind("<Configure>", lambda e: self.scroller.configure(scrollregion=self.scroller.bbox("all")))
+        self.scroller.bind("<Configure>", lambda e: self.scroller.itemconfigure(window, width=e.width))
+        self.scroller.bind_all("<MouseWheel>", lambda e: str(e.widget).startswith(str(holder)) and
+                               self.scroller.yview_scroll(-int(e.delta / 120), "units"))
         self.figure = Figure(layout="constrained")
-        self.canvas = FigureCanvasTkAgg(self.figure, upper)
-        NavigationToolbar2Tk(self.canvas, upper).pack(side="bottom", fill="x")
-        self.canvas.get_tk_widget().config(width=200, height=200)
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        self.canvas = FigureCanvasTkAgg(self.figure, page_box)
+        self.canvas.get_tk_widget().config(width=200, height=640)
+        self.canvas.get_tk_widget().pack(fill="x")
+        NavigationToolbar2Tk(self.canvas, page_box).pack(fill="x")
+        self.lower = ttk.Frame(page_box)
+        self.lower.pack(fill="x")
+        self.panels = {}                                 # axis -> panel, so a double-click can enlarge it
+        self.canvas.mpl_connect("button_press_event", self.enlarge)
         self.ticks = {name: tk.BooleanVar(value=True) for name in self.members}
         if broken:
             self.status.config(text="Not loaded: " + "; ".join(broken))
@@ -342,6 +355,8 @@ class App:
 
     def clear(self, message=""):
         self.figure.clear()
+        self.panels.clear()
+        self.scroller.yview_moveto(0)
         for child in self.lower.winfo_children():
             child.destroy()
         self.status.config(text=message)
@@ -380,22 +395,27 @@ class App:
             for r, row in enumerate(rows):
                 cells = grid[r].subgridspec(1, len(row))
                 for c, panel in enumerate(row):
-                    draw_panel(self.figure.add_subplot(cells[c]), panel)
-        if self.tab.get() == "P3-2":                    # four tables: a scroll box keeps the picture its height
-            box = ttk.Frame(self.lower)
-            box.pack(fill="x")
-            canvas = tk.Canvas(box, height=230, highlightthickness=0, background=PAPER)
-            bar = ttk.Scrollbar(box, command=canvas.yview)
-            canvas.configure(yscrollcommand=bar.set)
-            inner = ttk.Frame(canvas)
-            window = canvas.create_window((0, 0), window=inner, anchor="nw")
-            inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-            canvas.bind("<Configure>", lambda e: canvas.itemconfigure(window, width=e.width))
-            bar.pack(side="right", fill="y")
-            canvas.pack(side="left", fill="x", expand=True)
-            self.add_tables(page["tables"], inner)
-        else:
-            self.add_tables(page["tables"])
+                    self.paint(self.figure.add_subplot(cells[c]), panel)
+        self.add_tables(page["tables"])
+
+    def paint(self, axis, panel):
+        self.panels[axis] = panel
+        draw_panel(axis, panel)
+
+    def enlarge(self, event):
+        """Double-click a picture or chart: open it big in its own window."""
+        panel = self.panels.get(event.inaxes)
+        if not (event.dblclick and panel):
+            return
+        win = tk.Toplevel(self.root)
+        win.title(panel[1])
+        win.geometry("900x900")
+        figure = Figure(layout="constrained")
+        canvas = FigureCanvasTkAgg(figure, win)
+        NavigationToolbar2Tk(canvas, win).pack(side="bottom", fill="x")
+        canvas.get_tk_widget().pack(fill="both", expand=True)
+        draw_panel(figure.add_subplot(), panel)
+        canvas.draw()
 
     def add_tables(self, tables, parent=None):
         """Side by side when they fit, otherwise one under the other with fewer visible rows."""
@@ -446,7 +466,7 @@ class App:
         self.clear(f"{it['label']} (from {self.member.get()}): every member's final method on the same original slice. "
                    "Green = doctor's mask.")
         axis = self.figure.add_subplot()
-        draw_panel(axis, common.img(it["label"], d["raw"]))
+        self.paint(axis, common.img(it["label"], d["raw"]))
         for truth in (truth_for(d, "kidney"), d["tumor"]):
             if truth is not None and truth.any():
                 axis.contour(truth, levels=[0.5], colors="lime", linewidths=0.8)
