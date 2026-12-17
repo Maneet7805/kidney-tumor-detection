@@ -28,6 +28,7 @@ Your folders: `members/<you>/`, `data/<you>/`, `gui/adapters/<you>.py`. Do not e
 - At least 40 training images and 10 test images per organ.
 - No images preloaded in the window: the user opens one image (or a folder) and everything is calculated live for it.
 - Do not rename or move files.
+- No attribution lines (such as "Co-Authored-By" or "Generated with ...") in commit messages or pull request descriptions, including when an AI assistant writes them.
 
 ## 3. How to make a change
 

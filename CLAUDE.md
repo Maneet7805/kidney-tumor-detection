@@ -14,6 +14,7 @@ The person you are helping owns exactly one member folder. Touch only that membe
 - Ground truth is for scoring only, never an input to a method. Choose methods and settings on **training** images only.
 - Different algorithms and different patients from every other member. Never use another member's patient.
 - The window preloads nothing: one opened image, calculated live.
+- No attribution lines (no "Co-Authored-By", no "Generated with") in commit messages or pull request descriptions.
 - Do not rename or move files. Do not copy `.git` folders in. Do not push to `main`; work on a branch and open a pull request.
 
 ## Commands (run from the repo root)
