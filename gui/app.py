@@ -337,7 +337,9 @@ class App:
                 self.failed[key] = f"{type(error).__name__}: {error}"
             else:
                 self.pages[key] = result
-            self.show()
+            it = self.current()
+            if it and key[:2] == (self.member.get(), it["label"]):    # other images finishing must not redraw this page
+                self.show()
         self.watch(("page", key), done)
 
     # ---------- drawing ----------
@@ -356,7 +358,6 @@ class App:
     def clear(self, message=""):
         self.figure.clear()
         self.panels.clear()
-        self.scroller.yview_moveto(0)
         for child in self.lower.winfo_children():
             child.destroy()
         self.status.config(text=message)
@@ -364,6 +365,10 @@ class App:
     def show(self):
         it = self.current()
         self.drawn = None if it is None else (self.member.get(), it["label"])
+        view = (self.drawn, self.phase.get(), self.tab.get(), self.all_view.get())
+        if view != getattr(self, "last_view", None):             # scroll to the top only when the page itself changes
+            self.scroller.yview_moveto(0)
+        self.last_view = view
         self.update_info()
         if it is None:
             self.clear("No image yet. Use Open image or Open folder.")
