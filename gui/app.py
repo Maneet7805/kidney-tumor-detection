@@ -29,7 +29,7 @@ from widgets import FONT, BOLD, ImageList, Table
 PAPER, BLUE = "#f4f6fa", "#2155c4"                   # window background, selected button
 MEMBER_FILES = ["tumourA", "kidney1", "kidney2", "tumourB"]
 TABS = {1: [("P1-1", "Grey"), ("P1-2a", "Noise"), ("P1-2b", "Contrast"), ("P1-3", "Frequency"), ("P1-4", "Winner")],
-        2: [("P2-1", "Before segmentation"), ("P2-2", "Methods side by side"), ("P2-3", "Morphology after"), ("P2-4", "Result")],
+        2: [("P2-1", "1. Morphology before"), ("P2-2", "2. Segmentation"), ("P2-3", "3. Morphology after"), ("P2-4", "4. Result")],
         3: [("P3-1", "This image"), ("P3-2", "All images"), ("P3-3", "Classifiers")]}
 STYLES = ["solid", "dashed", "dotted", "dashdot"]    # ALL view: one line style per method
 COUNTS = [("TN", "FP", "FN", "TP"), ("true_negatives", "false_positives", "false_negatives", "true_positives")]
