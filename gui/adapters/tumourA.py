@@ -128,15 +128,22 @@ def pages(d):
                                table(["Average over all tumour slices", "PSNR", "CNR"], means.itertuples(index=False))],
                        note=f"Numbers for this image. The winner (Butterworth) was picked on the training averages: highest CNR among methods with PSNR of at least {p1.MIN_PSNR}, the grain level.")
 
+    has = truth is not None and truth.any()
     side = f"{p2.AREA_SE.shape[0]} x {p2.AREA_SE.shape[1]}"
     out["P2-1"] = page([img("Input (Butterworth)", image), img("Body", grey > 0),
-                        img(f"Search area (opened with {side} square)", area)])
+                        img(f"Search area (opened with {side} square)", area)],
+                       tables=[table(["This image", "Value"], [("Search area (pixels)", int(area.sum())),
+                                                               ("Doctor's tumour inside the search area", f"{(truth & area).sum() / truth.sum():.0%}" if has else "no tumour marked")])])
     a_raw = p2.threshold_method(image, area)
     b_raw = p2.region_method(image, area, a_raw)
-    out["P2-2"] = page([img("Input", image), img(OTSU, a_raw, truth), img(REGION, b_raw, truth)])
-    out["P2-3"] = page([img(f"{OTSU}: before", a_raw), img(f"{OTSU}: after", final["A"])],
-                       [img(f"{REGION}: before", b_raw), img(f"{REGION}: after", final["B+Canny"])],
-                       note=f"{OTSU} after-step: opening {p2.A_POST[0]}, then rounded off ({p2.A_ROUND} of the largest inside circle). Both: hole filling.")
+    out["P2-2"] = page([img("Input", image), img(OTSU, image, truth, a_raw), img(REGION, image, truth, b_raw)], tables=[table(["Before clean-up", "Dice", "IoU"], [[OTSU, *scores(a_raw, truth, p2.dice_iou)], [REGION, *scores(b_raw, truth, p2.dice_iou)]])],
+                       note="Green = doctor, red = ours (before clean-up).")
+    out["P2-3"] = page([img(f"{OTSU}: before", image, truth, a_raw), img(f"{OTSU}: after", image, truth, final["A"])],
+                       [img(f"{REGION}: before", image, truth, b_raw), img(f"{REGION}: after", image, truth, final["B+Canny"])],
+                       tables=[table(["This image", "Dice before", "Dice after", "IoU before", "IoU after"],
+                                     [[name, *scores(b, truth, p2.dice_iou)[:1], *scores(a, truth, p2.dice_iou)[:1], *scores(b, truth, p2.dice_iou)[1:], *scores(a, truth, p2.dice_iou)[1:]]
+                                      for name, b, a in ((OTSU, a_raw, final["A"]), (REGION, b_raw, final["B+Canny"]))])],
+                       note=f"{OTSU} after-step: opening {p2.A_POST[0]}, then rounded off ({p2.A_ROUND} of the largest inside circle). Both: hole filling. Green = doctor, red = ours.")
     rows = [[f"{OTSU} (final)", *scores(final["A"], truth, p2.dice_iou)], [REGION, *scores(final["B+Canny"], truth, p2.dice_iou)]]
     summary = pd.read_csv(RESULTS / "phase2_summary.csv")
     summary["method"] = summary.method.map({"A": OTSU, "B+Canny": REGION})
@@ -151,16 +158,19 @@ def pages(d):
     out["P3-1"] = feature_page(img("Our mask (red), doctor (green)", grey, truth, mask), features,
                                {"has_tumor": int(prob >= cut)}, {"has_tumor": None if truth is None else truth.any()})
     out["INFO"] = info(grey, image, truth, kidney, final, prob, cut)
+    this = table(["This image", "Value"], [("Chance of tumour", f"{prob:.2f}"), ("Cut-off", f"{cut:.2f}"),
+                                            ("Phase 3 says", "TUMOUR" if prob >= cut else "no tumour"),
+                                            ("Doctor's mask", "no mask file" if truth is None else "TUMOUR" if truth.any() else "no tumour")])
     importance = pd.read_csv(RESULTS / "phase3_feature_importance.csv", index_col=0).head(10)
     scores_csv = pd.read_csv(RESULTS / "phase3_scores.csv")
     shown = ["model", "stage", "TN", "FP", "FN", "TP", "accuracy", "recall", "specificity", "macro_F1", "AUC"]
     is_cv = scores_csv.stage.str.startswith("CV")
     out["P3-2"] = page([bar(f"{name}: top 10 features", importance.index, importance.importance)],
-                       tables=[table(shown, scores_csv[~is_cv][shown].itertuples(index=False)),
+                       tables=[this, table(shown, scores_csv[~is_cv][shown].itertuples(index=False)),
                                csv_table(RESULTS / "phase3_wrong_images.csv", ["stage", "case", "slice", "has_tumor", "p_tumour"])])
     cv = scores_csv[is_cv]
     out["P3-3"] = page([bar("AUC (training CV)", cv.model, cv.AUC)],
-                       tables=[table(["model", "accuracy", "recall", "specificity", "macro_F1", "AUC"],
+                       tables=[this, table(["model", "accuracy", "recall", "specificity", "macro_F1", "AUC"],
                                      cv[["model", "accuracy", "recall", "specificity", "macro_F1", "AUC"]].itertuples(index=False))],
                        note=f"Chosen: {name} (best mean AUC on training cross-validation).")
     return out
