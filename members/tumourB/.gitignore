@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Dataset (download separately, see README)
+kits23/
+*.nii
+*.nii.gz
+
+# Editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

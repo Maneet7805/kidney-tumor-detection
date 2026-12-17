@@ -1,0 +1,5 @@
+algorithm,split,n_slices,dice_mean,dice_median,dice_std,iou_mean,iou_median,iou_std,slices_below_threshold
+canny,train,48,0.8032,0.8999,0.1947,0.7094,0.818,0.2422,21
+global_threshold,train,48,0.6428,0.8071,0.3654,0.5665,0.6768,0.3576,26
+canny,test,24,0.7317,0.8937,0.3012,0.6477,0.808,0.3167,11
+global_threshold,test,24,0.4823,0.5228,0.393,0.4068,0.3548,0.3637,18

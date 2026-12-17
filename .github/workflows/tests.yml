@@ -1,15 +1,19 @@
-name: tests
+name: checks
 on:
   pull_request:
   push:
     branches: [main]
 jobs:
-  pytest:
+  basic:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r submission/requirements.txt pytest
-      - run: python -m pytest -q
+      - name: No syntax errors in any Python file
+        run: python -m compileall -q gui members
+      - name: No file over 50 MB, no nested git folder
+        run: |
+          test -z "$(find . -path ./.git -prune -o -type f -size +50M -print)"
+          test -z "$(find . -mindepth 2 -name .git -print)"

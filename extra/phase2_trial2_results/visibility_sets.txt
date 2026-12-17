@@ -1,3 +1,0 @@
-CNR >= 1.5: 8 patients, 44 slices; train 34 slices (6 patients), test 10 slices (2 patients: [np.int64(178), np.int64(587)])
-   patients: [np.int64(56), np.int64(60), np.int64(114), np.int64(178), np.int64(418), np.int64(450), np.int64(575), np.int64(587)]
-CNR >= 2.0: 0 patients with 4+ passing slices

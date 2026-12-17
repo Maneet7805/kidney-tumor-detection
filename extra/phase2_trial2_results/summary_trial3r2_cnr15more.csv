@@ -1,5 +1,0 @@
-search area,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
-ours,A,0.46302825449422247,0.48392870487104633,0.39630908324724007,29/70,0.5849335941070375,0.7235000608494584,0.48677071824587664,8/21,"smooth=none, zone=mass|o5|u97|f0.35|nearest|d0, classes=2, open=1, close=4 | blob rule=largest+fill"
-ours,H,0.4668422040169304,0.5494061673637926,0.40317046966522674,30/70,0.5938527101271808,0.7304727850615812,0.5000174546145728,10/21,"smooth=none, split_std,merge_diff=(5, 10), open=1, close=4 | seed/zone from A(none, mass|o5|u97|f0.35|nearest|d0, 2, 1, 4) | blob rule=largest+fill"
-ours,K,0.47922060141263295,0.6345403363657447,0.41837753088248797,28/70,0.5958109314437446,0.7296305163195276,0.5034401326966536,10/21,"smooth=none, tolerance,window,tex_tol=(10, 15, 12), open=1, close=2 | seed/zone from A(none, mass|o5|u97|f0.35|nearest|d0, 2, 1, 4) | blob rule=largest+fill"
-ours,H+K,0.47887562665350913,0.6345556266910021,0.41829993912398017,28/70,0.5950543727464305,0.7302630261022857,0.5022142525912043,10/21,combo=and | blob rule=largest+fill

@@ -1,0 +1,193 @@
+case_id,slice_index,algorithm,morphology,dice,iou,precision,recall,kidney_px,tumour_in_slice,reason
+12,14,global_threshold,with,0.0,0.0,0.0,0.0,1903,False,nothing kept: no candidate inside the learned position/size zone
+12,18,global_threshold,with,0.0,0.0,0.0,0.0,8357,True,nothing kept: no candidate inside the learned position/size zone
+12,23,global_threshold,with,0.3274,0.1957,0.8605,0.2021,14832,True,missed left kidney: its region lies outside the learned position/size zone
+12,27,global_threshold,with,0.0,0.0,0.0,0.0,11260,True,nothing kept: no candidate inside the learned position/size zone
+12,32,global_threshold,with,0.0,0.0,0.0,0.0,3893,True,missed right kidney: removed by the opening; missed left kidney: its region lies outside the learned position/size zone
+12,36,global_threshold,with,0.0,0.0,0.0,0.0,2478,False,false right kidney (no kidney on this side); missed left kidney: its region lies outside the learned position/size zone
+17,23,global_threshold,with,0.9834,0.9673,0.9825,0.9842,4056,False,"boundary disagreement (precision 98%, recall 98%)"
+17,27,global_threshold,with,0.7938,0.658,0.9484,0.6825,7593,False,missed right kidney: its region lies outside the learned position/size zone
+17,31,global_threshold,with,0.5757,0.4042,0.8897,0.4255,10545,False,missed right kidney: another blob in the zone was picked
+17,35,global_threshold,with,0.4791,0.315,0.6355,0.3844,10878,True,missed right kidney: its region lies outside the learned position/size zone
+17,39,global_threshold,with,0.2509,0.1434,0.2658,0.2375,8863,True,missed right kidney: its region lies outside the learned position/size zone
+17,43,global_threshold,with,0.9765,0.9542,0.983,0.9701,3819,False,"boundary disagreement (precision 98%, recall 97%)"
+18,58,global_threshold,with,0.9787,0.9584,0.9908,0.9669,3356,False,"boundary disagreement (precision 99%, recall 97%)"
+18,65,global_threshold,with,0.9285,0.8666,0.8862,0.9751,7460,True,"boundary disagreement (precision 89%, recall 98%)"
+18,73,global_threshold,with,0.9235,0.8579,0.8866,0.9636,7360,True,"boundary disagreement (precision 89%, recall 96%)"
+18,80,global_threshold,with,0.8248,0.7018,0.7042,0.9952,7486,False,leaked into neighbouring tissue (precision 70%)
+18,88,global_threshold,with,0.9359,0.8795,0.9488,0.9233,5684,False,"boundary disagreement (precision 95%, recall 92%)"
+18,95,global_threshold,with,0.8204,0.6955,0.6955,1.0,2047,False,leaked into neighbouring tissue (precision 70%)
+20,23,global_threshold,with,0.948,0.9011,0.9971,0.9035,3047,False,"boundary disagreement (precision 100%, recall 90%)"
+20,27,global_threshold,with,0.9514,0.9072,0.9595,0.9433,5732,True,"boundary disagreement (precision 96%, recall 94%)"
+20,31,global_threshold,with,0.6277,0.4575,0.9703,0.464,6188,False,missed right kidney: its region lies outside the learned position/size zone
+20,35,global_threshold,with,0.9547,0.9133,0.9724,0.9376,6728,False,"boundary disagreement (precision 97%, recall 94%)"
+20,39,global_threshold,with,0.9332,0.8748,0.9919,0.8811,5408,False,"boundary disagreement (precision 99%, recall 88%)"
+20,43,global_threshold,with,0.5768,0.4052,0.4089,0.9782,1786,False,false left kidney (no kidney on this side)
+21,14,global_threshold,with,0.6552,0.4872,1.0,0.4872,1833,True,"tumour/cyst not captured, different intensity (recall 49%)"
+21,18,global_threshold,with,0.7195,0.5619,0.98,0.5684,6288,True,missed right kidney: its region lies outside the learned position/size zone
+21,21,global_threshold,with,0.5798,0.4082,0.9969,0.4087,7046,False,missed right kidney: its region lies outside the learned position/size zone
+21,25,global_threshold,with,0.883,0.7906,0.9965,0.7928,7476,False,"boundary disagreement (precision 100%, recall 79%)"
+21,28,global_threshold,with,0.8662,0.7639,0.9998,0.764,6145,False,"boundary disagreement (precision 100%, recall 76%)"
+21,32,global_threshold,with,0.9283,0.8662,0.9886,0.8749,1679,False,missed right kidney: mostly below the threshold
+22,171,global_threshold,with,0.7821,0.6421,0.6454,0.9921,2013,False,false right kidney (no kidney on this side)
+22,205,global_threshold,with,0.2349,0.1331,0.9822,0.1334,4543,False,missed left kidney: its region lies outside the learned position/size zone
+22,239,global_threshold,with,0.0,0.0,0.0,0.0,6797,False,missed right kidney: another blob in the zone was picked; missed left kidney: its region lies outside the learned position/size zone
+22,272,global_threshold,with,0.6409,0.4716,0.9141,0.4934,7458,False,missed left kidney: another blob in the zone was picked
+22,306,global_threshold,with,0.9179,0.8482,0.9841,0.86,5972,False,"boundary disagreement (precision 98%, recall 86%)"
+22,340,global_threshold,with,0.9712,0.944,0.9865,0.9563,2677,True,"boundary disagreement (precision 99%, recall 96%)"
+36,32,global_threshold,with,0.9419,0.8902,1.0,0.8902,2404,False,"boundary disagreement (precision 100%, recall 89%)"
+36,39,global_threshold,with,0.9629,0.9284,0.9782,0.948,8622,False,"boundary disagreement (precision 98%, recall 95%)"
+36,46,global_threshold,with,0.9312,0.8712,0.9985,0.8724,11823,True,"boundary disagreement (precision 100%, recall 87%)"
+36,53,global_threshold,with,0.9544,0.9127,0.9956,0.9164,12693,True,"boundary disagreement (precision 100%, recall 92%)"
+36,60,global_threshold,with,0.955,0.9138,0.9981,0.9154,10012,True,"boundary disagreement (precision 100%, recall 92%)"
+36,67,global_threshold,with,0.9418,0.8899,0.9938,0.8949,2846,False,"boundary disagreement (precision 99%, recall 89%)"
+38,6,global_threshold,with,0.0,0.0,0.0,0.0,3328,False,nothing kept: no candidate inside the learned position/size zone
+38,10,global_threshold,with,0.6483,0.4796,0.9829,0.4837,9147,False,missed right kidney: its region lies outside the learned position/size zone
+38,14,global_threshold,with,0.5974,0.4259,0.9753,0.4306,10439,False,missed right kidney: its region lies outside the learned position/size zone
+38,19,global_threshold,with,0.0,0.0,0.0,0.0,10605,True,nothing kept: no candidate inside the learned position/size zone
+38,23,global_threshold,with,0.0,0.0,0.0,0.0,8794,True,nothing kept: no candidate inside the learned position/size zone
+38,27,global_threshold,with,0.9518,0.908,0.9834,0.9221,3211,True,"boundary disagreement (precision 98%, recall 92%)"
+12,14,global_threshold,without,0.0,0.0,0.0,0.0,1903,False,
+12,18,global_threshold,without,0.0,0.0,0.0,0.0,8357,True,
+12,23,global_threshold,without,0.0,0.0,0.0,0.0,14832,True,
+12,27,global_threshold,without,0.0,0.0,0.0,0.0,11260,True,
+12,32,global_threshold,without,0.0,0.0,0.0,0.0,3893,True,
+12,36,global_threshold,without,0.0,0.0,0.0,0.0,2478,False,
+17,23,global_threshold,without,0.0,0.0,0.0,0.0,4056,False,
+17,27,global_threshold,without,0.0,0.0,0.0,0.0,7593,False,
+17,31,global_threshold,without,0.0,0.0,0.0,0.0,10545,False,
+17,35,global_threshold,without,0.0,0.0,0.0,0.0,10878,True,
+17,39,global_threshold,without,0.0,0.0,0.0,0.0,8863,True,
+17,43,global_threshold,without,0.9675,0.937,0.9615,0.9736,3819,False,
+18,58,global_threshold,without,0.9818,0.9642,0.9856,0.9779,3356,False,
+18,65,global_threshold,without,0.9537,0.9114,0.9232,0.9862,7460,True,
+18,73,global_threshold,without,0.557,0.386,0.6333,0.4971,7360,True,
+18,80,global_threshold,without,0.5516,0.3809,0.622,0.4956,7486,False,
+18,88,global_threshold,without,0.9648,0.932,0.9376,0.9937,5684,False,
+18,95,global_threshold,without,0.7667,0.6216,0.6216,1.0,2047,False,
+20,23,global_threshold,without,0.9596,0.9223,0.9895,0.9314,3047,False,
+20,27,global_threshold,without,0.9646,0.9317,0.9656,0.9637,5732,True,
+20,31,global_threshold,without,0.0,0.0,0.0,0.0,6188,False,
+20,35,global_threshold,without,0.9544,0.9127,0.9391,0.9701,6728,False,
+20,39,global_threshold,without,0.9652,0.9327,0.9663,0.9641,5408,False,
+20,43,global_threshold,without,0.3375,0.203,0.2036,0.9854,1786,False,
+21,14,global_threshold,without,0.6888,0.5254,1.0,0.5254,1833,True,
+21,18,global_threshold,without,0.6984,0.5366,0.8993,0.5709,6288,True,
+21,21,global_threshold,without,0.5893,0.4177,0.8574,0.4489,7046,False,
+21,25,global_threshold,without,0.5914,0.4198,0.9943,0.4208,7476,False,
+21,28,global_threshold,without,0.9736,0.9486,1.0,0.9486,6145,False,
+21,32,global_threshold,without,0.0522,0.0268,0.9783,0.0268,1679,False,
+22,171,global_threshold,without,0.5655,0.3942,0.395,0.995,2013,False,
+22,205,global_threshold,without,0.0087,0.0044,0.0246,0.0053,4543,False,
+22,239,global_threshold,without,0.011,0.0056,0.0657,0.006,6797,False,
+22,272,global_threshold,without,0.6771,0.5118,0.9854,0.5157,7458,False,
+22,306,global_threshold,without,0.9771,0.9552,0.9806,0.9735,5972,False,
+22,340,global_threshold,without,0.9792,0.9592,0.9827,0.9757,2677,True,
+36,32,global_threshold,without,0.9607,0.9243,0.9996,0.9247,2404,False,
+36,39,global_threshold,without,0.9564,0.9164,0.9917,0.9236,8622,False,
+36,46,global_threshold,without,0.5129,0.3449,0.858,0.3658,11823,True,
+36,53,global_threshold,without,0.9637,0.9299,0.9826,0.9455,12693,True,
+36,60,global_threshold,without,0.9677,0.9374,0.9938,0.943,10012,True,
+36,67,global_threshold,without,0.9582,0.9197,0.9888,0.9294,2846,False,
+38,6,global_threshold,without,0.0,0.0,0.0,0.0,3328,False,
+38,10,global_threshold,without,0.0,0.0,0.0,0.0,9147,False,
+38,14,global_threshold,without,0.5933,0.4217,0.8898,0.445,10439,False,
+38,19,global_threshold,without,0.0,0.0,0.0,0.0,10605,True,
+38,23,global_threshold,without,0.0,0.0,0.0,0.0,8794,True,
+38,27,global_threshold,without,0.3236,0.193,0.9984,0.1931,3211,True,
+12,14,canny,with,0.9567,0.917,0.9339,0.9806,1903,False,"boundary disagreement (precision 93%, recall 98%)"
+12,18,canny,with,0.6299,0.4598,0.9903,0.4619,8357,True,missed left kidney: outline not closed / filled
+12,23,canny,with,0.2414,0.1373,0.9766,0.1377,14832,True,missed left kidney: outline not closed / filled
+12,27,canny,with,0.3112,0.1843,0.6643,0.2032,11260,True,missed left kidney: outline not closed / filled
+12,32,canny,with,0.4408,0.2827,0.3087,0.7704,3893,True,missed right kidney: outline not closed / filled
+12,36,canny,with,0.5806,0.4091,0.4138,0.973,2478,False,false right kidney (no kidney on this side)
+17,23,canny,with,0.8438,0.7298,0.7537,0.9583,4056,False,false right kidney (no kidney on this side)
+17,27,canny,with,0.9329,0.8742,0.9596,0.9075,7593,False,"boundary disagreement (precision 96%, recall 91%)"
+17,31,canny,with,0.6389,0.4694,0.9394,0.484,10545,False,missed right kidney: outline not closed / filled
+17,35,canny,with,0.963,0.9287,0.9471,0.9795,10878,True,"boundary disagreement (precision 95%, recall 98%)"
+17,39,canny,with,0.5866,0.4151,0.9382,0.4267,8863,True,under-segmented (recall 43%)
+17,43,canny,with,0.8022,0.6697,0.6977,0.9434,3819,False,false left kidney (no kidney on this side)
+18,58,canny,with,0.9374,0.8822,0.998,0.8838,3356,False,"boundary disagreement (precision 100%, recall 88%)"
+18,65,canny,with,0.9393,0.8856,0.9007,0.9814,7460,True,"boundary disagreement (precision 90%, recall 98%)"
+18,73,canny,with,0.8816,0.7882,0.8104,0.9664,7360,True,"boundary disagreement (precision 81%, recall 97%)"
+18,80,canny,with,0.9083,0.8321,0.8404,0.9882,7486,False,"boundary disagreement (precision 84%, recall 99%)"
+18,88,canny,with,0.9509,0.9064,0.9289,0.974,5684,False,"boundary disagreement (precision 93%, recall 97%)"
+18,95,canny,with,0.898,0.8149,0.9994,0.8153,2047,False,missed right kidney: outline not closed / filled
+20,23,canny,with,0.9211,0.8538,0.9988,0.8546,3047,False,"boundary disagreement (precision 100%, recall 85%)"
+20,27,canny,with,0.9718,0.9452,0.9711,0.9726,5732,True,"boundary disagreement (precision 97%, recall 97%)"
+20,31,canny,with,0.6592,0.4917,0.9601,0.5019,6188,False,missed left kidney: outline not closed / filled
+20,35,canny,with,0.9626,0.9279,0.9686,0.9567,6728,False,"boundary disagreement (precision 97%, recall 96%)"
+20,39,canny,with,0.9524,0.9092,0.9513,0.9536,5408,False,"boundary disagreement (precision 95%, recall 95%)"
+20,43,canny,with,0.9816,0.9638,0.9937,0.9698,1786,False,"boundary disagreement (precision 99%, recall 97%)"
+21,14,canny,with,0.8168,0.6903,0.9378,0.7234,1833,True,"tumour/cyst not captured, different intensity (recall 72%)"
+21,18,canny,with,0.944,0.8939,0.9674,0.9216,6288,True,"boundary disagreement (precision 97%, recall 92%)"
+21,21,canny,with,0.9017,0.821,0.8391,0.9743,7046,False,"boundary disagreement (precision 84%, recall 97%)"
+21,25,canny,with,0.8083,0.6783,0.8613,0.7615,7476,False,"boundary disagreement (precision 86%, recall 76%)"
+21,28,canny,with,0.9579,0.9192,0.9394,0.9771,6145,False,"boundary disagreement (precision 94%, recall 98%)"
+21,32,canny,with,0.5881,0.4165,0.4468,0.86,1679,False,missed right kidney: outline not closed / filled
+22,171,canny,with,0.8883,0.7991,0.803,0.994,2013,False,false right kidney (no kidney on this side)
+22,205,canny,with,0.8298,0.7091,0.8269,0.8327,4543,False,missed right kidney: outline not closed / filled
+22,239,canny,with,0.9356,0.879,0.9223,0.9494,6797,False,"boundary disagreement (precision 92%, recall 95%)"
+22,272,canny,with,0.9697,0.9412,0.9445,0.9964,7458,False,"boundary disagreement (precision 94%, recall 100%)"
+22,306,canny,with,0.9721,0.9457,0.9535,0.9915,5972,False,"boundary disagreement (precision 95%, recall 99%)"
+22,340,canny,with,0.9759,0.953,0.9747,0.9772,2677,True,"boundary disagreement (precision 97%, recall 98%)"
+36,32,canny,with,0.9157,0.8444,1.0,0.8444,2404,False,"boundary disagreement (precision 100%, recall 84%)"
+36,39,canny,with,0.9602,0.9234,0.9768,0.9441,8622,False,"boundary disagreement (precision 98%, recall 94%)"
+36,46,canny,with,0.5455,0.375,0.8937,0.3925,11823,True,missed left kidney: outline not closed / filled
+36,53,canny,with,0.6572,0.4894,0.9262,0.5093,12693,True,under-segmented (recall 51%)
+36,60,canny,with,0.9657,0.9337,0.9778,0.954,10012,True,"boundary disagreement (precision 98%, recall 95%)"
+36,67,canny,with,0.8171,0.6907,0.9875,0.6968,2846,False,missed left kidney: outline not closed / filled
+38,6,canny,with,0.6731,0.5073,0.9844,0.5114,3328,False,missed right kidney: outline not closed / filled
+38,10,canny,with,0.5259,0.3568,0.5818,0.4798,9147,False,missed left kidney: outline not closed / filled
+38,14,canny,with,0.9687,0.9393,0.9692,0.9682,10439,False,"boundary disagreement (precision 97%, recall 97%)"
+38,19,canny,with,0.5787,0.4071,0.8395,0.4415,10605,True,missed right kidney: outline not closed / filled
+38,23,canny,with,0.5089,0.3413,0.8727,0.3592,8794,True,missed right kidney: outline not closed / filled
+38,27,canny,with,0.9574,0.9182,0.982,0.934,3211,True,"boundary disagreement (precision 98%, recall 93%)"
+12,14,canny,without,0.0773,0.0402,0.2671,0.0452,1903,False,
+12,18,canny,without,0.6282,0.4579,0.992,0.4596,8357,True,
+12,23,canny,without,0.0439,0.0224,0.6264,0.0227,14832,True,
+12,27,canny,without,0.0448,0.0229,0.4585,0.0235,11260,True,
+12,32,canny,without,0.0686,0.0355,0.2374,0.0401,3893,True,
+12,36,canny,without,0.9364,0.8805,0.8957,0.981,2478,False,
+17,23,canny,without,0.1011,0.0532,0.5,0.0562,4056,False,
+17,27,canny,without,0.0684,0.0354,0.249,0.0396,7593,False,
+17,31,canny,without,0.1123,0.0595,0.8344,0.0602,10545,False,
+17,35,canny,without,0.5887,0.4171,0.9727,0.422,10878,True,
+17,39,canny,without,0.3849,0.2383,0.9842,0.2392,8863,True,
+17,43,canny,without,0.9504,0.9055,0.9553,0.9455,3819,False,
+18,58,canny,without,0.941,0.8886,0.997,0.8909,3356,False,
+18,65,canny,without,0.6152,0.4442,0.8761,0.474,7460,True,
+18,73,canny,without,0.1525,0.0825,0.8284,0.084,7360,True,
+18,80,canny,without,0.1442,0.0777,0.8301,0.0789,7486,False,
+18,88,canny,without,0.9518,0.908,0.9287,0.9761,5684,False,
+18,95,canny,without,0.1464,0.079,0.9759,0.0791,2047,False,
+20,23,canny,without,0.9459,0.8974,0.9985,0.8986,3047,False,
+20,27,canny,without,0.9753,0.9518,0.9719,0.9787,5732,True,
+20,31,canny,without,0.017,0.0086,0.0905,0.0094,6188,False,
+20,35,canny,without,0.6208,0.4501,0.8034,0.5058,6728,False,
+20,39,canny,without,0.958,0.9194,0.9585,0.9575,5408,False,
+20,43,canny,without,0.9361,0.8799,0.899,0.9765,1786,False,
+21,14,canny,without,0.102,0.0537,0.2829,0.0622,1833,True,
+21,18,canny,without,0.2414,0.1372,0.8958,0.1395,6288,True,
+21,21,canny,without,0.1936,0.1072,0.9248,0.1081,7046,False,
+21,25,canny,without,0.133,0.0712,0.8346,0.0722,7476,False,
+21,28,canny,without,0.9599,0.923,0.9398,0.981,6145,False,
+21,32,canny,without,0.8849,0.7936,0.9027,0.8678,1679,False,
+22,171,canny,without,0.8886,0.7995,0.8018,0.9965,2013,False,
+22,205,canny,without,0.3037,0.1791,0.8363,0.1856,4543,False,
+22,239,canny,without,0.1049,0.0553,0.7539,0.0563,6797,False,
+22,272,canny,without,0.6767,0.5114,0.9406,0.5284,7458,False,
+22,306,canny,without,0.9716,0.9448,0.9525,0.9915,5972,False,
+22,340,canny,without,0.8709,0.7714,0.7826,0.9817,2677,True,
+36,32,canny,without,0.8766,0.7803,0.9004,0.854,2404,False,
+36,39,canny,without,0.9613,0.9255,0.9784,0.9448,8622,False,
+36,46,canny,without,0.0913,0.0478,0.9117,0.048,11823,True,
+36,53,canny,without,0.0243,0.0123,0.2047,0.0129,12693,True,
+36,60,canny,without,0.9661,0.9344,0.9778,0.9547,10012,True,
+36,67,canny,without,0.8389,0.7224,0.9862,0.7298,2846,False,
+38,6,canny,without,0.0955,0.0501,0.5178,0.0526,3328,False,
+38,10,canny,without,0.6594,0.4918,0.9756,0.498,9147,False,
+38,14,canny,without,0.0878,0.0459,0.8003,0.0465,10439,False,
+38,19,canny,without,0.096,0.0504,0.9554,0.0505,10605,True,
+38,23,canny,without,0.5385,0.3685,0.9036,0.3836,8794,True,
+38,27,canny,without,0.7599,0.6128,0.7608,0.759,3211,True,

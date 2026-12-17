@@ -1,8 +1,0 @@
-,psnr,cnr,edge,rank_mean
-original,,0.685,1.0,
-anisotropic,33.051,0.797,0.56,6.0
-gaussian,31.394,0.789,0.669,5.0
-he,12.506,0.704,3.367,2.5
-clahe,25.9,0.689,1.649,2.5
-butterworth,30.04,0.781,0.627,4.0
-homomorphic,12.341,0.661,0.746,1.0

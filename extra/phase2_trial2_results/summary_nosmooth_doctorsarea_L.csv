@@ -1,3 +1,0 @@
-image set,smoothing,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
-current,no extra smoothing,A,0.2773738393587026,0.025154748426912413,0.21446816849417746,6/48,0.13334113204933387,0.004054054054054054,0.10554836669618223,2/24,"smooth=none, zone=doctors, classes=2, open=3, close=4"
-current,no extra smoothing,L,0.3203118014887009,0.10258178532104999,0.2592641928479538,13/48,0.38492977648821364,0.21335117454653582,0.32496218614463424,8/24,"smooth=none, mu,phase=(0.5, 'bright'), open=1, close=4 | seed/zone from A(none, doctors, 2, 3, 4)"
