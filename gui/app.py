@@ -400,7 +400,8 @@ class App:
         """Picture as tall as the window allows (380 to 640 px): short pages show everything at once, tall ones scroll."""
         self.root.update_idletasks()
         room = self.scroller.winfo_height() - self.lower.winfo_reqheight() - 50      # 50 = the zoom toolbar
-        self.canvas.get_tk_widget().config(height=int(max(380, min(room, 640))))
+        tall = self.tab.get() == "P3-2" and not self.all_view.get()      # four tables: keep the charts big and scroll to the tables
+        self.canvas.get_tk_widget().config(height=640 if tall else int(max(380, min(room, 640))))
 
     def draw_page(self, page):
         self.clear(page["note"])
