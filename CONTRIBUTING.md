@@ -41,7 +41,7 @@ data/<you>/test/     pictures of your test patients (this folder is also the dem
 
 Rules:
 - One patient (case number) is never in both folders. Test patients are chosen once and never used to choose a setting.
-- Image files are called `case_XXXXX_zNNN.png` (or `.npz`): `XXXXX` the case number, `NNN` the slice number. Masks sit next to their image with `_kidney` or `_tumor` before the extension. The check reads the case number from this name.
+- Image files are called `case_XXXXX_zNNN.png` (or `.npz`): `XXXXX` the case number, `NNN` the slice number. The check reads the case number from this name. Two shapes are accepted: pictures directly in `train/` and `test/` with their masks next to them (`_kidney` or `_tumor` before the extension, as Tumour A does), or pictures in `train/images/` and `test/images/` with masks in `train/masks/` and `test/masks/`.
 - Slices with no kidney or no tumour go in the same `train/` or `test/` folder, with an empty mask. Do not keep a second folder for them.
 - No separate demo folder (`sample_test_images`, `test_images`, ...). To demo, open `data/<you>/test/` with Open folder in the window.
 - Your code and your `gui/adapters/<you>.py` read only these two folders. Do not write generated pictures into the repo; keep them out of `data/`.
