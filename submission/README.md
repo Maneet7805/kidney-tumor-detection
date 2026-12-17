@@ -21,10 +21,10 @@ Classical image processing on kidney CT slices from KiTS23.
 
 | Method | Train Dice | Train IoU | Test Dice | Test IoU |
 |---|---|---|---|---|
-| A | 0.763 | 0.680 | 0.621 | 0.540 |
-| B+Canny | 0.773 | 0.686 | 0.615 | 0.528 |
+| A | 0.772 | 0.691 | 0.597 | 0.533 |
+| B+Canny | 0.782 | 0.700 | 0.594 | 0.527 |
 
 Phase 1 picks, on the training slices, the highest CNR among the methods with PSNR of at least 32 (a change no bigger than
 the grain inside the training tumours, about 6 grey levels). That is
 anisotropic diffusion, which is passed to Phase 2. On 17 Dec the cyst-only slices were removed, 7 slices were added and Phase 1 to 3 were re-run, so the test slices have been
-looked at again. Phase 2 changed one setting, BONE_PCT 97 to 99, from a fixed list tried one at a time on the training scores (see `docs/rules.md`).
+looked at again. Phase 2 changed two settings, BONE_PCT 97 to 99 and a wider search area ZONE, each from a fixed list tried one at a time on the training scores (see `docs/rules.md`).

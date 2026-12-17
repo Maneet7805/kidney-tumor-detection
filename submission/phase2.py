@@ -27,7 +27,7 @@ from skimage.morphology import convex_hull_image, disk
 from phase1 import RESULTS, anisotropic, load_slices, to_grey
 
 # Search area. Zone: (rows from, to) x body height and (distance from, to) x body width, measured from the spine.
-ZONE = ((-0.5, 0.15), (0.08, 0.6))
+ZONE = ((-0.6, 0.2), (0.05, 0.7))   # wider (17 Dec, chosen on training; was ((-0.5, 0.15), (0.08, 0.6)))
 FAT_CLASSES = 4          # Multi-Otsu classes; the lowest threshold separates fat from soft tissue
 BONE_PCT = 99            # brighter than this percentile of the body = bone or contrast dye (97 -> 99, 17 Dec: chosen on training)
 AREA_SE = np.ones((11, 11), np.uint8)   # custom SE: 11 x 11 square
