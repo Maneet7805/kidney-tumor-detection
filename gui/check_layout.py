@@ -1,7 +1,8 @@
 """Picture layout check: python gui/check_layout.py   (also runs on every pull request)
 
 Standard: data/<member>/train/ and data/<member>/test/ hold ALL of the member's pictures (the test folder is
-also the demo set). Image files are case_XXXXX_zNNN.png (or .npz); masks end in _kidney / _tumor.
+also the demo set). Image files are case_XXXXX_zNNN.png (or .npz), either directly in the folder (masks next to
+them, ending in _kidney / _tumor) or in an images/ subfolder (masks in a masks/ subfolder).
 Fails if one patient is in both folders or a folder is too small. A member without the folders only gets a warning.
 """
 import re
@@ -13,8 +14,9 @@ MIN_TRAIN, MIN_TEST = 40, 10          # images per organ, from the brief
 
 
 def patients(folder):
-    """Patient numbers and the number of image files (masks are not counted) in one folder."""
+    """Patient numbers and the number of image files in one folder (or its images/ subfolder). Masks are not counted."""
     files = [p for p in folder.glob("case_*_z???.*") if p.suffix in (".png", ".npz") and not re.search(r"_(kidney|tumor|tumour)$", p.stem)]
+    files += [p for p in (folder / "images").glob("case_*_z???.*") if p.suffix in (".png", ".npz")]
     return {int(re.match(r"case_0*(\d+)_", p.name).group(1)) for p in files}, len(files)
 
 

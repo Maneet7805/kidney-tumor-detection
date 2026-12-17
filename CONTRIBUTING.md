@@ -30,6 +30,25 @@ Your folders: `members/<you>/`, `data/<you>/`, `gui/adapters/<you>.py`. Do not e
 - Do not rename or move files, except to put your pictures in the standard layout: ALL your pictures in `data/<you>/train/` and `data/<you>/test/`, one patient never in both, no separate demo folder (`test/` is the demo). `python gui/check_layout.py` checks it and runs on every pull request. Tumour A is the worked example.
 - No attribution lines (such as "Co-Authored-By" or "Generated with ...") in commit messages or pull request descriptions, including when an AI assistant writes them.
 
+## 3a. Where your pictures go (standard layout, checked on every pull request)
+
+ALL your pictures, training and test, live in your own folder under `data/`:
+
+```
+data/<you>/train/    pictures of your training patients
+data/<you>/test/     pictures of your test patients (this folder is also the demo set)
+```
+
+Rules:
+- One patient (case number) is never in both folders. Test patients are chosen once and never used to choose a setting.
+- Image files are called `case_XXXXX_zNNN.png` (or `.npz`): `XXXXX` the case number, `NNN` the slice number. The check reads the case number from this name. Two shapes are accepted: pictures directly in `train/` and `test/` with their masks next to them (`_kidney` or `_tumor` before the extension, as Tumour A does), or pictures in `train/images/` and `test/images/` with masks in `train/masks/` and `test/masks/`.
+- Slices with no kidney or no tumour go in the same `train/` or `test/` folder, with an empty mask. Do not keep a second folder for them.
+- No separate demo folder (`sample_test_images`, `test_images`, ...). To demo, open `data/<you>/test/` with Open folder in the window.
+- Your code and your `gui/adapters/<you>.py` read only these two folders. Do not write generated pictures into the repo; keep them out of `data/`.
+- Move files with `git mv` so their history stays, then fix the paths in your code and run the three checks in section 3.
+- `python gui/check_layout.py` checks it (patient in both folders, at least 40 training and 10 test images). It runs on every pull request. Until you move, it only warns; after you move, it must say `ok` for you.
+- Tumour A (`data/tumourA/`, `members/tumourA/phase1.py`, `gui/adapters/tumourA.py`) is the worked example.
+
 ## 3. How to make a change
 
 ```
@@ -45,6 +64,7 @@ Edit only your own files. Before you push:
 python -m compileall -q gui members              # no syntax errors anywhere
 python gui/app.py --selftest                     # draws every page for all four members, must end without an error
 python gui/check.py <yourname>                   # your window numbers must match your own result files
+python gui/check_layout.py                       # your pictures are in data/<you>/train and test (section 3a)
 git add -A && git commit -m "what and why"
 git push -u origin yourname/short-description
 ```

@@ -5,7 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from .common import (MEMBERS, bar, csv_table, data, feature_page, hist, img, item, mask_png, page, phase1_pages,
+from .common import (DATA, MEMBERS, bar, csv_table, data, feature_page, hist, img, item, mask_png, page, phase1_pages,
                      read_png, scores, table, grey_table, pretty)
 import phase1_enhance as p1
 import phase2_segment as p2
@@ -27,14 +27,14 @@ def _load(path):
     def load():
         grey = read_png(path)
         return data(grey, mask_png(path.parent.parent / "masks" / path.name),
-                    mask_png(HOME / "dataset" / "tumor_masks" / path.name), grey=grey)
+                    mask_png(DATA / "kidney2" / "tumor_masks" / path.name), grey=grey)
     return load
 
 
 def items():
     return [item(p.stem, split, _load(p))
             for split in ("test", "train")
-            for p in sorted((HOME / "dataset" / split / "images").glob("*.png"))]
+            for p in sorted((DATA / "kidney2" / split / "images").glob("*.png"))]
 
 
 def _grey(d):

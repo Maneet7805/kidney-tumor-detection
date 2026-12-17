@@ -15,10 +15,11 @@ The person you are helping owns exactly one member folder. Touch only that membe
 - Different algorithms and different patients from every other member. Never use another member's patient.
 - The window preloads nothing: one opened image, calculated live.
 - No attribution lines (no "Co-Authored-By", no "Generated with") in commit messages or pull request descriptions.
-- Do not rename or move files. Do not copy `.git` folders in. Do not push to `main`; work on a branch and open a pull request.
+- Do not rename or move files, except to put the member's pictures in `data/<member>/train/` and `data/<member>/test/` (see `CONTRIBUTING.md` section 3a; `python gui/check_layout.py`). Do not copy `.git` folders in. Do not push to `main`; work on a branch and open a pull request.
 
 ## Commands (run from the repo root)
 - `python gui/app.py` runs the window. `python gui/app.py --selftest` draws every page for every member.
+- `python gui/check_layout.py` checks the picture layout (also runs on every pull request).
 - `python gui/check.py <member>` compares the window's numbers with the member's own result file.
 - `python -m compileall -q gui members` is the basic syntax check.
 
