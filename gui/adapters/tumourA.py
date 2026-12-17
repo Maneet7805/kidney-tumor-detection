@@ -110,18 +110,23 @@ def pages(d):
                         tables=[grey_table(raw, grey)], note=f"Raw values clipped at {low:.0f} and {high:.0f}.")}
     both = truth is not None and kidney is not None and truth.any()
     cnr = lambda x: p1.cnr(x, truth, kidney) if both else None
+    outs = {"Gaussian": p1.gaussian(grey), "Anisotropic diffusion": p1.anisotropic(grey),
+            "Histogram equalisation": p1.equalise(grey), "CLAHE": p1.clahe(grey),
+            "Butterworth low-pass": p1.butterworth(grey), "Homomorphic": p1.homomorphic(grey)}
+    pair = lambda *names: [(n, outs[n]) for n in names]
     out.update(phase1_pages(grey, truth if truth is not None and truth.any() else kidney, {
-        "P1-2a": [("Gaussian", p1.gaussian(grey)), ("Anisotropic diffusion", p1.anisotropic(grey))],
-        "P1-2b": [("Histogram equalisation", p1.equalise(grey)), ("CLAHE", p1.clahe(grey))],
-        "P1-3": [("Butterworth low-pass", p1.butterworth(grey)), ("Homomorphic", p1.homomorphic(grey))]},
-        p1.psnr, cnr, p1.log_spectrum))
+        "P1-2a": pair("Gaussian", "Anisotropic diffusion"), "P1-2b": pair("Histogram equalisation", "CLAHE"),
+        "P1-3": pair("Butterworth low-pass", "Homomorphic")}, p1.psnr, cnr, p1.log_spectrum))
 
     means = all_slices()
     image, area, final = p2.segment(raw)
+    mine = [(n, p1.psnr(grey, o), cnr(o)) for n, o in outs.items()]
     out["P1-4"] = page([img("Original grey", grey), img("Winner: Butterworth low-pass", image)],
-                       [bar("Mean PSNR (all images)", means.Method, means.PSNR), bar("Mean CNR (all images)", means.Method, means.CNR)],
-                       tables=[table(["All images", "PSNR", "CNR"], means.itertuples(index=False))],
-                       note=f"Winner: highest CNR among methods with PSNR of at least {p1.MIN_PSNR}, the grain level (picked on training slices). Table: all tumour slices.")
+                       [bar("PSNR (this image)", [m[0] for m in mine], [m[1] for m in mine]),
+                        bar("CNR (this image)", [m[0] for m in mine], [m[2] or 0 for m in mine])],
+                       tables=[table(["This image", "PSNR", "CNR"], mine),
+                               table(["Average over all tumour slices", "PSNR", "CNR"], means.itertuples(index=False))],
+                       note=f"Numbers for this image. The winner (Butterworth) was picked on the training averages: highest CNR among methods with PSNR of at least {p1.MIN_PSNR}, the grain level.")
 
     side = f"{p2.AREA_SE.shape[0]} x {p2.AREA_SE.shape[1]}"
     out["P2-1"] = page([img("Input (Butterworth)", image), img("Body", grey > 0),

@@ -104,7 +104,7 @@ def draw_panel(axis, panel):
             axis.contour(mask, levels=[0.5], colors=colour, linewidths=0.8)
         axis.axis("off")
     elif kind == "hist":
-        axis.hist(values, bins=100, color="#555")
+        axis.hist(values, bins=100, color=BLUE)
         for x in extra:
             axis.axvline(x, color="red", linewidth=1)
         axis.tick_params(labelsize=7)
@@ -477,6 +477,11 @@ class App:
             self.items[member] = [i for i in self.items[member] if i["label"] != label]
             self.items[member].append(common.item(label, "opened", opened_loader(p)))
         self.change_list([i["label"] for i in self.shown()].index(f"{paths[0].parent.name}/{paths[0].stem}"))
+        module = self.members[member]
+        for it in self.items[member]:                    # calculate every opened image now, in the background
+            if it["split"] == "opened":
+                self.ask_dice(member, it)
+                self.compute((member, it["label"], "pages"), lambda it=it: module.pages(it["load"]()))
 
     def open_image(self):
         paths = filedialog.askopenfilenames(filetypes=[("CT slice", "*.png *.npz")])
