@@ -76,12 +76,12 @@ def averages():
     s3 = pd.read_csv(RESULTS / "phase3_scores.csv")
     cv = s3[(s3.model == name) & s3.stage.str.startswith("CV")].iloc[0]
     test = s3[(s3.model == name) & s3.stage.str.startswith("test (used once")].iloc[0]
-    dice = lambda split, method: phase2.query("split == @split and method == @method").Dice.iloc[0]
+    dice = lambda split, method, col="Dice": phase2.query("split == @split and method == @method")[col].iloc[0]
     rows = [[f"Training ({winner}; Phase 3 cross-validated)", chose.loc[winner, "PSNR"], chose.loc[winner, "CNR"],
-             dice("train", "A"), dice("train", "B+Canny"), cv.accuracy, cv.macro_F1],
+             dice("train", "A"), dice("train", "A", "IoU"), dice("train", "B+Canny"), dice("train", "B+Canny", "IoU"), cv.accuracy, cv.macro_F1],
             [f"Test ({winner})", tested.loc[winner, "PSNR"], tested.loc[winner, "CNR"],
-             dice("test", "A"), dice("test", "B+Canny"), test.accuracy, test.macro_F1]]
-    return table(["Average over", "PSNR", "CNR", f"Dice {OTSU}", f"Dice {REGION}", "Phase 3 accuracy", "Phase 3 macro F1"], rows)
+             dice("test", "A"), dice("test", "A", "IoU"), dice("test", "B+Canny"), dice("test", "B+Canny", "IoU"), test.accuracy, test.macro_F1]]
+    return table(["Average over", "PSNR", "CNR", f"Dice {OTSU}", f"IoU {OTSU}", f"Dice {REGION}", f"IoU {REGION}", f"Accuracy ({name.split(' (')[0]})", f"Macro F1 ({name.split(' (')[0]})"], rows)
 
 
 def info(grey, image, truth, kidney, final, prob, cut):
