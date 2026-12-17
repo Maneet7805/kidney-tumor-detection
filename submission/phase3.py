@@ -1,11 +1,11 @@
-"""Phase 3: features from our own predicted tumour mask, then Random Forest vs Decision Tree.
+"""Phase 3: features from our own predicted tumour mask, then all Lab 13 classifiers compared.
 
 Run from this folder:  python phase3.py   (about a minute: it segments all slices once)
 
 1. Every slice (tumour slices and no-tumour slices) goes through Phase 1 and Phase 2 (B+Canny mask).
 2. extract_features(grey, mask) gives the group's shared columns. No mask found -> every feature is 0.
 3. Label has_tumor comes from the doctors' mask (a label, never a feature). No HU anywhere.
-4. Inspired by Lab 13 (not copied): data checks, scaling, several tree-based classifiers plus a dummy baseline,
+4. Inspired by Lab 13 (not copied): data checks, scaling, all Lab 13 classifiers plus a dummy baseline,
    then confusion matrix, ROC/AUC, feature importance and the wrong images. Models are ranked by the MEAN macro F1
    of 5-fold cross-validation repeated over 20 shuffled fold arrangements on the training patients (folds never
    split a patient). The probability cut-off is the one with the best balanced accuracy in that training CV.
@@ -20,6 +20,10 @@ from skimage.feature import graycoprops
 from skimage.measure import label, regionprops
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score, roc_curve
 from sklearn.model_selection import GroupKFold, cross_val_predict
@@ -127,8 +131,13 @@ def metrics(truth, pred):
 
 
 def candidates():
-    """Our own candidate list, fixed before running. Tree-based only (k-NN, SVM, LDA, LR, Naive Bayes are teammates')."""
-    models = {"Dummy baseline": DummyClassifier(strategy="most_frequent")}
+    """Candidate list, fixed before running: the nine models of Lab 13 (same settings) plus extra tree depths.
+    The lecturer said (18 Dec) to compare all of them."""
+    models = {"Dummy baseline": DummyClassifier(strategy="most_frequent"),
+              "Logistic Regression": LogisticRegression(max_iter=2500, random_state=SEED),
+              "K-Nearest Neighbours": KNeighborsClassifier(n_neighbors=7),
+              "Support Vector Machine": SVC(kernel="rbf", probability=True, random_state=SEED),
+              "Gaussian Naive Bayes": GaussianNB()}
     for depth in (2, 3, 5, 8):
         models[f"Decision Tree depth {depth}"] = DecisionTreeClassifier(max_depth=depth, class_weight="balanced", random_state=SEED)
     models["Random Forest"] = RandomForestClassifier(n_estimators=200, class_weight="balanced", random_state=SEED)

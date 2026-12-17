@@ -137,3 +137,14 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Old version kept as git tag before-cyst-fix.
 - 17 Dec, second round (extra/check_settings.py again from the new settings, training only): best single change was the wider search area ZONE ((-0.6, 0.2), (0.05, 0.7)): training A 0.763 -> 0.772, B+Canny 0.773 -> 0.782 (gain under 0.01, within noise for 40 slices; no-tumour slices with a mark 16 -> 15 of 20). Adopted by the owner's decision. Other changes gave 0.78 at most.
 - After it: Phase 2 test A 0.597, B+Canny 0.594 (was 0.621 / 0.615, so test went DOWN). Phase 3 re-run: Random Forest again, cut-off 0.75; test accuracy 0.789, recall 0.846, specificity 0.667, macro F1 0.756 (19 rows: TN 4, FP 2, FN 2, TP 11). Test now used a sixth time.
+
+## Lecturer's answers, 18 Dec 2026 (Tumor A asked; replaces older notes where they differ)
+- Phase 1 winner: TRAINING images are enough. No change.
+- Canny as a helper inside region growing: allowed.
+- Kidney tumour: it only has to be provable that the tumour is a kidney tumour; spread outside the kidney (liver etc.) is fine.
+- Classifiers: compare ALL Lab 13 classifiers (like Kidney 1). The old rule "avoid k-NN, SVM, LDA, LR, Naive Bayes" is cancelled. phase3.py now compares the nine Lab 13 models plus extra tree depths.
+- Phase 2: at least ONE of the two methods must reach 0.75 on training (not both). Ours do (A 0.772, B+Canny 0.782).
+- Phase 3 test set: still unclear whether to use it; to be asked again on 19 Dec by showing the output.
+- AI use: allowed for the report as well. Tumor A must understand what was done. (Replaces the 'yellow, no report' line above.)
+- Demo: images are NOT preloaded. Pick an image and the algorithm runs live on it. The window already does this (adapters/tumourA.py calls phase1/2/3 on the picked image); only the summary tables are read from results files.
+- Phase 3 re-run with the nine Lab 13 models (chosen by training CV, test used once more): winner Gaussian Naive Bayes (mean macro F1 0.645, Random Forest 0.626; gaps are inside the spread of about 0.08), cut-off 0.45. Test: accuracy 0.632, recall 0.769, specificity 0.333, macro F1 0.552 (TN 2, FP 4, FN 3, TP 10). Worse than the Random Forest run (0.789) but the rule is training CV only.
