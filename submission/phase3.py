@@ -131,19 +131,20 @@ def metrics(truth, pred):
 
 
 def candidates():
-    """Candidate list, fixed before running: the nine models of Lab 13 (same settings) plus extra tree depths.
-    The lecturer said (18 Dec) to compare all of them."""
-    models = {"Dummy baseline": DummyClassifier(strategy="most_frequent"),
-              "Logistic Regression": LogisticRegression(max_iter=2500, random_state=SEED),
-              "K-Nearest Neighbours": KNeighborsClassifier(n_neighbors=7),
-              "Support Vector Machine": SVC(kernel="rbf", probability=True, random_state=SEED),
-              "Gaussian Naive Bayes": GaussianNB()}
-    for depth in (2, 3, 5, 8):
-        models[f"Decision Tree depth {depth}"] = DecisionTreeClassifier(max_depth=depth, class_weight="balanced", random_state=SEED)
-    models["Random Forest"] = RandomForestClassifier(n_estimators=200, class_weight="balanced", random_state=SEED)
-    models["Extra Trees"] = ExtraTreesClassifier(n_estimators=200, class_weight="balanced", random_state=SEED)
-    models["Gradient Boosting"] = HistGradientBoostingClassifier(class_weight="balanced", random_state=SEED)   # library defaults
-    return models
+    """Classifier families, each with a short list of settings fixed before running.
+    Inside a family the best setting is picked by training CV (main); then the best family wins."""
+    lr = lambda c: LogisticRegression(C=c, max_iter=2500, random_state=SEED)
+    return {
+        "Dummy baseline": {"": DummyClassifier(strategy="most_frequent")},
+        "Logistic Regression": {f"C={c}": lr(c) for c in (0.1, 1, 10)},
+        "K-Nearest Neighbours": {f"k={k}": KNeighborsClassifier(n_neighbors=k) for k in (3, 5, 7, 9, 15)},
+        "Support Vector Machine": {f"C={c}": SVC(C=c, probability=True, random_state=SEED) for c in (0.1, 1, 10)},
+        "Gaussian Naive Bayes": {f"smoothing={v}": GaussianNB(var_smoothing=v) for v in (1e-9, 1e-3, 1e-1)},
+        "Decision Tree": {f"depth {d}": DecisionTreeClassifier(max_depth=d, class_weight="balanced", random_state=SEED) for d in (2, 3, 5, 8)},
+        "Random Forest": {f"depth {d}": RandomForestClassifier(n_estimators=200, max_depth=d, class_weight="balanced", random_state=SEED) for d in (3, 5, None)},
+        "Extra Trees": {f"depth {d}": ExtraTreesClassifier(n_estimators=200, max_depth=d, class_weight="balanced", random_state=SEED) for d in (3, 5, None)},
+        "Gradient Boosting": {f"rate {r}": HistGradientBoostingClassifier(learning_rate=r, class_weight="balanced", random_state=SEED) for r in (0.03, 0.1, 0.3)},
+    }
 
 
 def repeated_cv(pipe, train):
@@ -199,10 +200,15 @@ def main():
     print(f"train {len(train)} rows ({train.has_tumor.sum()} tumour), test {len(test)} rows ({test.has_tumor.sum()} tumour)")
     print("always answering 'tumour' scores", round(train.has_tumor.mean(), 3), "on training and", round(test.has_tumor.mean(), 3), "on test")
 
-    models, scores, cv_prob = candidates(), [], {}
-    for name, model in models.items():
-        cv_prob[name] = repeated_cv(make_pipeline(StandardScaler(), model), train)
-        per = pd.DataFrame([{**metrics(train.has_tumor, p >= 0.5), "AUC": roc_auc_score(train.has_tumor, p)} for p in cv_prob[name]])
+    models, scores, cv_prob = {}, [], {}
+    for family, variants in candidates().items():
+        tried = []
+        for label, model in variants.items():
+            prob = repeated_cv(make_pipeline(StandardScaler(), model), train)
+            per = pd.DataFrame([{**metrics(train.has_tumor, p >= 0.5), "AUC": roc_auc_score(train.has_tumor, p)} for p in prob])
+            tried.append((per.macro_F1.mean(), f"{family} ({label})" if label else family, model, prob, per))
+        _, name, model, prob, per = max(tried, key=lambda t: t[0])                # best setting, training only
+        models[name], cv_prob[name] = model, prob
         scores.append({"model": name, "stage": "CV mean of 20 shuffles", **per.mean().to_dict(),
                        **{f"{c}_sd": per[c].std() for c in ("macro_F1", "specificity", "AUC")}})
     best = max(scores[1:], key=lambda s: s["macro_F1"])["model"]                # training only
