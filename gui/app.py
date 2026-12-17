@@ -29,7 +29,7 @@ from widgets import FONT, BOLD, ImageList, Table
 PAPER, BLUE = "#f4f6fa", "#2155c4"                   # window background, selected button
 MEMBER_FILES = ["tumourA", "kidney1", "kidney2", "tumourB"]
 TABS = {1: [("P1-1", "Grey"), ("P1-2a", "Noise"), ("P1-2b", "Contrast"), ("P1-3", "Frequency"), ("P1-4", "Winner")],
-        2: [("P2-1", "Before segmentation"), ("P2-2", "Methods side by side"), ("P2-3", "Morphology after"), ("P2-4", "Result")],
+        2: [("P2-1", "1. Morphology before"), ("P2-2", "2. Segmentation"), ("P2-3", "3. Morphology after"), ("P2-4", "4. Result")],
         3: [("P3-1", "This image"), ("P3-2", "All images"), ("P3-3", "Classifiers")]}
 STYLES = ["solid", "dashed", "dotted", "dashdot"]    # ALL view: one line style per method
 COUNTS = [("TN", "FP", "FN", "TP"), ("true_negatives", "false_positives", "false_negatives", "true_positives")]
@@ -104,7 +104,7 @@ def draw_panel(axis, panel):
             axis.contour(mask, levels=[0.5], colors=colour, linewidths=0.8)
         axis.axis("off")
     elif kind == "hist":
-        axis.hist(values, bins=100, color="#555")
+        axis.hist(values, bins=100, color=BLUE)
         for x in extra:
             axis.axvline(x, color="red", linewidth=1)
         axis.tick_params(labelsize=7)
@@ -171,7 +171,7 @@ class App:
         left.pack(side="left", fill="y")
         box = ttk.LabelFrame(left, text="This image", padding=6)
         box.pack(fill="x")
-        self.info = ttk.Frame(box, width=300)
+        self.info = ttk.Frame(box)
         self.info.pack(anchor="w", fill="x")
         ttk.Label(left, text="Opened images").pack(anchor="w", pady=(8, 0))
         self.listing = ImageList(left, self.picked)
@@ -270,8 +270,8 @@ class App:
                 rows.append(("", "Working on it ..."))
             self.count.config(text=f"Image {self.listing.chosen() + 1} of {self.listing.size()}")
         for r, (name, value) in enumerate(rows):
-            ttk.Label(self.info, text=name, foreground="#555").grid(row=r, column=0, sticky="nw", padx=(0, 10), pady=1)
-            ttk.Label(self.info, text=value, wraplength=190, justify="left").grid(row=r, column=1, sticky="nw", pady=1)
+            ttk.Label(self.info, text=name, foreground="#555", wraplength=120, justify="left").grid(row=r, column=0, sticky="nw", padx=(0, 8), pady=1)
+            ttk.Label(self.info, text=value, wraplength=150, justify="left").grid(row=r, column=1, sticky="nw", pady=1)
 
     def step(self, by):
         n = self.listing.chosen()
@@ -477,6 +477,11 @@ class App:
             self.items[member] = [i for i in self.items[member] if i["label"] != label]
             self.items[member].append(common.item(label, "opened", opened_loader(p)))
         self.change_list([i["label"] for i in self.shown()].index(f"{paths[0].parent.name}/{paths[0].stem}"))
+        module = self.members[member]
+        for it in self.items[member]:                    # calculate every opened image now, in the background
+            if it["split"] == "opened":
+                self.ask_dice(member, it)
+                self.compute((member, it["label"], "pages"), lambda it=it: module.pages(it["load"]()))
 
     def open_image(self):
         paths = filedialog.askopenfilenames(filetypes=[("CT slice", "*.png *.npz")])

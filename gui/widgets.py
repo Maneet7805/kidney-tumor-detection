@@ -38,7 +38,7 @@ class Table(ttk.Frame):
         cells = []
         for r, row in enumerate([[heading(h) for h in headers]] + rows):
             for c, text in enumerate(row):
-                cell = tk.Label(inner, text=text, font=BOLD if r == 0 else FONT, padx=12, pady=3,
+                cell = tk.Label(inner, text=text, font=BOLD if r == 0 else FONT, padx=8, pady=3,
                                 bg=HEAD if r == 0 else "white", fg="#1f3d7a" if r == 0 else "#222",
                                 anchor="e" if numeric[c] and r else "w")
                 cell.grid(row=r, column=c, sticky="nsew", pady=(0, 1))
@@ -72,7 +72,7 @@ class ImageList(ttk.Frame):
     def __init__(self, parent, on_select):
         super().__init__(parent)
         self.view = ttk.Treeview(self, columns=("image", "dice"), show="headings", selectmode="browse", height=8)
-        for column, text, width, anchor, stretch in (("image", "Image", 200, "w", True), ("dice", "Dice", 70, "e", False)):
+        for column, text, width, anchor, stretch in (("image", "Image", 170, "w", True), ("dice", "Dice", 60, "e", False)):
             self.view.heading(column, text=text, anchor=anchor)
             self.view.column(column, width=width, anchor=anchor, stretch=stretch)
         self.view.tag_configure("odd", background=STRIPE)
