@@ -381,7 +381,21 @@ class App:
                 cells = grid[r].subgridspec(1, len(row))
                 for c, panel in enumerate(row):
                     draw_panel(self.figure.add_subplot(cells[c]), panel)
-        self.add_tables(page["tables"])
+        if self.tab.get() == "P3-2":                    # four tables: a scroll box keeps the picture its height
+            box = ttk.Frame(self.lower)
+            box.pack(fill="x")
+            canvas = tk.Canvas(box, height=230, highlightthickness=0, background=PAPER)
+            bar = ttk.Scrollbar(box, command=canvas.yview)
+            canvas.configure(yscrollcommand=bar.set)
+            inner = ttk.Frame(canvas)
+            window = canvas.create_window((0, 0), window=inner, anchor="nw")
+            inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+            canvas.bind("<Configure>", lambda e: canvas.itemconfigure(window, width=e.width))
+            bar.pack(side="right", fill="y")
+            canvas.pack(side="left", fill="x", expand=True)
+            self.add_tables(page["tables"], inner)
+        else:
+            self.add_tables(page["tables"])
 
     def add_tables(self, tables, parent=None):
         """Side by side when they fit, otherwise one under the other with fewer visible rows."""

@@ -71,7 +71,7 @@ def near_vertebra(grey, row, col):
     return ndi.distance_transform_edt(bone != bone[ys[nearest], xs[nearest]]) <= SPINE_BAND
 
 
-def search_area(grey):
+def search_area(grey, steps=None):
     """Where to look for the tumour, from anatomy only: soft tissue on both sides of the spine."""
     area = np.zeros(grey.shape, bool)
     spine = find_spine(grey)
@@ -89,6 +89,8 @@ def search_area(grey):
     zone = ((yy > row + r0 * height) & (yy < row + r1 * height)
             & (abs(xx - col) > d0 * width) & (abs(xx - col) < d1 * width))
     opened = cv2.morphologyEx(tissue.astype(np.uint8), cv2.MORPH_OPEN, AREA_SE).astype(bool)
+    if steps is not None:                                      # for the window: the mask before and after the opening
+        steps.update(before=tissue, after=opened)
     pieces = label(opened & zone, connectivity=1).astype(bool) & ~near_vertebra(grey, row, col)
     blobs = label(pieces, connectivity=1)
     sizes = np.bincount(blobs.ravel())
