@@ -1,7 +1,7 @@
 """Kidney 2 (Suhail): run the final pipeline on ONE image. No GUI - the group prototype calls this.
 
     from predict import process_image
-    r = process_image("dataset/test/images/case_00003_z086.png")
+    r = process_image("../../data/kidney2/test/images/case_00003_z086.png")
     r["mask"]        black/white segmentation mask (uint8, 0 or 255)
     r["overlay"]     RGB: original image + thin red boundary (ours) + green boundary (ground truth)
     r["enhanced"]    the Phase 1 output the segmentation ran on
@@ -31,7 +31,7 @@ def load_settings():
 
 
 def gt_mask_for(image_path):
-    """Ground-truth mask next to the image (dataset/<split>/masks/<same name>), if it exists."""
+    """Ground-truth mask next to the image (data/kidney2/<split>/masks/<same name>), if it exists."""
     p = Path(image_path).parent.parent / "masks" / Path(image_path).name
     return np.array(Image.open(p).convert("L")) > 127 if p.exists() else None
 

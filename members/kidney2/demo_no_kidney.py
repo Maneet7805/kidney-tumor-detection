@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 
 from predict import process_image
 
-IMAGE = "dataset/no_kidney/test/images/case_00035_z076.png"
+IMAGE = "../../data/kidney2/test/images/case_00035_z076.png"
 
 r = process_image(IMAGE)        # Phase 1 bilateral -> Phase 2 LoG segmentation -> Phase 3 SVM
 

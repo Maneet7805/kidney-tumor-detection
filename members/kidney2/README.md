@@ -19,9 +19,9 @@ cd kidney-segmentation
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest -q          # 1. quick tests (7 should pass)
-python get_my_images.py      # 2. ONLY if dataset/ is missing: downloads the 50 images (not needed, they are in the repo)
+python get_my_images.py      # 2. ONLY if the pictures are missing: downloads the 50 images (not needed, they are in the repo in data/kidney2/; this script still writes to dataset/, move the result to data/kidney2/)
 python run_all.py            # 3. Phases 1, 2 and 3 together; writes everything to outputs/ (a few minutes)
-python -c "from predict import process_image; r = process_image('dataset/test/images/case_00003_z086.png'); print(r['dice'], r['prediction'])"
+python -c "from predict import process_image; r = process_image('../../data/kidney2/test/images/case_00003_z086.png'); print(r['dice'], r['prediction'])"
                              # 4. one image through the final pipeline (uses the saved settings, seconds)
 python demo_good.py          # 5. video demo: good test image (case_00003_z086, Dice 0.95), opens one window
 python demo_bad.py           # 6. video demo: bad test image (case_00004_z027, Dice 0.43), opens one window
@@ -35,8 +35,8 @@ Which file does which phase: `run_all.py` runs all three in order and calls
 
 | File | What it does |
 |---|---|
-| `get_my_images.py` | Downloads my 13 KiTS23 cases and saves my 50 slices as grey PNGs + ground-truth masks in `dataset/` |
-| `get_no_kidney_images.py` | Downloads the 15 no-kidney slices (Phase 3 only) into `dataset/no_kidney/`, checking each case |
+| `get_my_images.py` | Downloads my 13 KiTS23 cases and saves my 50 slices as grey PNGs + ground-truth masks (kept in `data/kidney2/`) |
+| `get_no_kidney_images.py` | Downloads the 15 no-kidney slices (Phase 3 only) (kept in `data/kidney2/train` and `test`, with empty masks), checking each case |
 | `phase1_enhance.py` | Phase 1: the 6 enhancement algorithms, PSNR, CNR, and the rule that picks the best one |
 | `phase2_segment.py` | Phase 2: body / bone / spine, kidney zone, LoG and split-and-merge, morphology, rule filter, Dice, IoU |
 | `phase3_classify.py` | Phase 3: `make_row()` (the shared-column feature row), SVM training and testing, the lab's 9-classifier comparison |
@@ -52,10 +52,10 @@ Which file does which phase: `run_all.py` runs all three in order and calls
 | | Cases | Images |
 |---|---|---|
 | All | 0, 1, 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15 | 50 |
-| Training | 0, 1, 2, 10, 11, 13, 14, 15 | 40 (5 per patient) — `dataset/train/` |
-| Test | 3, 4, 6, 7, 9 | 10 (2 per patient) — `dataset/test/` |
+| Training | 0, 1, 2, 10, 11, 13, 14, 15 | 40 (5 per patient) — `data/kidney2/train/` |
+| Test | 3, 4, 6, 7, 9 | 10 (2 per patient) — `data/kidney2/test/` |
 
-No-kidney images (Phase 3 only, `dataset/no_kidney/`, list in `suhail_no_kidney_images.csv`):
+No-kidney images (Phase 3 only, in `data/kidney2/train/` and `test/`, list in `dataset/no_kidney/labels.csv` and `suhail_no_kidney_images.csv`):
 
 | | Cases | Images |
 |---|---|---|
@@ -148,7 +148,7 @@ no-kidney test rows. The tuned SVM stays the main model.
 
 ```python
 from predict import process_image
-r = process_image("dataset/test/images/case_00003_z086.png")
+r = process_image("../../data/kidney2/test/images/case_00003_z086.png")
 r["mask"]        # black/white mask (uint8, 0 or 255)
 r["overlay"]     # original + thin red boundary (ours) + green boundary (ground truth)
 r["dice"], r["iou"], r["prediction"]

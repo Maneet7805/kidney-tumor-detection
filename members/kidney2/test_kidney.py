@@ -77,9 +77,10 @@ def test_no_kidney_images():
     import pandas as pd
     from pathlib import Path
     root = Path(__file__).resolve().parent / "dataset"
+    pics = Path(__file__).resolve().parents[2] / "data" / "kidney2"
     nk = pd.read_csv(root / "no_kidney" / "labels.csv")
     assert len(nk) == 15 and (nk["split"] == "train").sum() == 12 and (nk["kidney"] == 0).all()
-    assert all((root / "no_kidney" / r.split / "images" / f"{r.image_id}.png").exists() for r in nk.itertuples())
+    assert all((pics / r.split / "images" / f"{r.image_id}.png").exists() for r in nk.itertuples())
     kidney_cases = {int(i[5:10]) for i in pd.read_csv(root / "labels.csv")["image_id"]}
     assert not set(nk["case"]) & kidney_cases                       # never the same patient as a kidney image
     for case in set(nk["case"]):                                     # one patient is all-train or all-test

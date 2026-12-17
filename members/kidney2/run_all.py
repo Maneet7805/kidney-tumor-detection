@@ -28,7 +28,8 @@ import phase2_segment as p2
 import phase3_classify as p3
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "dataset"
+DATA = ROOT / "dataset"                       # labels.csv and the lists
+PICS = ROOT.parents[1] / "data" / "kidney2"    # all pictures and masks: train/ and test/ (images/, masks/), tumor_masks/
 OUT = ROOT / "outputs"
 SWEEP = {
     "log": {"t": [0.02, 0.05, 0.1, 0.2], "sigma": [2, 3, 4, 5, 6, 8], "gap_r": [0, 1, 2, 3, 4],
@@ -52,11 +53,11 @@ def load_images():
     labels = pd.read_csv(DATA / "labels.csv")
     images = []
     for _, r in labels.iterrows():
-        folder = DATA / r["split"]
+        folder = PICS / r["split"]
         images.append({"id": r["image_id"], "case": int(r["image_id"][5:10]), "split": r["split"],
                        "original": read_png(folder / "images" / f"{r['image_id']}.png"),
                        "kidney": read_png(folder / "masks" / f"{r['image_id']}.png") > 127,
-                       "tumor_gt": read_png(DATA / "tumor_masks" / f"{r['image_id']}.png") > 127,
+                       "tumor_gt": read_png(PICS / "tumor_masks" / f"{r['image_id']}.png") > 127,
                        "Kidney": int(r["kidney"]), "Tumor": int(r["tumor"])})
     return images
 
@@ -304,7 +305,7 @@ def load_no_kidney():
     labels = pd.read_csv(DATA / "no_kidney" / "labels.csv")
     return [{"id": r["image_id"], "case": int(r["case"]), "slice": int(r["slice_z"]), "split": r["split"],
              "position": r["position"],
-             "original": read_png(DATA / "no_kidney" / r["split"] / "images" / f"{r['image_id']}.png")}
+             "original": read_png(PICS / r["split"] / "images" / f"{r['image_id']}.png")}
             for _, r in labels.iterrows()]
 
 
