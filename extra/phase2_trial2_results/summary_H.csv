@@ -1,5 +1,0 @@
-image set,smoothing,algorithm,train mean Dice,train median Dice,train mean IoU,train >=0.75,test mean Dice,test median Dice,test mean IoU,test >=0.75,settings (chosen on training)
-current,no extra smoothing,A,0.17758438480127361,0.0,0.14352266159929614,6/48,0.04200256481308002,0.0,0.0388349482683219,1/24,"smooth=none, zone=tight, classes=3, open=2, close=2"
-current,chosen smoothing,A,0.19278784802744534,0.0,0.15507407168110868,6/48,0.045045596972969115,0.0,0.041622869927852864,1/24,"smooth=median5, zone=tight, classes=3, open=3, close=2"
-current,no extra smoothing,H,0.2849435333033796,0.10202325784911705,0.22117590428912728,7/48,0.27491677917797724,0.005358472154467204,0.21741023930070594,2/24,"smooth=none, split_std,merge_diff=(5, 30), open=3, close=2 | seed/zone from A(none, tight, 3, 2, 2)"
-current,chosen smoothing,H,0.2605957970540598,0.0383855523984327,0.20120700558259388,6/48,0.15468594122362397,0.0,0.11606328793482945,1/24,"smooth=aniso25, split_std,merge_diff=(5, 30), open=3, close=2 | seed/zone from A(median5, tight, 3, 3, 2)"

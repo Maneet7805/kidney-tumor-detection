@@ -1,0 +1,481 @@
+image_id,set,input,polarity,method,tumor_px,pred_px,dice,iou
+case00024_z036,train,Anisotropic diffusion,darker,Adaptive threshold,5529,4716,0.1076,0.0568
+case00024_z036,train,Anisotropic diffusion,darker,Watershed,5529,21175,0.3938,0.2452
+case00024_z036,train,Anisotropic diffusion,brighter,Adaptive threshold,5529,27233,0.3264,0.195
+case00024_z036,train,Anisotropic diffusion,brighter,Watershed,5529,7663,0.0033,0.0017
+case00024_z036,train,Median filter,darker,Adaptive threshold,5529,4082,0.1286,0.0687
+case00024_z036,train,Median filter,darker,Watershed,5529,21866,0.354,0.2151
+case00024_z036,train,Median filter,brighter,Adaptive threshold,5529,28645,0.3168,0.1882
+case00024_z036,train,Median filter,brighter,Watershed,5529,7774,0.0056,0.0028
+case00024_z036,train,CLAHE,darker,Adaptive threshold,5529,1232,0.0456,0.0233
+case00024_z036,train,CLAHE,darker,Watershed,5529,15390,0.3424,0.2065
+case00024_z036,train,CLAHE,brighter,Adaptive threshold,5529,24694,0.3517,0.2134
+case00024_z036,train,CLAHE,brighter,Watershed,5529,11136,0.0895,0.0469
+case00024_z041,train,Anisotropic diffusion,darker,Adaptive threshold,5444,4266,0.0595,0.0307
+case00024_z041,train,Anisotropic diffusion,darker,Watershed,5444,26154,0.3331,0.1998
+case00024_z041,train,Anisotropic diffusion,brighter,Adaptive threshold,5444,25868,0.3379,0.2033
+case00024_z041,train,Anisotropic diffusion,brighter,Watershed,5444,2426,0.0,0.0
+case00024_z041,train,Median filter,darker,Adaptive threshold,5444,3140,0.0818,0.0426
+case00024_z041,train,Median filter,darker,Watershed,5444,25712,0.3405,0.2052
+case00024_z041,train,Median filter,brighter,Adaptive threshold,5444,26340,0.3332,0.1999
+case00024_z041,train,Median filter,brighter,Watershed,5444,2453,0.0013,0.0006
+case00024_z041,train,CLAHE,darker,Adaptive threshold,5444,442,0.0391,0.0199
+case00024_z041,train,CLAHE,darker,Watershed,5444,10328,0.1902,0.1051
+case00024_z041,train,CLAHE,brighter,Adaptive threshold,5444,18823,0.1396,0.075
+case00024_z041,train,CLAHE,brighter,Watershed,5444,11151,0.209,0.1167
+case00026_z171,train,Anisotropic diffusion,darker,Adaptive threshold,3386,2764,0.0033,0.0016
+case00026_z171,train,Anisotropic diffusion,darker,Watershed,3386,7465,0.3367,0.2025
+case00026_z171,train,Anisotropic diffusion,brighter,Adaptive threshold,3386,14545,0.2155,0.1208
+case00026_z171,train,Anisotropic diffusion,brighter,Watershed,3386,7206,0.0128,0.0065
+case00026_z171,train,Median filter,darker,Adaptive threshold,3386,4816,0.1495,0.0808
+case00026_z171,train,Median filter,darker,Watershed,3386,15796,0.2792,0.1623
+case00026_z171,train,Median filter,brighter,Adaptive threshold,3386,22537,0.2539,0.1454
+case00026_z171,train,Median filter,brighter,Watershed,3386,8970,0.0986,0.0518
+case00026_z171,train,CLAHE,darker,Adaptive threshold,3386,1775,0.0291,0.0147
+case00026_z171,train,CLAHE,darker,Watershed,3386,11468,0.2437,0.1388
+case00026_z171,train,CLAHE,brighter,Adaptive threshold,3386,19186,0.2926,0.1714
+case00026_z171,train,CLAHE,brighter,Watershed,3386,9547,0.1675,0.0914
+case00026_z189,train,Anisotropic diffusion,darker,Adaptive threshold,3893,4982,0.1997,0.1109
+case00026_z189,train,Anisotropic diffusion,darker,Watershed,3893,19975,0.2997,0.1763
+case00026_z189,train,Anisotropic diffusion,brighter,Adaptive threshold,3893,22728,0.266,0.1534
+case00026_z189,train,Anisotropic diffusion,brighter,Watershed,3893,4214,0.0301,0.0153
+case00026_z189,train,Median filter,darker,Adaptive threshold,3893,4525,0.2438,0.1388
+case00026_z189,train,Median filter,darker,Watershed,3893,23816,0.2025,0.1127
+case00026_z189,train,Median filter,brighter,Adaptive threshold,3893,23145,0.263,0.1514
+case00026_z189,train,Median filter,brighter,Watershed,3893,4433,0.0605,0.0312
+case00026_z189,train,CLAHE,darker,Adaptive threshold,3893,994,0.0798,0.0416
+case00026_z189,train,CLAHE,darker,Watershed,3893,15787,0.2233,0.1257
+case00026_z189,train,CLAHE,brighter,Adaptive threshold,3893,14755,0.208,0.116
+case00026_z189,train,CLAHE,brighter,Watershed,3893,5750,0.2091,0.1167
+case00028_z025,train,Anisotropic diffusion,darker,Adaptive threshold,2565,2867,0.0843,0.044
+case00028_z025,train,Anisotropic diffusion,darker,Watershed,2565,6225,0.5392,0.3692
+case00028_z025,train,Anisotropic diffusion,brighter,Adaptive threshold,2565,29963,0.145,0.0782
+case00028_z025,train,Anisotropic diffusion,brighter,Watershed,2565,21362,0.0006,0.0003
+case00028_z025,train,Median filter,darker,Adaptive threshold,2565,3028,0.0869,0.0454
+case00028_z025,train,Median filter,darker,Watershed,2565,7925,0.4757,0.3121
+case00028_z025,train,Median filter,brighter,Adaptive threshold,2565,28690,0.1565,0.0849
+case00028_z025,train,Median filter,brighter,Watershed,2565,22304,0.0,0.0
+case00028_z025,train,CLAHE,darker,Adaptive threshold,2565,1217,0.0587,0.0302
+case00028_z025,train,CLAHE,darker,Watershed,2565,13440,0.3045,0.1796
+case00028_z025,train,CLAHE,brighter,Adaptive threshold,2565,17161,0.1084,0.0573
+case00028_z025,train,CLAHE,brighter,Watershed,2565,13952,0.0007,0.0004
+case00028_z033,train,Anisotropic diffusion,darker,Adaptive threshold,7105,4318,0.2702,0.1562
+case00028_z033,train,Anisotropic diffusion,darker,Watershed,7105,12685,0.6913,0.5282
+case00028_z033,train,Anisotropic diffusion,brighter,Adaptive threshold,7105,27127,0.3549,0.2158
+case00028_z033,train,Anisotropic diffusion,brighter,Watershed,7105,15896,0.0041,0.002
+case00028_z033,train,Median filter,darker,Adaptive threshold,7105,4125,0.3252,0.1942
+case00028_z033,train,Median filter,darker,Watershed,7105,12558,0.7001,0.5386
+case00028_z033,train,Median filter,brighter,Adaptive threshold,7105,27950,0.3698,0.2269
+case00028_z033,train,Median filter,brighter,Watershed,7105,17176,0.0117,0.0059
+case00028_z033,train,CLAHE,darker,Adaptive threshold,7105,806,0.0101,0.0051
+case00028_z033,train,CLAHE,darker,Watershed,7105,14167,0.5346,0.3648
+case00028_z033,train,CLAHE,brighter,Adaptive threshold,7105,17900,0.1679,0.0916
+case00028_z033,train,CLAHE,brighter,Watershed,7105,12920,0.0011,0.0005
+case00029_z076,train,Anisotropic diffusion,darker,Adaptive threshold,3127,6296,0.0267,0.0136
+case00029_z076,train,Anisotropic diffusion,darker,Watershed,3127,14577,0.0385,0.0196
+case00029_z076,train,Anisotropic diffusion,brighter,Adaptive threshold,3127,26738,0.2058,0.1147
+case00029_z076,train,Anisotropic diffusion,brighter,Watershed,3127,13238,0.3533,0.2146
+case00029_z076,train,Median filter,darker,Adaptive threshold,3127,5012,0.0514,0.0264
+case00029_z076,train,Median filter,darker,Watershed,3127,16276,0.0432,0.0221
+case00029_z076,train,Median filter,brighter,Adaptive threshold,3127,26207,0.2078,0.116
+case00029_z076,train,Median filter,brighter,Watershed,3127,12376,0.3648,0.2231
+case00029_z076,train,CLAHE,darker,Adaptive threshold,3127,2068,0.0408,0.0208
+case00029_z076,train,CLAHE,darker,Watershed,3127,14308,0.038,0.0194
+case00029_z076,train,CLAHE,brighter,Adaptive threshold,3127,20880,0.1554,0.0842
+case00029_z076,train,CLAHE,brighter,Watershed,3127,13087,0.3652,0.2234
+case00029_z082,train,Anisotropic diffusion,darker,Adaptive threshold,2827,10161,0.0599,0.0309
+case00029_z082,train,Anisotropic diffusion,darker,Watershed,2827,25308,0.1995,0.1108
+case00029_z082,train,Anisotropic diffusion,brighter,Adaptive threshold,2827,30876,0.1605,0.0873
+case00029_z082,train,Anisotropic diffusion,brighter,Watershed,2827,2904,0.1106,0.0586
+case00029_z082,train,Median filter,darker,Adaptive threshold,2827,8368,0.0722,0.0374
+case00029_z082,train,Median filter,darker,Watershed,2827,28341,0.1806,0.0992
+case00029_z082,train,Median filter,brighter,Adaptive threshold,2827,29362,0.1682,0.0918
+case00029_z082,train,Median filter,brighter,Watershed,2827,2494,0.0808,0.0421
+case00029_z082,train,CLAHE,darker,Adaptive threshold,2827,2372,0.1289,0.0689
+case00029_z082,train,CLAHE,darker,Watershed,2827,15911,0.0896,0.0469
+case00029_z082,train,CLAHE,brighter,Adaptive threshold,2827,23742,0.1933,0.107
+case00029_z082,train,CLAHE,brighter,Watershed,2827,11288,0.2089,0.1166
+case00031_z042,train,Anisotropic diffusion,darker,Adaptive threshold,705,1567,0.0,0.0
+case00031_z042,train,Anisotropic diffusion,darker,Watershed,705,18084,0.0,0.0
+case00031_z042,train,Anisotropic diffusion,brighter,Adaptive threshold,705,21578,0.0001,0.0
+case00031_z042,train,Anisotropic diffusion,brighter,Watershed,705,2487,0.0,0.0
+case00031_z042,train,Median filter,darker,Adaptive threshold,705,1164,0.0,0.0
+case00031_z042,train,Median filter,darker,Watershed,705,19059,0.0,0.0
+case00031_z042,train,Median filter,brighter,Adaptive threshold,705,22137,0.0001,0.0
+case00031_z042,train,Median filter,brighter,Watershed,705,2565,0.0,0.0
+case00031_z042,train,CLAHE,darker,Adaptive threshold,705,1617,0.0,0.0
+case00031_z042,train,CLAHE,darker,Watershed,705,20120,0.0002,0.0001
+case00031_z042,train,CLAHE,brighter,Adaptive threshold,705,27103,0.0001,0.0001
+case00031_z042,train,CLAHE,brighter,Watershed,705,11276,0.0,0.0
+case00032_z054,train,Anisotropic diffusion,darker,Adaptive threshold,837,3510,0.0561,0.0289
+case00032_z054,train,Anisotropic diffusion,darker,Watershed,837,12426,0.1084,0.0573
+case00032_z054,train,Anisotropic diffusion,brighter,Adaptive threshold,837,27212,0.0555,0.0285
+case00032_z054,train,Anisotropic diffusion,brighter,Watershed,837,16957,0.0042,0.0021
+case00032_z054,train,Median filter,darker,Adaptive threshold,837,2479,0.0706,0.0366
+case00032_z054,train,Median filter,darker,Watershed,837,13246,0.1025,0.054
+case00032_z054,train,Median filter,brighter,Adaptive threshold,837,28326,0.0547,0.0281
+case00032_z054,train,Median filter,brighter,Watershed,837,18247,0.0088,0.0044
+case00032_z054,train,CLAHE,darker,Adaptive threshold,837,737,0.1182,0.0628
+case00032_z054,train,CLAHE,darker,Watershed,837,10841,0.1238,0.066
+case00032_z054,train,CLAHE,brighter,Adaptive threshold,837,19713,0.0764,0.0397
+case00032_z054,train,CLAHE,brighter,Watershed,837,16894,0.0027,0.0014
+case00035_z040,train,Anisotropic diffusion,darker,Adaptive threshold,1000,2662,0.0,0.0
+case00035_z040,train,Anisotropic diffusion,darker,Watershed,1000,8035,0.1901,0.1051
+case00035_z040,train,Anisotropic diffusion,brighter,Adaptive threshold,1000,14493,0.1269,0.0677
+case00035_z040,train,Anisotropic diffusion,brighter,Watershed,1000,8191,0.017,0.0086
+case00035_z040,train,Median filter,darker,Adaptive threshold,1000,1860,0.0231,0.0117
+case00035_z040,train,Median filter,darker,Watershed,1000,7502,0.2089,0.1166
+case00035_z040,train,Median filter,brighter,Adaptive threshold,1000,14149,0.1285,0.0686
+case00035_z040,train,Median filter,brighter,Watershed,1000,8564,0.0345,0.0176
+case00035_z040,train,CLAHE,darker,Adaptive threshold,1000,278,0.0,0.0
+case00035_z040,train,CLAHE,darker,Watershed,1000,5940,0.0352,0.0179
+case00035_z040,train,CLAHE,brighter,Adaptive threshold,1000,11542,0.1488,0.0804
+case00035_z040,train,CLAHE,brighter,Watershed,1000,9248,0.0835,0.0436
+case00044_z031,train,Anisotropic diffusion,darker,Adaptive threshold,2323,1525,0.0,0.0
+case00044_z031,train,Anisotropic diffusion,darker,Watershed,2323,4253,0.0046,0.0023
+case00044_z031,train,Anisotropic diffusion,brighter,Adaptive threshold,2323,10843,0.0068,0.0034
+case00044_z031,train,Anisotropic diffusion,brighter,Watershed,2323,7083,0.0,0.0
+case00044_z031,train,Median filter,darker,Adaptive threshold,2323,1482,0.0,0.0
+case00044_z031,train,Median filter,darker,Watershed,2323,5086,0.0076,0.0038
+case00044_z031,train,Median filter,brighter,Adaptive threshold,2323,10686,0.0031,0.0015
+case00044_z031,train,Median filter,brighter,Watershed,2323,7569,0.0,0.0
+case00044_z031,train,CLAHE,darker,Adaptive threshold,2323,1503,0.0,0.0
+case00044_z031,train,CLAHE,darker,Watershed,2323,11005,0.1865,0.1029
+case00044_z031,train,CLAHE,brighter,Adaptive threshold,2323,14608,0.0751,0.039
+case00044_z031,train,CLAHE,brighter,Watershed,2323,9026,0.0,0.0
+case00044_z037,train,Anisotropic diffusion,darker,Adaptive threshold,2524,1892,0.043,0.022
+case00044_z037,train,Anisotropic diffusion,darker,Watershed,2524,5337,0.074,0.0384
+case00044_z037,train,Anisotropic diffusion,brighter,Adaptive threshold,2524,11697,0.0294,0.0149
+case00044_z037,train,Anisotropic diffusion,brighter,Watershed,2524,7123,0.0004,0.0002
+case00044_z037,train,Median filter,darker,Adaptive threshold,2524,1326,0.0218,0.011
+case00044_z037,train,Median filter,darker,Watershed,2524,5268,0.0678,0.0351
+case00044_z037,train,Median filter,brighter,Adaptive threshold,2524,11565,0.0221,0.0112
+case00044_z037,train,Median filter,brighter,Watershed,2524,7159,0.0012,0.0006
+case00044_z037,train,CLAHE,darker,Adaptive threshold,2524,1076,0.0328,0.0167
+case00044_z037,train,CLAHE,darker,Watershed,2524,8196,0.4075,0.2559
+case00044_z037,train,CLAHE,brighter,Adaptive threshold,2524,14153,0.0859,0.0449
+case00044_z037,train,CLAHE,brighter,Watershed,2524,8862,0.0072,0.0036
+case00049_z352,train,Anisotropic diffusion,darker,Adaptive threshold,612,3189,0.0068,0.0034
+case00049_z352,train,Anisotropic diffusion,darker,Watershed,612,13318,0.0169,0.0085
+case00049_z352,train,Anisotropic diffusion,brighter,Adaptive threshold,612,18457,0.0613,0.0316
+case00049_z352,train,Anisotropic diffusion,brighter,Watershed,612,6501,0.1465,0.079
+case00049_z352,train,Median filter,darker,Adaptive threshold,612,2909,0.0062,0.0031
+case00049_z352,train,Median filter,darker,Watershed,612,13258,0.0346,0.0176
+case00049_z352,train,Median filter,brighter,Adaptive threshold,612,17446,0.0608,0.0314
+case00049_z352,train,Median filter,brighter,Watershed,612,6142,0.1472,0.0794
+case00049_z352,train,CLAHE,darker,Adaptive threshold,612,703,0.003,0.0015
+case00049_z352,train,CLAHE,darker,Watershed,612,9425,0.0,0.0
+case00049_z352,train,CLAHE,brighter,Adaptive threshold,612,13775,0.0677,0.035
+case00049_z352,train,CLAHE,brighter,Watershed,612,6804,0.1257,0.0671
+case00049_z361,train,Anisotropic diffusion,darker,Adaptive threshold,645,3252,0.0041,0.0021
+case00049_z361,train,Anisotropic diffusion,darker,Watershed,645,11287,0.0277,0.014
+case00049_z361,train,Anisotropic diffusion,brighter,Adaptive threshold,645,16635,0.0726,0.0377
+case00049_z361,train,Anisotropic diffusion,brighter,Watershed,645,6397,0.1579,0.0857
+case00049_z361,train,Median filter,darker,Adaptive threshold,645,2687,0.0036,0.0018
+case00049_z361,train,Median filter,darker,Watershed,645,11682,0.0196,0.0099
+case00049_z361,train,Median filter,brighter,Adaptive threshold,645,15935,0.0723,0.0375
+case00049_z361,train,Median filter,brighter,Watershed,645,6289,0.1641,0.0894
+case00049_z361,train,CLAHE,darker,Adaptive threshold,645,768,0.0,0.0
+case00049_z361,train,CLAHE,darker,Watershed,645,8887,0.0113,0.0057
+case00049_z361,train,CLAHE,brighter,Adaptive threshold,645,12146,0.0913,0.0478
+case00049_z361,train,CLAHE,brighter,Watershed,645,6892,0.1505,0.0813
+case00061_z016,train,Anisotropic diffusion,darker,Adaptive threshold,1833,2542,0.0219,0.0111
+case00061_z016,train,Anisotropic diffusion,darker,Watershed,1833,22418,0.0142,0.0071
+case00061_z016,train,Anisotropic diffusion,brighter,Adaptive threshold,1833,36913,0.0936,0.0491
+case00061_z016,train,Anisotropic diffusion,brighter,Watershed,1833,12491,0.2308,0.1305
+case00061_z016,train,Median filter,darker,Adaptive threshold,1833,1287,0.0455,0.0233
+case00061_z016,train,Median filter,darker,Watershed,1833,23635,0.0101,0.0051
+case00061_z016,train,Median filter,brighter,Adaptive threshold,1833,36621,0.0935,0.0491
+case00061_z016,train,Median filter,brighter,Watershed,1833,13472,0.2177,0.1221
+case00061_z016,train,CLAHE,darker,Adaptive threshold,1833,905,0.0533,0.0274
+case00061_z016,train,CLAHE,darker,Watershed,1833,19412,0.0087,0.0043
+case00061_z016,train,CLAHE,brighter,Adaptive threshold,1833,30169,0.1097,0.0581
+case00061_z016,train,CLAHE,brighter,Watershed,1833,16421,0.181,0.0995
+case00061_z022,train,Anisotropic diffusion,darker,Adaptive threshold,2368,2487,0.0198,0.01
+case00061_z022,train,Anisotropic diffusion,darker,Watershed,2368,13413,0.0368,0.0187
+case00061_z022,train,Anisotropic diffusion,brighter,Adaptive threshold,2368,31097,0.1405,0.0756
+case00061_z022,train,Anisotropic diffusion,brighter,Watershed,2368,19656,0.1904,0.1052
+case00061_z022,train,Median filter,darker,Adaptive threshold,2368,1807,0.0642,0.0332
+case00061_z022,train,Median filter,darker,Watershed,2368,15735,0.0348,0.0177
+case00061_z022,train,Median filter,brighter,Adaptive threshold,2368,31295,0.1384,0.0744
+case00061_z022,train,Median filter,brighter,Watershed,2368,16925,0.2043,0.1138
+case00061_z022,train,CLAHE,darker,Adaptive threshold,2368,1088,0.0677,0.035
+case00061_z022,train,CLAHE,darker,Watershed,2368,10695,0.0194,0.0098
+case00061_z022,train,CLAHE,brighter,Adaptive threshold,2368,27510,0.1462,0.0789
+case00061_z022,train,CLAHE,brighter,Watershed,2368,18660,0.1679,0.0916
+case00063_z189,train,Anisotropic diffusion,darker,Adaptive threshold,579,5167,0.031,0.0157
+case00063_z189,train,Anisotropic diffusion,darker,Watershed,579,23519,0.0201,0.0101
+case00063_z189,train,Anisotropic diffusion,brighter,Adaptive threshold,579,28769,0.0285,0.0144
+case00063_z189,train,Anisotropic diffusion,brighter,Watershed,579,8381,0.0589,0.0304
+case00063_z189,train,Median filter,darker,Adaptive threshold,579,3983,0.0342,0.0174
+case00063_z189,train,Median filter,darker,Watershed,579,25850,0.0433,0.0221
+case00063_z189,train,Median filter,brighter,Adaptive threshold,579,28042,0.0326,0.0166
+case00063_z189,train,Median filter,brighter,Watershed,579,8006,0.058,0.0299
+case00063_z189,train,CLAHE,darker,Adaptive threshold,579,49,0.0,0.0
+case00063_z189,train,CLAHE,darker,Watershed,579,15558,0.0048,0.0024
+case00063_z189,train,CLAHE,brighter,Adaptive threshold,579,18919,0.0303,0.0154
+case00063_z189,train,CLAHE,brighter,Watershed,579,10212,0.0576,0.0297
+case00063_z269,train,Anisotropic diffusion,darker,Adaptive threshold,527,4931,0.0,0.0
+case00063_z269,train,Anisotropic diffusion,darker,Watershed,527,20632,0.0211,0.0107
+case00063_z269,train,Anisotropic diffusion,brighter,Adaptive threshold,527,27450,0.0371,0.0189
+case00063_z269,train,Anisotropic diffusion,brighter,Watershed,527,7121,0.0662,0.0342
+case00063_z269,train,Median filter,darker,Adaptive threshold,527,4094,0.0195,0.0098
+case00063_z269,train,Median filter,darker,Watershed,527,21268,0.0209,0.0106
+case00063_z269,train,Median filter,brighter,Adaptive threshold,527,26746,0.0379,0.0193
+case00063_z269,train,Median filter,brighter,Watershed,527,8684,0.0717,0.0372
+case00063_z269,train,CLAHE,darker,Adaptive threshold,527,306,0.0,0.0
+case00063_z269,train,CLAHE,darker,Watershed,527,13187,0.0108,0.0054
+case00063_z269,train,CLAHE,brighter,Adaptive threshold,527,19258,0.0518,0.0266
+case00063_z269,train,CLAHE,brighter,Watershed,527,11280,0.0811,0.0423
+case00066_z179,train,Anisotropic diffusion,darker,Adaptive threshold,1666,4542,0.0602,0.0311
+case00066_z179,train,Anisotropic diffusion,darker,Watershed,1666,16579,0.0759,0.0394
+case00066_z179,train,Anisotropic diffusion,brighter,Adaptive threshold,1666,25251,0.1222,0.0651
+case00066_z179,train,Anisotropic diffusion,brighter,Watershed,1666,11301,0.1396,0.075
+case00066_z179,train,Median filter,darker,Adaptive threshold,1666,2884,0.0936,0.0491
+case00066_z179,train,Median filter,darker,Watershed,1666,18304,0.0894,0.0468
+case00066_z179,train,Median filter,brighter,Adaptive threshold,1666,23832,0.1293,0.0691
+case00066_z179,train,Median filter,brighter,Watershed,1666,10979,0.1256,0.067
+case00066_z179,train,CLAHE,darker,Adaptive threshold,1666,205,0.0,0.0
+case00066_z179,train,CLAHE,darker,Watershed,1666,9207,0.0618,0.0319
+case00066_z179,train,CLAHE,brighter,Adaptive threshold,1666,16846,0.0754,0.0392
+case00066_z179,train,CLAHE,brighter,Watershed,1666,10641,0.1292,0.0691
+case00066_z197,train,Anisotropic diffusion,darker,Adaptive threshold,1757,5845,0.0539,0.0277
+case00066_z197,train,Anisotropic diffusion,darker,Watershed,1757,15725,0.0448,0.0229
+case00066_z197,train,Anisotropic diffusion,brighter,Adaptive threshold,1757,25826,0.1274,0.068
+case00066_z197,train,Anisotropic diffusion,brighter,Watershed,1757,11981,0.0919,0.0481
+case00066_z197,train,Median filter,darker,Adaptive threshold,1757,4128,0.0697,0.0361
+case00066_z197,train,Median filter,darker,Watershed,1757,17818,0.177,0.0971
+case00066_z197,train,Median filter,brighter,Adaptive threshold,1757,24843,0.1321,0.0707
+case00066_z197,train,Median filter,brighter,Watershed,1757,9637,0.036,0.0183
+case00066_z197,train,CLAHE,darker,Adaptive threshold,1757,360,0.0,0.0
+case00066_z197,train,CLAHE,darker,Watershed,1757,7140,0.0555,0.0286
+case00066_z197,train,CLAHE,brighter,Adaptive threshold,1757,16485,0.0632,0.0326
+case00066_z197,train,CLAHE,brighter,Watershed,1757,9924,0.1707,0.0933
+case00067_z173,train,Anisotropic diffusion,darker,Adaptive threshold,18870,6874,0.2372,0.1345
+case00067_z173,train,Anisotropic diffusion,darker,Watershed,18870,21818,0.3498,0.212
+case00067_z173,train,Anisotropic diffusion,brighter,Adaptive threshold,18870,28002,0.4358,0.2786
+case00067_z173,train,Anisotropic diffusion,brighter,Watershed,18870,6331,0.0812,0.0423
+case00067_z173,train,Median filter,darker,Adaptive threshold,18870,5129,0.2382,0.1352
+case00067_z173,train,Median filter,darker,Watershed,18870,22251,0.3551,0.2159
+case00067_z173,train,Median filter,brighter,Adaptive threshold,18870,25966,0.3458,0.209
+case00067_z173,train,Median filter,brighter,Watershed,18870,7446,0.1246,0.0665
+case00067_z173,train,CLAHE,darker,Adaptive threshold,18870,178,0.0038,0.0019
+case00067_z173,train,CLAHE,darker,Watershed,18870,8120,0.137,0.0735
+case00067_z173,train,CLAHE,brighter,Adaptive threshold,18870,16503,0.176,0.0965
+case00067_z173,train,CLAHE,brighter,Watershed,18870,8562,0.1119,0.0593
+case00067_z235,train,Anisotropic diffusion,darker,Adaptive threshold,13902,4225,0.1785,0.098
+case00067_z235,train,Anisotropic diffusion,darker,Watershed,13902,19881,0.486,0.321
+case00067_z235,train,Anisotropic diffusion,brighter,Adaptive threshold,13902,29452,0.4988,0.3323
+case00067_z235,train,Anisotropic diffusion,brighter,Watershed,13902,2416,0.0298,0.0151
+case00067_z235,train,Median filter,darker,Adaptive threshold,13902,3243,0.2058,0.1147
+case00067_z235,train,Median filter,darker,Watershed,13902,27139,0.4559,0.2952
+case00067_z235,train,Median filter,brighter,Adaptive threshold,13902,28689,0.4938,0.3279
+case00067_z235,train,Median filter,brighter,Watershed,13902,2687,0.064,0.0331
+case00067_z235,train,CLAHE,darker,Adaptive threshold,13902,181,0.0,0.0
+case00067_z235,train,CLAHE,darker,Watershed,13902,10191,0.4735,0.3102
+case00067_z235,train,CLAHE,brighter,Adaptive threshold,13902,15541,0.1596,0.0867
+case00067_z235,train,CLAHE,brighter,Watershed,13902,11332,0.1542,0.0835
+case00068_z290,train,Anisotropic diffusion,darker,Adaptive threshold,1372,3273,0.0702,0.0364
+case00068_z290,train,Anisotropic diffusion,darker,Watershed,1372,27602,0.093,0.0488
+case00068_z290,train,Anisotropic diffusion,brighter,Adaptive threshold,1372,29867,0.0866,0.0453
+case00068_z290,train,Anisotropic diffusion,brighter,Watershed,1372,1866,0.0,0.0
+case00068_z290,train,Median filter,darker,Adaptive threshold,1372,2824,0.0667,0.0345
+case00068_z290,train,Median filter,darker,Watershed,1372,27949,0.0928,0.0487
+case00068_z290,train,Median filter,brighter,Adaptive threshold,1372,30139,0.0845,0.0441
+case00068_z290,train,Median filter,brighter,Watershed,1372,1866,0.0,0.0
+case00068_z290,train,CLAHE,darker,Adaptive threshold,1372,946,0.0,0.0
+case00068_z290,train,CLAHE,darker,Watershed,1372,11829,0.1623,0.0883
+case00068_z290,train,CLAHE,brighter,Adaptive threshold,1372,25796,0.0494,0.0253
+case00068_z290,train,CLAHE,brighter,Watershed,1372,16555,0.0237,0.012
+case00068_z311,train,Anisotropic diffusion,darker,Adaptive threshold,1421,6363,0.0321,0.0163
+case00068_z311,train,Anisotropic diffusion,darker,Watershed,1421,22579,0.1125,0.0596
+case00068_z311,train,Anisotropic diffusion,brighter,Adaptive threshold,1421,28051,0.0954,0.0501
+case00068_z311,train,Anisotropic diffusion,brighter,Watershed,1421,8258,0.001,0.0005
+case00068_z311,train,Median filter,darker,Adaptive threshold,1421,5367,0.0321,0.0163
+case00068_z311,train,Median filter,darker,Watershed,1421,22098,0.1165,0.0619
+case00068_z311,train,Median filter,brighter,Adaptive threshold,1421,27055,0.0992,0.0522
+case00068_z311,train,Median filter,brighter,Watershed,1421,7842,0.0009,0.0004
+case00068_z311,train,CLAHE,darker,Adaptive threshold,1421,640,0.0281,0.0143
+case00068_z311,train,CLAHE,darker,Watershed,1421,16556,0.1269,0.0678
+case00068_z311,train,CLAHE,brighter,Adaptive threshold,1421,21777,0.1215,0.0647
+case00068_z311,train,CLAHE,brighter,Watershed,1421,10201,0.0024,0.0012
+case00073_z078,train,Anisotropic diffusion,darker,Adaptive threshold,5006,4655,0.3768,0.2321
+case00073_z078,train,Anisotropic diffusion,darker,Watershed,5006,16232,0.4558,0.2952
+case00073_z078,train,Anisotropic diffusion,brighter,Adaptive threshold,5006,20119,0.389,0.2415
+case00073_z078,train,Anisotropic diffusion,brighter,Watershed,5006,6164,0.0654,0.0338
+case00073_z078,train,Median filter,darker,Adaptive threshold,5006,3769,0.3998,0.2498
+case00073_z078,train,Median filter,darker,Watershed,5006,16639,0.4495,0.2899
+case00073_z078,train,Median filter,brighter,Adaptive threshold,5006,20227,0.3886,0.2412
+case00073_z078,train,Median filter,brighter,Watershed,5006,6210,0.0435,0.0222
+case00073_z078,train,CLAHE,darker,Adaptive threshold,5006,418,0.1091,0.0577
+case00073_z078,train,CLAHE,darker,Watershed,5006,8346,0.4476,0.2883
+case00073_z078,train,CLAHE,brighter,Adaptive threshold,5006,12604,0.1652,0.0901
+case00073_z078,train,CLAHE,brighter,Watershed,5006,10307,0.1072,0.0567
+case00073_z089,train,Anisotropic diffusion,darker,Adaptive threshold,6391,3437,0.162,0.0881
+case00073_z089,train,Anisotropic diffusion,darker,Watershed,6391,17771,0.4092,0.2573
+case00073_z089,train,Anisotropic diffusion,brighter,Adaptive threshold,6391,19906,0.3952,0.2462
+case00073_z089,train,Anisotropic diffusion,brighter,Watershed,6391,1812,0.0,0.0
+case00073_z089,train,Median filter,darker,Adaptive threshold,6391,2956,0.1924,0.1064
+case00073_z089,train,Median filter,darker,Watershed,6391,18176,0.3917,0.2436
+case00073_z089,train,Median filter,brighter,Adaptive threshold,6391,18605,0.3172,0.1885
+case00073_z089,train,Median filter,brighter,Watershed,6391,1719,0.0,0.0
+case00073_z089,train,CLAHE,darker,Adaptive threshold,6391,278,0.0276,0.014
+case00073_z089,train,CLAHE,darker,Watershed,6391,9136,0.3994,0.2496
+case00073_z089,train,CLAHE,brighter,Adaptive threshold,6391,11199,0.2255,0.1271
+case00073_z089,train,CLAHE,brighter,Watershed,6391,7400,0.1926,0.1066
+case00079_z060,train,Anisotropic diffusion,darker,Adaptive threshold,13205,3503,0.0,0.0
+case00079_z060,train,Anisotropic diffusion,darker,Watershed,13205,6196,0.177,0.0971
+case00079_z060,train,Anisotropic diffusion,brighter,Adaptive threshold,13205,22148,0.1307,0.0699
+case00079_z060,train,Anisotropic diffusion,brighter,Watershed,13205,15513,0.0492,0.0252
+case00079_z060,train,Median filter,darker,Adaptive threshold,13205,2656,0.0,0.0
+case00079_z060,train,Median filter,darker,Watershed,13205,4991,0.139,0.0747
+case00079_z060,train,Median filter,brighter,Adaptive threshold,13205,21407,0.1335,0.0715
+case00079_z060,train,Median filter,brighter,Watershed,13205,18393,0.0704,0.0365
+case00079_z060,train,CLAHE,darker,Adaptive threshold,13205,1711,0.0166,0.0084
+case00079_z060,train,CLAHE,darker,Watershed,13205,12904,0.0935,0.049
+case00079_z060,train,CLAHE,brighter,Adaptive threshold,13205,14343,0.1781,0.0977
+case00079_z060,train,CLAHE,brighter,Watershed,13205,10606,0.1304,0.0698
+case00079_z069,train,Anisotropic diffusion,darker,Adaptive threshold,7642,3491,0.1495,0.0808
+case00079_z069,train,Anisotropic diffusion,darker,Watershed,7642,12860,0.5509,0.3801
+case00079_z069,train,Anisotropic diffusion,brighter,Adaptive threshold,7642,23283,0.4928,0.327
+case00079_z069,train,Anisotropic diffusion,brighter,Watershed,7642,9786,0.1604,0.0872
+case00079_z069,train,Median filter,darker,Adaptive threshold,7642,3028,0.1085,0.0574
+case00079_z069,train,Median filter,darker,Watershed,7642,11230,0.4464,0.2873
+case00079_z069,train,Median filter,brighter,Adaptive threshold,7642,22978,0.4982,0.3317
+case00079_z069,train,Median filter,brighter,Watershed,7642,10923,0.1877,0.1035
+case00079_z069,train,CLAHE,darker,Adaptive threshold,7642,1155,0.0632,0.0326
+case00079_z069,train,CLAHE,darker,Watershed,7642,10218,0.4298,0.2737
+case00079_z069,train,CLAHE,brighter,Adaptive threshold,7642,19189,0.3383,0.2036
+case00079_z069,train,CLAHE,brighter,Watershed,7642,10916,0.2424,0.1379
+case00084_z055,train,Anisotropic diffusion,darker,Adaptive threshold,1939,2890,0.1665,0.0908
+case00084_z055,train,Anisotropic diffusion,darker,Watershed,1939,22151,0.1141,0.0605
+case00084_z055,train,Anisotropic diffusion,brighter,Adaptive threshold,1939,26544,0.1321,0.0707
+case00084_z055,train,Anisotropic diffusion,brighter,Watershed,1939,4277,0.0598,0.0308
+case00084_z055,train,Median filter,darker,Adaptive threshold,1939,2714,0.0881,0.0461
+case00084_z055,train,Median filter,darker,Watershed,1939,20825,0.0907,0.0475
+case00084_z055,train,Median filter,brighter,Adaptive threshold,1939,25306,0.1397,0.0751
+case00084_z055,train,Median filter,brighter,Watershed,1939,9761,0.1258,0.0671
+case00084_z055,train,CLAHE,darker,Adaptive threshold,1939,55,0.0,0.0
+case00084_z055,train,CLAHE,darker,Watershed,1939,5597,0.0719,0.0373
+case00084_z055,train,CLAHE,brighter,Adaptive threshold,1939,7052,0.1328,0.0711
+case00084_z055,train,CLAHE,brighter,Watershed,1939,5358,0.1902,0.1051
+case00084_z069,train,Anisotropic diffusion,darker,Adaptive threshold,2118,2966,0.1101,0.0583
+case00084_z069,train,Anisotropic diffusion,darker,Watershed,2118,17944,0.0899,0.0471
+case00084_z069,train,Anisotropic diffusion,brighter,Adaptive threshold,2118,27111,0.1367,0.0734
+case00084_z069,train,Anisotropic diffusion,brighter,Watershed,2118,10912,0.1856,0.1023
+case00084_z069,train,Median filter,darker,Adaptive threshold,2118,2572,0.1109,0.0587
+case00084_z069,train,Median filter,darker,Watershed,2118,18533,0.095,0.0499
+case00084_z069,train,Median filter,brighter,Adaptive threshold,2118,25653,0.1219,0.0649
+case00084_z069,train,Median filter,brighter,Watershed,2118,12388,0.1155,0.0613
+case00084_z069,train,CLAHE,darker,Adaptive threshold,2118,0,0.0,0.0
+case00084_z069,train,CLAHE,darker,Watershed,2118,7855,0.0411,0.021
+case00084_z069,train,CLAHE,brighter,Adaptive threshold,2118,9138,0.0764,0.0397
+case00084_z069,train,CLAHE,brighter,Watershed,2118,6695,0.037,0.0188
+case00089_z017,train,Anisotropic diffusion,darker,Adaptive threshold,2862,3702,0.0993,0.0523
+case00089_z017,train,Anisotropic diffusion,darker,Watershed,2862,24254,0.1879,0.1037
+case00089_z017,train,Anisotropic diffusion,brighter,Adaptive threshold,2862,30911,0.1684,0.0919
+case00089_z017,train,Anisotropic diffusion,brighter,Watershed,2862,5803,0.0702,0.0364
+case00089_z017,train,Median filter,darker,Adaptive threshold,2862,3573,0.0861,0.045
+case00089_z017,train,Median filter,darker,Watershed,2862,26162,0.1191,0.0633
+case00089_z017,train,Median filter,brighter,Adaptive threshold,2862,30148,0.172,0.0941
+case00089_z017,train,Median filter,brighter,Watershed,2862,5372,0.0532,0.0273
+case00089_z017,train,CLAHE,darker,Adaptive threshold,2862,136,0.0,0.0
+case00089_z017,train,CLAHE,darker,Watershed,2862,14658,0.0801,0.0417
+case00089_z017,train,CLAHE,brighter,Adaptive threshold,2862,17104,0.2817,0.1639
+case00089_z017,train,CLAHE,brighter,Watershed,2862,11113,0.2293,0.1295
+case00091_z382,train,Anisotropic diffusion,darker,Adaptive threshold,1270,4626,0.0773,0.0402
+case00091_z382,train,Anisotropic diffusion,darker,Watershed,1270,20923,0.1026,0.0541
+case00091_z382,train,Anisotropic diffusion,brighter,Adaptive threshold,1270,25196,0.0947,0.0497
+case00091_z382,train,Anisotropic diffusion,brighter,Watershed,1270,5293,0.0201,0.0102
+case00091_z382,train,Median filter,darker,Adaptive threshold,1270,3914,0.1119,0.0593
+case00091_z382,train,Median filter,darker,Watershed,1270,22387,0.0994,0.0523
+case00091_z382,train,Median filter,brighter,Adaptive threshold,1270,26534,0.0905,0.0474
+case00091_z382,train,Median filter,brighter,Watershed,1270,5376,0.0337,0.0171
+case00091_z382,train,CLAHE,darker,Adaptive threshold,1270,1230,0.0776,0.0404
+case00091_z382,train,CLAHE,darker,Watershed,1270,14898,0.083,0.0433
+case00091_z382,train,CLAHE,brighter,Adaptive threshold,1270,21902,0.1082,0.0572
+case00091_z382,train,CLAHE,brighter,Watershed,1270,10767,0.0703,0.0364
+case00091_z405,train,Anisotropic diffusion,darker,Adaptive threshold,1288,4700,0.1279,0.0683
+case00091_z405,train,Anisotropic diffusion,darker,Watershed,1288,25190,0.0932,0.0489
+case00091_z405,train,Anisotropic diffusion,brighter,Adaptive threshold,1288,31736,0.0764,0.0397
+case00091_z405,train,Anisotropic diffusion,brighter,Watershed,1288,4792,0.0,0.0
+case00091_z405,train,Median filter,darker,Adaptive threshold,1288,3437,0.179,0.0983
+case00091_z405,train,Median filter,darker,Watershed,1288,25488,0.0929,0.0487
+case00091_z405,train,Median filter,brighter,Adaptive threshold,1288,32288,0.0759,0.0395
+case00091_z405,train,Median filter,brighter,Watershed,1288,4915,0.0,0.0
+case00091_z405,train,CLAHE,darker,Adaptive threshold,1288,1166,0.1508,0.0815
+case00091_z405,train,CLAHE,darker,Watershed,1288,21392,0.1053,0.0556
+case00091_z405,train,CLAHE,brighter,Adaptive threshold,1288,24235,0.0329,0.0167
+case00091_z405,train,CLAHE,brighter,Watershed,1288,10306,0.0105,0.0053
+case00093_z225,train,Anisotropic diffusion,darker,Adaptive threshold,868,3811,0.0308,0.0156
+case00093_z225,train,Anisotropic diffusion,darker,Watershed,868,26774,0.0488,0.025
+case00093_z225,train,Anisotropic diffusion,brighter,Adaptive threshold,868,30984,0.0522,0.0268
+case00093_z225,train,Anisotropic diffusion,brighter,Watershed,868,2705,0.0711,0.0369
+case00093_z225,train,Median filter,darker,Adaptive threshold,868,3375,0.0212,0.0107
+case00093_z225,train,Median filter,darker,Watershed,868,28746,0.0414,0.0211
+case00093_z225,train,Median filter,brighter,Adaptive threshold,868,29927,0.0542,0.0279
+case00093_z225,train,Median filter,brighter,Watershed,868,5579,0.0416,0.0212
+case00093_z225,train,CLAHE,darker,Adaptive threshold,868,0,0.0,0.0
+case00093_z225,train,CLAHE,darker,Watershed,868,9398,0.0181,0.0091
+case00093_z225,train,CLAHE,brighter,Adaptive threshold,868,14202,0.1103,0.0584
+case00093_z225,train,CLAHE,brighter,Watershed,868,9475,0.0822,0.0429
+case00093_z236,train,Anisotropic diffusion,darker,Adaptive threshold,772,3530,0.046,0.0236
+case00093_z236,train,Anisotropic diffusion,darker,Watershed,772,27343,0.0346,0.0176
+case00093_z236,train,Anisotropic diffusion,brighter,Adaptive threshold,772,30365,0.0491,0.0252
+case00093_z236,train,Anisotropic diffusion,brighter,Watershed,772,3278,0.1126,0.0597
+case00093_z236,train,Median filter,darker,Adaptive threshold,772,2461,0.073,0.0379
+case00093_z236,train,Median filter,darker,Watershed,772,27217,0.0354,0.018
+case00093_z236,train,Median filter,brighter,Adaptive threshold,772,29847,0.0496,0.0255
+case00093_z236,train,Median filter,brighter,Watershed,772,4394,0.0906,0.0474
+case00093_z236,train,CLAHE,darker,Adaptive threshold,772,79,0.0,0.0
+case00093_z236,train,CLAHE,darker,Watershed,772,9239,0.0222,0.0112
+case00093_z236,train,CLAHE,brighter,Adaptive threshold,772,14920,0.051,0.0262
+case00093_z236,train,CLAHE,brighter,Watershed,772,9074,0.0764,0.0397
+case00095_z116,train,Anisotropic diffusion,darker,Adaptive threshold,1776,1891,0.1587,0.0862
+case00095_z116,train,Anisotropic diffusion,darker,Watershed,1776,9929,0.1613,0.0877
+case00095_z116,train,Anisotropic diffusion,brighter,Adaptive threshold,1776,18879,0.1705,0.0932
+case00095_z116,train,Anisotropic diffusion,brighter,Watershed,1776,9689,0.0773,0.0402
+case00095_z116,train,Median filter,darker,Adaptive threshold,1776,1276,0.1638,0.0892
+case00095_z116,train,Median filter,darker,Watershed,1776,10330,0.1721,0.0942
+case00095_z116,train,Median filter,brighter,Adaptive threshold,1776,17939,0.1768,0.097
+case00095_z116,train,Median filter,brighter,Watershed,1776,8592,0.0756,0.0393
+case00095_z116,train,CLAHE,darker,Adaptive threshold,1776,0,0.0,0.0
+case00095_z116,train,CLAHE,darker,Watershed,1776,4480,0.2855,0.1665
+case00095_z116,train,CLAHE,brighter,Adaptive threshold,1776,14568,0.092,0.0482
+case00095_z116,train,CLAHE,brighter,Watershed,1776,9379,0.081,0.0422
+case00095_z129,train,Anisotropic diffusion,darker,Adaptive threshold,1779,3343,0.1043,0.055
+case00095_z129,train,Anisotropic diffusion,darker,Watershed,1779,14170,0.1263,0.0674
+case00095_z129,train,Anisotropic diffusion,brighter,Adaptive threshold,1779,18061,0.1749,0.0958
+case00095_z129,train,Anisotropic diffusion,brighter,Watershed,1779,6454,0.1322,0.0708
+case00095_z129,train,Median filter,darker,Adaptive threshold,1779,2293,0.1621,0.0882
+case00095_z129,train,Median filter,darker,Watershed,1779,13734,0.1156,0.0614
+case00095_z129,train,Median filter,brighter,Adaptive threshold,1779,18018,0.1763,0.0967
+case00095_z129,train,Median filter,brighter,Watershed,1779,6204,0.1305,0.0698
+case00095_z129,train,CLAHE,darker,Adaptive threshold,1779,71,0.0,0.0
+case00095_z129,train,CLAHE,darker,Watershed,1779,6950,0.1799,0.0988
+case00095_z129,train,CLAHE,brighter,Adaptive threshold,1779,12993,0.0978,0.0514
+case00095_z129,train,CLAHE,brighter,Watershed,1779,7750,0.1406,0.0756
+case00096_z401,train,Anisotropic diffusion,darker,Adaptive threshold,649,6450,0.0037,0.0018
+case00096_z401,train,Anisotropic diffusion,darker,Watershed,649,21865,0.0001,0.0
+case00096_z401,train,Anisotropic diffusion,brighter,Adaptive threshold,649,21838,0.0577,0.0297
+case00096_z401,train,Anisotropic diffusion,brighter,Watershed,649,3338,0.313,0.1855
+case00096_z401,train,Median filter,darker,Adaptive threshold,649,3925,0.0236,0.0119
+case00096_z401,train,Median filter,darker,Watershed,649,22990,0.0019,0.001
+case00096_z401,train,Median filter,brighter,Adaptive threshold,649,22696,0.0556,0.0286
+case00096_z401,train,Median filter,brighter,Watershed,649,4512,0.2476,0.1413
+case00096_z401,train,CLAHE,darker,Adaptive threshold,649,1245,0.0454,0.0232
+case00096_z401,train,CLAHE,darker,Watershed,649,17683,0.0015,0.0008
+case00096_z401,train,CLAHE,brighter,Adaptive threshold,649,19866,0.0633,0.0327
+case00096_z401,train,CLAHE,brighter,Watershed,649,6184,0.1897,0.1048
+case00096_z415,train,Anisotropic diffusion,darker,Adaptive threshold,668,4294,0.0508,0.0261
+case00096_z415,train,Anisotropic diffusion,darker,Watershed,668,18823,0.0303,0.0154
+case00096_z415,train,Anisotropic diffusion,brighter,Adaptive threshold,668,19555,0.0661,0.0342
+case00096_z415,train,Anisotropic diffusion,brighter,Watershed,668,3676,0.163,0.0887
+case00096_z415,train,Median filter,darker,Adaptive threshold,668,3652,0.0662,0.0342
+case00096_z415,train,Median filter,darker,Watershed,668,19914,0.039,0.0199
+case00096_z415,train,Median filter,brighter,Adaptive threshold,668,19604,0.0641,0.0331
+case00096_z415,train,Median filter,brighter,Watershed,668,3194,0.1999,0.111
+case00096_z415,train,CLAHE,darker,Adaptive threshold,668,1357,0.0948,0.0498
+case00096_z415,train,CLAHE,darker,Watershed,668,16703,0.0167,0.0084
+case00096_z415,train,CLAHE,brighter,Adaptive threshold,668,16321,0.0762,0.0396
+case00096_z415,train,CLAHE,brighter,Watershed,668,5493,0.2107,0.1177

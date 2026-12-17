@@ -86,3 +86,86 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Kidney 2: Laplacian of Gaussian + region splitting and merging.
 - Tumor B: adaptive local thresholding + marker-controlled watershed.
 - Tumor A (us): Multi-Otsu + seeded region growing. Canny is used only as a stop rule inside region growing (overlap with Kidney 1, justified as a helper, not our main method).
+
+## Phase 3 change log
+- 15 Dec (Tumor A), three changes, all chosen without looking at test results:
+  1. 4 more no-tumour TRAINING slices: cases 5 (z414, z610) and 50 (z35, z43), the two lowest-numbered scans already on disk that nobody uses, picked by the same `pick_no_tumour` rule. No-tumour rows are now 14 train + 6 test = 20 (brief: 10-20). Training rows 58 (44 tumour, 14 none).
+  2. Model choice now uses the MEAN macro F1 of 5-fold patient-grouped CV repeated over 20 shuffled fold arrangements (seeds 100-119, fixed beforehand), with spread (SD) reported. Winner changed from Gradient Boosting (mean macro F1 0.721, SD 0.060) to Decision Tree depth 3 (0.757, SD 0.052).
+  3. The probability cut-off is chosen on training CV probabilities (best balanced accuracy), not fixed at 0.5: 0.68. Applied once to test.
+- Test numbers (Decision Tree depth 3): accuracy 0.895, recall 0.846, specificity 1.00, macro F1 0.887, AUC 0.923 (before: Gradient Boosting, accuracy 0.842, macro F1 0.825, AUC 0.872). The cut-off made no difference on test (same answers at 0.5).
+- The test set has now been used THREE times (and it was looked at after the change in the dummy baseline's tumour F1, 0.81 on test). The test gain is not clean evidence: models changed after seeing results. The report must say this. Test has only 6 no-tumour rows, so specificity 1.00 is 6 of 6.
+
+## Phase 2 change log
+- 15 Dec (Tumor A): region-growing TOLERANCE 10 -> 14 in `submission/phase2.py`. Nothing else changed.
+  - Why: 28 one-at-a-time changes were tried on the 44 TRAINING slices from fixed lists; only this one helped. Our rule: reopen Phase 2 if training Dice improves. (SOLIDITY 0.95 on top gave 0.811 but was NOT adopted.)
+  - Train B+Canny: Dice 0.793 -> 0.808, IoU 0.719 -> 0.731, slices at 0.75 or higher 34 -> 35. Method A unchanged (0.744). Test B+Canny (not used to choose): Dice 0.616 -> 0.609, IoU 0.529 -> 0.518.
+  - Caution for the report: the gain was found on the same 44 slices it is scored on, and comes mostly from four slices (56 z65, 582 z86/z88/z90). Patients 572, 465, 178 and 192 got slightly worse. It is a small, tuned-on-training gain, not proof of better generalisation.
+  - Test (114, 516) looked at again: Phase 2 test and Phase 3 test have now been used a FOURTH time. Held-out 172, 519 still unused.
+  - Phase 3 re-run on the new masks (features, model, cut-off all re-chosen on training CV). Chosen model changed: Decision Tree depth 3 -> depth 5, cut-off 0.68 -> 0.50. CV mean macro F1 0.757 -> 0.768, CV specificity 0.757 -> 0.736, CV AUC 0.788 -> 0.788. Test: accuracy 0.895 -> 0.737, recall 0.846 -> 0.769, specificity 1.00 -> 0.667, macro F1 0.887 -> 0.708, AUC 0.923 -> 0.718. Test is only 19 rows (6 no-tumour), so one slice moves these a lot. The earlier 0.895 was already not clean evidence (see Phase 3 change log).
+
+### 2026-12-16: Phase 3 features switched to the group formulas
+
+- Tumor A now uses Suhail's feature formulas (commit ae323f9; Abdul's copy is identical). Grey picture and mask unchanged.
+- Changed: compactness = P^2/(4 pi A), kurtosis = excess (normal 0), 45 and 135 degree texture columns swap names, separate mask pieces are averaged (all of our masks are one piece, so no value changed from this).
+- Re-run: same chosen model (Decision Tree depth 5, cut-off 0.50), test result identical. Training CV accuracy 0.816 -> 0.801, recall 0.841 -> 0.819, specificity 0.736 -> 0.743, macro F1 0.768 -> 0.755, AUC 0.788 -> 0.781. The values are only rescaled or renamed, so the small change should come from column order affecting the tree's tie-breaks (not tested).
+
+## Group GUI (16 Dec 2026)
+
+- Lives in `../project/` (outside this repo). Teammates' repos are cloned into `project/members/` and are not edited; `project/adapters/` only calls their functions.
+- One orientation for every slice: front at the top, patient's right on the image's right. Stephie's slices are flipped into their own view before their code runs and flipped back for display.
+- The GUI shows each member's own result files for averages and Phase 3 tables; it does not recalculate their numbers.
+- Checked (`project/check.py <member>`): per-slice Dice equals the member's own table for Maneet (57), Abdul (72), Suhail (50); Stephie's 40 feature rows are identical.
+- Truth differs between members: Stephie's tumour = label 2 only; Maneet and Abdul count tumour or cyst (label 2 or 3).
+- Stephie's cases 236, 481, 573, 577 are not on the laptop, so those slices are not listed.
+
+## Phase 3 feature chart (16 Dec 2026)
+- The top-10 feature chart now comes from the chosen Decision Tree (permutation importance on training, macro F1), not from Random Forest. Model, cut-off and all scores unchanged. Random Forest stays in the comparison until the lecturer answers about repeated classifiers.
+
+## Phase 1 winner rule changed (16 Dec 2026, Tumor A's decision)
+- Old: average of the PSNR rank and CNR rank. New: highest CNR among methods with PSNR >= 30, training slices (the same rule Abdul uses). Settings of each method still chosen by the old rank rule.
+- Reason: CNR says whether the tumour is easier to find; PSNR only rejects filters that change the picture heavily.
+- Changed AFTER seeing that the old rule ties three methods when all slices are averaged. Winner is Butterworth either way; Phase 2 and 3 unchanged.
+- Open: ask the lecturer whether the winner should come from training images or all images.
+- Line moved from 30 to 31 (16 Dec): 30 was copied from Abdul and had no reason of its own. 31 = PSNR of a change as big as the grain inside the training tumours (5 x 5 grey spread, median 7.2 levels; phase1.grain_psnr). Worked out after seeing the scores. Limits: a whole-body Laplacian noise estimate gives about 44 (rejects all); per-slice quartiles give about 28 to 34; Butterworth (31.26) passes only just. Winner unchanged.
+
+## Kidney tumour only: data and re-run (17 Dec 2026, Tumor A)
+- Our organ is KIDNEY TUMOUR. The truth is now label 2 only (was 2 and 3). Cyst-only slices removed: patient 465 (8 slices) and 178 z68, 69, 72 (11 in all). Patient 114's test slices still hold a tiny cyst, not counted any more.
+- Training slices back to 40: +7 (178 z56, 58, 59; 192 z41, 46; 56 z57, 58). Same rule as before (largest tumour first, 8 per patient) but CNR >= 1.5, because CNR >= 1.8 gave only 1 more. Patients 172 and 519 (held out) and 60 untouched. Training: 6 patients; test unchanged (114, 516, 13 slices).
+- Phase 1: settings from the fixed lists are unchanged. The grain line is now 32 (31.96; was 31 on the old slices), so Butterworth (PSNR 31.78) fails by 0.2 and Anisotropic diffusion (33.41, CNR 2.03) is the winner by the rule. Rule not changed: moving the line back to keep Butterworth would be choosing the rule to suit the answer. Same line on all 53 slices: 32.35, same winner.
+- Phase 2: input is now anisotropic diffusion. With the old settings training Dice was A 0.699, B+Canny 0.710 (below 0.75). From the 66 one-at-a-time changes (extra/check_settings.py, fixed lists, training only) BONE_PCT 97 -> 99 gave the best result, A 0.763 and B+Canny 0.773; adopted alone. Test (used again): A 0.621, B+Canny 0.615.
+- Phase 3: re-run, the winner is now Random Forest (cut-off 0.81, chosen on training CV). Test: accuracy 0.684 (the dummy baseline also gets 0.684), recall 0.615, specificity 0.833, macro F1 0.676 on 19 rows (13 tumour, 6 none).
+- Old version kept as git tag before-cyst-fix.
+- 17 Dec, second round (extra/check_settings.py again from the new settings, training only): best single change was the wider search area ZONE ((-0.6, 0.2), (0.05, 0.7)): training A 0.763 -> 0.772, B+Canny 0.773 -> 0.782 (gain under 0.01, within noise for 40 slices; no-tumour slices with a mark 16 -> 15 of 20). Adopted by the owner's decision. Other changes gave 0.78 at most.
+- After it: Phase 2 test A 0.597, B+Canny 0.594 (was 0.621 / 0.615, so test went DOWN). Phase 3 re-run: Random Forest again, cut-off 0.75; test accuracy 0.789, recall 0.846, specificity 0.667, macro F1 0.756 (19 rows: TN 4, FP 2, FN 2, TP 11). Test now used a sixth time.
+
+## Lecturer's answers, 18 Dec 2026 (Tumor A asked; replaces older notes where they differ)
+- Phase 1 winner: TRAINING images are enough. No change.
+- Canny as a helper inside region growing: allowed.
+- Kidney tumour: it only has to be provable that the tumour is a kidney tumour; spread outside the kidney (liver etc.) is fine.
+- Classifiers: compare ALL Lab 13 classifiers (like Kidney 1). The old rule "avoid k-NN, SVM, LDA, LR, Naive Bayes" is cancelled. phase3.py now compares the nine Lab 13 models plus extra tree depths.
+- Phase 2: at least ONE of the two methods must reach 0.75 on training (not both). Ours do (A 0.772, B+Canny 0.782).
+- Phase 3 test set: still unclear whether to use it; to be asked again on 19 Dec by showing the output.
+- AI use: allowed for the report as well. Tumor A must understand what was done. (Replaces the 'yellow, no report' line above.)
+- Demo: images are NOT preloaded. Pick an image and the algorithm runs live on it. The window already does this (adapters/tumourA.py calls phase1/2/3 on the picked image); only the summary tables are read from results files.
+- Phase 3 re-run with the nine Lab 13 models (chosen by training CV, test used once more): winner Gaussian Naive Bayes (mean macro F1 0.645, Random Forest 0.626; gaps are inside the spread of about 0.08), cut-off 0.45. Test: accuracy 0.632, recall 0.769, specificity 0.333, macro F1 0.552 (TN 2, FP 4, FN 3, TP 10). Worse than the Random Forest run (0.789) but the rule is training CV only.
+- 18 Dec, Phase 3 settings now ours, not Lab 13's: each classifier has a short list of settings fixed beforehand (phase3.py candidates()); the best setting per classifier is picked by training CV, then the best classifier. Winner: Logistic Regression (C=0.1), mean macro F1 0.671 (Random Forest depth 3 0.654, Naive Bayes 0.648; gaps inside the spread of about 0.08), cut-off 0.77. Test (used once more, eighth time): accuracy 0.895, recall 0.846, specificity 1.00, macro F1 0.887 (TN 6, FP 0, FN 2, TP 11). Many settings were tried on training, so the test result is lucky-sized evidence only (19 rows).
+- Test patients 114 and 516 were picked by the same rule as training (CNR >= 1.8, 114 z138 is 1.70 by the final measure). 516 z31, z48, z51, z54 get Dice about 0 although CNR is 2.3 to 5.8 (large tumours): the failed images for the report. Not diagnosed yet; the owner said test images need no improving.
+
+## Smaller-tumour image set, widened to 10 patients (17 Dec 2026, folder `alt_small/`)
+
+Rule fixed before the set was built (nothing below was changed after seeing results):
+- Candidates: patients with at least 5 usable slices (tumour 1 to 3 times the healthy kidney, separability >= 0.78, CNR >= 0.9, from `ct_stage.json`) and a mean B+Canny Dice of at least 0.45 in `trial_dice.json` (first try with the original settings). This keeps 10 patients: 88, 107, 135, 211, 249, 274, 408, 417, 427, 453.
+- Slices: up to 6 per patient, evenly spaced among that patient's usable slices (Dice is not used to pick slices).
+- Split: sort patients by case number; every third patient is test (135, 274, 427); the other 7 are training.
+- No-tumour rows unchanged (14 training + 6 test). Teammates' patients are not used.
+- Phase 1 setting rule: each method is judged at its best setting that passes the PSNR line (highest CNR); the winner is the method with the highest CNR among those. Settings and line come from training slices only.
+- The earlier 8-patient version of this set gave Phase 3 test accuracy 0.50 (6 training patients, 2 test patients); that is why the set was widened.
+
+### Final new-set decisions and numbers (17 Dec 2026, Tumor A). The new set replaces the old one; the old set is in `../archive_old_work/submission_old_set/`
+- Phase 1: winner picked on the 42 TRAINING slices only (highest CNR among settings with PSNR at least 35, the grain level, 34.97 on training). Butterworth low-pass (cutoff 120, order 1) PSNR 35.37 / CNR 1.345. Others on training: Anisotropic diffusion 37.40 / 1.294, Gaussian 42.81 / 1.289; Histogram equalisation, CLAHE and Homomorphic fail the PSNR line. The test patients only report scores (Butterworth CNR 1.161, original 1.081).
+- Phase 2: only change after the settings check on training: `A_OPEN` 2 to 1. Multi-Otsu: training Dice 0.757 (30 of 42 at or above 0.75), test 0.637. Canny + seeded region growing: training 0.703, test 0.661. At least one method reaches 0.75 on training (the lecturer's rule).
+- Phase 3: classifier settings and the winner chosen by training repeated GroupKFold cross-validation, mean AUC (20 shuffles); cut-off from training (best balanced accuracy). Winner Logistic Regression (C=10), training AUC 0.806. A slice whose predicted mask is empty gets probability 0. Test, used once for the final score: cut-off 0.61, accuracy 0.783 (18 of 23), recall 0.765, specificity 0.833, AUC 0.794, macro F1 0.753. The "always tumour" baseline gets accuracy 0.739.
+- Test looks, counted honestly: the test patients were scored many times on this set during Phase 2 and Phase 3 trials (several printed runs, a shortlist of 9 variants, a batch of 4 lighter variants, and the widened run). Nothing was chosen by them: every setting, winner and cut-off above comes from the training numbers. Say this plainly in the report.
+- Weak points to state in the report: accuracy is only slightly above the baseline; Phase 2 training Dice is just above the 0.75 line; the test set is small (3 patients with tumour, 6 no-tumour slices).
+- GUI (decision 17 Dec): nothing is preloaded; the user opens one image or a folder and everything is calculated live. Panel titles use method names (Multi-Otsu, Canny + seeded region growing), never letters. The averages come from saved result files and are shown for reference only.
+- Repository (17 Dec): clean layout `gui/`, `members/`, `data/`, `docs/`; old `submission/` and `extra/` moved to `../archive_old_work/` (outside the repo, nothing deleted). `main` is protected and teammates work through pull requests (see `CONTRIBUTING.md`).

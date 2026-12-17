@@ -1,0 +1,41 @@
+phase,item,split,mean,median,std
+1 enhancement,normalised_input: CNR,train,3.408,2.975,1.615
+1 enhancement,normalised_input: CNR,test,3.366,2.728,1.936
+1 enhancement,normalised_input: CNR,all,3.394,2.83,1.715
+1 enhancement,bilateral: PSNR,train,43.493,43.822,0.927
+1 enhancement,bilateral: CNR,train,4.083,3.178,2.444
+1 enhancement,bilateral: PSNR,test,44.408,44.266,0.986
+1 enhancement,bilateral: CNR,test,3.726,2.969,2.262
+1 enhancement,bilateral: PSNR,all,43.798,43.891,1.036
+1 enhancement,bilateral: CNR,all,3.964,3.058,2.375
+2 segmentation,canny: DICE,train,0.8032,0.8999,0.1947
+2 segmentation,canny: IOU,train,0.7094,0.818,0.2422
+2 segmentation,global_threshold: DICE,train,0.6428,0.8071,0.3654
+2 segmentation,global_threshold: IOU,train,0.5665,0.6768,0.3576
+2 segmentation,canny: DICE,test,0.7317,0.8937,0.3012
+2 segmentation,canny: IOU,test,0.6477,0.808,0.3167
+2 segmentation,global_threshold: DICE,test,0.4823,0.5228,0.393
+2 segmentation,global_threshold: IOU,test,0.4068,0.3548,0.3637
+3 classification,has_kidney k-NN (k = 7): accuracy,train (cross-validation),1.0,,
+3 classification,has_kidney k-NN (k = 7): sensitivity,train (cross-validation),1.0,,
+3 classification,has_kidney k-NN (k = 7): specificity,train (cross-validation),1.0,,
+3 classification,has_kidney k-NN (k = 7): precision,train (cross-validation),1.0,,
+3 classification,has_kidney k-NN (k = 7): F1,train (cross-validation),1.0,,
+3 classification,has_kidney k-NN (k = 7): accuracy,test,0.9655,,
+3 classification,has_kidney k-NN (k = 7): sensitivity,test,0.9583,,
+3 classification,has_kidney k-NN (k = 7): specificity,test,1.0,,
+3 classification,has_kidney k-NN (k = 7): precision,test,1.0,,
+3 classification,has_kidney k-NN (k = 7): F1,test,0.9787,,
+3 classification,has_kidney k-NN (k = 7): ROC AUC,test,0.9792,,
+3 classification,has_tumor k-NN (k = 7): accuracy,train (cross-validation),0.625,,
+3 classification,has_tumor k-NN (k = 7): sensitivity,train (cross-validation),0.3684,,
+3 classification,has_tumor k-NN (k = 7): specificity,train (cross-validation),0.7931,,
+3 classification,has_tumor k-NN (k = 7): precision,train (cross-validation),0.5385,,
+3 classification,has_tumor k-NN (k = 7): F1,train (cross-validation),0.4375,,
+3 classification,has_tumor k-NN (k = 7): accuracy,test,0.75,,
+3 classification,has_tumor k-NN (k = 7): sensitivity,test,0.5556,,
+3 classification,has_tumor k-NN (k = 7): specificity,test,0.8667,,
+3 classification,has_tumor k-NN (k = 7): precision,test,0.7143,,
+3 classification,has_tumor k-NN (k = 7): F1,test,0.625,,
+3 classification,has_tumor k-NN (k = 7): ROC AUC,test,0.7333,,
+pipeline,runtime per slice (s),test,0.3461,0.3328,0.1164

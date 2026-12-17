@@ -1,4 +1,5 @@
-extra/raw_downloads/
 __pycache__/
 *.pyc
+*.log
 .venv/
+.pytest_cache/
