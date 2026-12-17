@@ -18,13 +18,15 @@ OUT = ROOT / "data" / "slices"
 OFFSET = 2048   # PNG cannot store negative values; phase1.load_slices subtracts it again
 # The final image set (test patients: 114 and 516). Rule: tumour clearly visible (CNR >= 1.8), up to 8 slices per
 # patient, at least 4. Then patient 60 and slice 56/58 were removed because their segmentation scored too low.
+# 17 Dec: the truth is the KIDNEY TUMOUR only (label 2); a cyst (label 3) is not our organ. So patient 465 and slices
+# 178/68, 69, 72 (cyst only) are gone, and 7 slices were added in training patients 56, 178, 192 by the same rule
+# but CNR >= 1.5 (the 1.8 rule gives only 1 more), largest tumour first, fewest-slices patient first: 40 training slices.
 SLICES = {
     42: [87, 89, 92, 95, 97, 99, 109, 116],
-    56: [60, 61, 62, 63, 65],
+    56: [57, 58, 60, 61, 62, 63, 65],
     114: [138, 139, 140, 141, 142],
-    178: [57, 68, 69, 72],
-    192: [39, 43, 44, 45],
-    465: [51, 52, 53, 54, 55, 58, 59, 60],
+    178: [56, 57, 58, 59],
+    192: [39, 41, 43, 44, 45, 46],
     516: [31, 34, 42, 45, 48, 51, 54, 59],
     572: [369, 370, 371, 372, 373, 374, 376, 377],
     582: [78, 79, 86, 87, 88, 89, 90],
@@ -108,7 +110,7 @@ def save_slices(case, zs, out=OUT):
     assert raw.shape == seg.shape and raw.shape[:2] == (512, 512), f"unexpected shape {raw.shape}"
     for z in zs:
         assert out == OUT or not (seg[:, :, z] >= 2).any(), f"case {case} slice {z} has a tumour"
-        save_png(case, z, raw[:, :, z], seg[:, :, z] > 0, seg[:, :, z] >= 2, out)
+        save_png(case, z, raw[:, :, z], seg[:, :, z] > 0, seg[:, :, z] == 2, out)
 
 
 def main():

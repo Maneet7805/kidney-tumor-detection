@@ -127,3 +127,11 @@ B = brief, L = lecturer in the recording (automatic captions; "nice" = Dice).
 - Changed AFTER seeing that the old rule ties three methods when all slices are averaged. Winner is Butterworth either way; Phase 2 and 3 unchanged.
 - Open: ask the lecturer whether the winner should come from training images or all images.
 - Line moved from 30 to 31 (16 Dec): 30 was copied from Abdul and had no reason of its own. 31 = PSNR of a change as big as the grain inside the training tumours (5 x 5 grey spread, median 7.2 levels; phase1.grain_psnr). Worked out after seeing the scores. Limits: a whole-body Laplacian noise estimate gives about 44 (rejects all); per-slice quartiles give about 28 to 34; Butterworth (31.26) passes only just. Winner unchanged.
+
+## Kidney tumour only: data and re-run (17 Dec 2026, Tumor A)
+- Our organ is KIDNEY TUMOUR. The truth is now label 2 only (was 2 and 3). Cyst-only slices removed: patient 465 (8 slices) and 178 z68, 69, 72 (11 in all). Patient 114's test slices still hold a tiny cyst, not counted any more.
+- Training slices back to 40: +7 (178 z56, 58, 59; 192 z41, 46; 56 z57, 58). Same rule as before (largest tumour first, 8 per patient) but CNR >= 1.5, because CNR >= 1.8 gave only 1 more. Patients 172 and 519 (held out) and 60 untouched. Training: 6 patients; test unchanged (114, 516, 13 slices).
+- Phase 1: settings from the fixed lists are unchanged. The grain line is now 32 (31.96; was 31 on the old slices), so Butterworth (PSNR 31.78) fails by 0.2 and Anisotropic diffusion (33.41, CNR 2.03) is the winner by the rule. Rule not changed: moving the line back to keep Butterworth would be choosing the rule to suit the answer. Same line on all 53 slices: 32.35, same winner.
+- Phase 2: input is now anisotropic diffusion. With the old settings training Dice was A 0.699, B+Canny 0.710 (below 0.75). From the 66 one-at-a-time changes (extra/check_settings.py, fixed lists, training only) BONE_PCT 97 -> 99 gave the best result, A 0.763 and B+Canny 0.773; adopted alone. Test (used again): A 0.621, B+Canny 0.615.
+- Phase 3: re-run, the winner is now Random Forest (cut-off 0.81, chosen on training CV). Test: accuracy 0.684 (the dummy baseline also gets 0.684), recall 0.615, specificity 0.833, macro F1 0.676 on 19 rows (13 tumour, 6 none).
+- Old version kept as git tag before-cyst-fix.

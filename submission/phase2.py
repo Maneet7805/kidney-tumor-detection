@@ -2,7 +2,7 @@
 
 Run from this folder:  python phase2.py
 
-1. Start from Phase 1's picture (normalised, then Butterworth low-pass, its first-ranked method).
+1. Start from Phase 1's picture (normalised, then anisotropic diffusion, the method Phase 1 passes on).
 2. Search area: soft tissue beside the spine, opened with our own structuring element (morphology BEFORE).
 3. Method A (threshold): the darkest Multi-Otsu class of the search area.
 4. Method B+Canny (region): region growing from the centroid of A's blob, stopped by Canny edges.
@@ -24,12 +24,12 @@ from skimage.filters import threshold_multiotsu
 from skimage.measure import label, regionprops
 from skimage.morphology import convex_hull_image, disk
 
-from phase1 import RESULTS, butterworth, load_slices, to_grey
+from phase1 import RESULTS, anisotropic, load_slices, to_grey
 
 # Search area. Zone: (rows from, to) x body height and (distance from, to) x body width, measured from the spine.
 ZONE = ((-0.5, 0.15), (0.08, 0.6))
 FAT_CLASSES = 4          # Multi-Otsu classes; the lowest threshold separates fat from soft tissue
-BONE_PCT = 97            # brighter than this percentile of the body = bone or contrast dye
+BONE_PCT = 99            # brighter than this percentile of the body = bone or contrast dye (97 -> 99, 17 Dec: chosen on training)
 AREA_SE = np.ones((11, 11), np.uint8)   # custom SE: 11 x 11 square
 SPINE_BAND = 30          # pixels removed around the vertebra, so the back muscles come apart from the kidney
 MIN_BLOB, MAX_BLOB = 300, 0.35   # blob size: at least this many pixels, at most this share of the body
@@ -174,7 +174,7 @@ def region_method(image, area, a_mask):
 def segment(raw):
     """Phase 1 picture, search area and both methods' tumour masks for one raw slice."""
     grey = to_grey(raw)
-    image = butterworth(grey)
+    image = anisotropic(grey)
     area = search_area(grey)
     a_mask = threshold_method(image, area)
     seed = centroid_seed(a_mask)

@@ -47,7 +47,7 @@ HM_CUTOFF = 6        # homomorphic: where slow turns into fast, in cycles per pi
 
 BODY_CLOSE = 10      # normalisation: closing radius that repairs the body mask
 LOW_PCT, HIGH_PCT = 1, 99.5   # normalisation: tissue percentiles that become 0 and 255
-MIN_PSNR = 31        # a method may not change the picture more than the grain in it; see grain_psnr() (16 Dec)
+MIN_PSNR = 32        # a method may not change the picture more than the grain in it; see grain_psnr() (31 until 17 Dec)
 PNG_OFFSET = 2048    # added by prepare_data.py so raw values fit in a 16-bit PNG
 MIN_PIXELS = 100     # CNR is skipped for smaller regions (their spread means little); not tuned
 
