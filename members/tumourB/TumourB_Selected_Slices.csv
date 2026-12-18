@@ -1,25 +1,25 @@
 set,case,slices
+train,29,78 79 80
 train,24,37 38 39
+train,47,82 84 85
 train,26,180 183 185
 train,28,30 31 32
-train,29,78 79 80
-train,67,192 200 205
 train,73,84 85 86
 train,79,62 63 64
-train,30,19 20 21
-train,47,82 84 85
 train,70,31 32 33
+train,55,24 25 26
+train,92,29
 train,78,197 205 210
-train,90,48
-train,92,29 30 31
 train,102,143 149 154
-test,99,29
-test,55,27
+train,67,192 200 205
+train,30,19 20 21
 test,160,100
-test,189,93
-test,481,63
-test,573,23
+test,90,48
+test,99,29
 test,577,40
-test,139,41
 test,186,72
+test,189,93
+test,573,23
 test,236,47
+test,481,63
+test,139,41

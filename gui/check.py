@@ -36,13 +36,13 @@ elif name == "tumourA":
     ref = ref[["id", "Dice"]].rename(columns={"Dice": "dice"})
 else:                                   # Stephie uploaded features, not Dice: compare the 30 numbers
     import TumourB_Phase3 as p3
-    table = pd.read_csv(common.MEMBERS / name / "TumourB_Features.csv")
+    table = p3.read_rows(p3.MEMBER)                 # Stephie's rows of data/shared/group_features.csv
     bad, n = [], 0
     for r in rows:
         case, z = int(r["id"][5:10]), int(r["id"][-3:])
         line = table[(table.case == case) & (table.slice == z)]
         if len(line):
-            values = p3.feature_values(m._grey(r["d"])[0], np.fliplr(r["mask"]))
+            values = p3.feature_values(m._grey(r["d"])[0], r["mask"])      # Tumour B slices are no longer mirrored
             n += 1
             if not np.allclose(line.iloc[0][p3.FEATURES].to_numpy(float), [values[c] for c in p3.FEATURES], atol=1e-6):
                 bad.append(r["id"])
