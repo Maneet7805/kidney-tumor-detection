@@ -1,0 +1,151 @@
+{
+  "phase1_best": "bilateral",
+  "phase1_table": [
+    {
+      "algorithm": "bilateral",
+      "psnr": 35.956,
+      "cnr": 3.188,
+      "category": "spatial",
+      "rank_psnr": 1,
+      "rank_cnr": 1,
+      "rank_sum": 2
+    },
+    {
+      "algorithm": "gaussian",
+      "psnr": 30.514,
+      "cnr": 3.142,
+      "category": "spatial",
+      "rank_psnr": 3,
+      "rank_cnr": 2,
+      "rank_sum": 5
+    },
+    {
+      "algorithm": "he",
+      "psnr": 15.595,
+      "cnr": 2.152,
+      "category": "histogram",
+      "rank_psnr": 6,
+      "rank_cnr": 6,
+      "rank_sum": 12
+    },
+    {
+      "algorithm": "clahe",
+      "psnr": 21.868,
+      "cnr": 2.696,
+      "category": "histogram",
+      "rank_psnr": 5,
+      "rank_cnr": 4,
+      "rank_sum": 9
+    },
+    {
+      "algorithm": "butterworth",
+      "psnr": 26.242,
+      "cnr": 2.947,
+      "category": "frequency",
+      "rank_psnr": 4,
+      "rank_cnr": 3,
+      "rank_sum": 7
+    },
+    {
+      "algorithm": "gaussian_hpf",
+      "psnr": 32.897,
+      "cnr": 2.614,
+      "category": "frequency",
+      "rank_psnr": 2,
+      "rank_cnr": 5,
+      "rank_sum": 7
+    }
+  ],
+  "phase1_original_cnr": 2.9165598871887393,
+  "phase2_settings": {
+    "log": {
+      "sigma": 5,
+      "t": 0.02,
+      "gap_r": 4,
+      "zone_fit": 0.0,
+      "min_pct": 70,
+      "bone_pct": 99.0,
+      "open_r": 0,
+      "close_r": 3
+    },
+    "split_merge": {
+      "zone_fit": 0.0,
+      "min_size": 8,
+      "split_std": 10.0,
+      "merge_diff": 10.0,
+      "min_pct": 70,
+      "bone_pct": 99.5,
+      "open_r": 1,
+      "close_r": 3
+    }
+  },
+  "phase2_final": "log",
+  "phase2_dice_iou": [
+    {
+      "split": "test",
+      "dice_log": 0.7204,
+      "iou_log": 0.5925,
+      "dice_split_merge": 0.5612,
+      "iou_split_merge": 0.4463
+    },
+    {
+      "split": "train",
+      "dice_log": 0.823,
+      "iou_log": 0.7204,
+      "dice_split_merge": 0.7612,
+      "iou_split_merge": 0.6316
+    }
+  ],
+  "phase3": {
+    "has_kidney": {
+      "target": "has_kidney",
+      "accuracy": 0.9230769230769231,
+      "recall": 1.0,
+      "specificity": 0.6666666666666666,
+      "precision": 0.9090909090909091,
+      "f1": 0.9523809523809523,
+      "cv_accuracy": 0.9454545454545455,
+      "best_params": {
+        "C": 1,
+        "gamma": "scale"
+      },
+      "confusion_matrix": [
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "n_train": 52,
+      "n_test": 13
+    },
+    "has_tumor": {
+      "target": "has_tumor",
+      "accuracy": 0.6153846153846154,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "cv_accuracy": 0.7818181818181819,
+      "best_params": {
+        "C": 1,
+        "gamma": 1
+      },
+      "confusion_matrix": [
+        [
+          8,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "n_train": 52,
+      "n_test": 13
+    }
+  }
+}

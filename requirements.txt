@@ -1,0 +1,12 @@
+numpy
+scipy
+scikit-image
+opencv-python
+scikit-learn
+matplotlib
+pandas
+nibabel
+seaborn
+pillow
+openpyxl
+joblib

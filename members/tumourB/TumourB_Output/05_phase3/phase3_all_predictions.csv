@@ -1,0 +1,66 @@
+Image,Model,Set,Actual,Predicted,P(Tumour),Source,Correct
+case00029_s078,Support Vector Machine,train,1,1,0.819,cross-validation (patient not seen),1
+case00029_s079,Support Vector Machine,train,1,1,0.847,cross-validation (patient not seen),1
+case00029_s080,Support Vector Machine,train,1,1,0.842,cross-validation (patient not seen),1
+case00024_s037,Support Vector Machine,train,1,1,0.831,cross-validation (patient not seen),1
+case00024_s038,Support Vector Machine,train,1,1,0.846,cross-validation (patient not seen),1
+case00024_s039,Support Vector Machine,train,1,1,0.776,cross-validation (patient not seen),1
+case00047_s082,Support Vector Machine,train,1,1,0.782,cross-validation (patient not seen),1
+case00047_s084,Support Vector Machine,train,1,1,0.822,cross-validation (patient not seen),1
+case00047_s085,Support Vector Machine,train,1,1,0.816,cross-validation (patient not seen),1
+case00026_s180,Support Vector Machine,train,1,1,0.838,cross-validation (patient not seen),1
+case00026_s183,Support Vector Machine,train,1,1,0.802,cross-validation (patient not seen),1
+case00026_s185,Support Vector Machine,train,1,1,0.823,cross-validation (patient not seen),1
+case00028_s030,Support Vector Machine,train,1,1,0.85,cross-validation (patient not seen),1
+case00028_s031,Support Vector Machine,train,1,1,0.85,cross-validation (patient not seen),1
+case00028_s032,Support Vector Machine,train,1,1,0.776,cross-validation (patient not seen),1
+case00073_s084,Support Vector Machine,train,1,1,0.773,cross-validation (patient not seen),1
+case00073_s085,Support Vector Machine,train,1,1,0.767,cross-validation (patient not seen),1
+case00073_s086,Support Vector Machine,train,1,1,0.773,cross-validation (patient not seen),1
+case00079_s062,Support Vector Machine,train,1,1,0.876,cross-validation (patient not seen),1
+case00079_s063,Support Vector Machine,train,1,1,0.879,cross-validation (patient not seen),1
+case00079_s064,Support Vector Machine,train,1,1,0.859,cross-validation (patient not seen),1
+case00070_s031,Support Vector Machine,train,1,1,0.84,cross-validation (patient not seen),1
+case00070_s032,Support Vector Machine,train,1,1,0.857,cross-validation (patient not seen),1
+case00070_s033,Support Vector Machine,train,1,1,0.862,cross-validation (patient not seen),1
+case00055_s024,Support Vector Machine,train,1,1,0.779,cross-validation (patient not seen),1
+case00055_s025,Support Vector Machine,train,1,1,0.777,cross-validation (patient not seen),1
+case00055_s026,Support Vector Machine,train,1,1,0.759,cross-validation (patient not seen),1
+case00092_s029,Support Vector Machine,train,1,1,0.773,cross-validation (patient not seen),1
+case00078_s197,Support Vector Machine,train,1,0,0.311,cross-validation (patient not seen),0
+case00078_s205,Support Vector Machine,train,1,0,0.311,cross-validation (patient not seen),0
+case00078_s210,Support Vector Machine,train,1,0,0.311,cross-validation (patient not seen),0
+case00102_s143,Support Vector Machine,train,1,1,0.728,cross-validation (patient not seen),1
+case00102_s149,Support Vector Machine,train,1,1,0.698,cross-validation (patient not seen),1
+case00102_s154,Support Vector Machine,train,1,1,0.812,cross-validation (patient not seen),1
+case00067_s192,Support Vector Machine,train,1,0,0.319,cross-validation (patient not seen),0
+case00067_s200,Support Vector Machine,train,1,0,0.248,cross-validation (patient not seen),0
+case00067_s205,Support Vector Machine,train,1,0,0.469,cross-validation (patient not seen),0
+case00030_s019,Support Vector Machine,train,1,1,0.804,cross-validation (patient not seen),1
+case00030_s020,Support Vector Machine,train,1,1,0.82,cross-validation (patient not seen),1
+case00030_s021,Support Vector Machine,train,1,1,0.824,cross-validation (patient not seen),1
+case00091_s205,Support Vector Machine,train,0,1,0.684,cross-validation (patient not seen),0
+case00091_s274,Support Vector Machine,train,0,1,0.684,cross-validation (patient not seen),0
+case00091_s342,Support Vector Machine,train,0,1,0.867,cross-validation (patient not seen),0
+case00247_s137,Support Vector Machine,train,0,1,0.796,cross-validation (patient not seen),0
+case00247_s145,Support Vector Machine,train,0,1,0.796,cross-validation (patient not seen),0
+case00247_s151,Support Vector Machine,train,0,1,0.802,cross-validation (patient not seen),0
+case00267_s021,Support Vector Machine,train,0,1,0.811,cross-validation (patient not seen),0
+case00267_s029,Support Vector Machine,train,0,1,0.796,cross-validation (patient not seen),0
+case00112_s052,Support Vector Machine,train,0,1,0.796,cross-validation (patient not seen),0
+case00112_s059,Support Vector Machine,train,0,1,0.785,cross-validation (patient not seen),0
+case00077_s035,Support Vector Machine,train,0,1,0.668,cross-validation (patient not seen),0
+case00077_s041,Support Vector Machine,train,0,0,0.286,cross-validation (patient not seen),1
+case00160_s100,Support Vector Machine,test,1,0,0.419,test (model trained on all training rows),0
+case00090_s048,Support Vector Machine,test,1,1,0.828,test (model trained on all training rows),1
+case00099_s029,Support Vector Machine,test,1,1,0.512,test (model trained on all training rows),1
+case00577_s040,Support Vector Machine,test,1,1,0.839,test (model trained on all training rows),1
+case00186_s072,Support Vector Machine,test,1,1,0.885,test (model trained on all training rows),1
+case00189_s093,Support Vector Machine,test,1,1,0.707,test (model trained on all training rows),1
+case00573_s023,Support Vector Machine,test,1,1,0.751,test (model trained on all training rows),1
+case00236_s047,Support Vector Machine,test,1,1,0.773,test (model trained on all training rows),1
+case00481_s063,Support Vector Machine,test,1,1,0.827,test (model trained on all training rows),1
+case00139_s041,Support Vector Machine,test,1,1,0.73,test (model trained on all training rows),1
+case00500_s056,Support Vector Machine,test,0,1,0.689,test (model trained on all training rows),0
+case00500_s069,Support Vector Machine,test,0,0,0.432,test (model trained on all training rows),1
+case00500_s081,Support Vector Machine,test,0,0,0.485,test (model trained on all training rows),1

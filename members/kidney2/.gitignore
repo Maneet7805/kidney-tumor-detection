@@ -1,0 +1,8 @@
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.DS_Store
+_kits23_tmp/
+*.zip

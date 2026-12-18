@@ -1,0 +1,28 @@
+Item,Value
+Model,Support Vector Machine
+"CV Accuracy (train, 5-fold)",0.6733
+"CV F1 (train, 5-fold)",0.777
+Test Accuracy,0.8462
+Test Precision,0.9
+Test Recall (Sensitivity),0.9
+Test Specificity,0.6667
+Test F1,0.9
+Test Macro F1,0.7833
+Setting: C,1.0
+Setting: break_ties,False
+Setting: cache_size,200
+Setting: class_weight,
+Setting: coef0,0.0
+Setting: decision_function_shape,ovr
+Setting: degree,3
+Setting: gamma,scale
+Setting: kernel,rbf
+Setting: max_iter,-1
+Setting: probability,deprecated
+Setting: random_state,73
+Setting: shrinking,True
+Setting: tol,0.001
+Setting: verbose,False
+Support vectors (no tumour / tumour),11 / 17
+RBF gamma actually used,0.0333
+"Probability calibration (sigmoid a, b)","-1.5269, -0.0895"

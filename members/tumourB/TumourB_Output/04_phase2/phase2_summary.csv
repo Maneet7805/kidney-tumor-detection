@@ -1,0 +1,7 @@
+,,Dice,Dice,Dice,IoU,IoU,IoU,Dice_before_cleanup,Dice_before_cleanup,Dice_before_cleanup
+,,mean,median,min,mean,median,min,mean,median,min
+strategy,set,,,,,,,,,
+A,test,0.61,0.731,0.0,0.53,0.576,0.0,0.272,0.28,0.121
+A,train,0.829,0.902,0.444,0.739,0.822,0.285,0.292,0.253,0.142
+B,test,0.702,0.927,0.0,0.642,0.864,0.0,0.319,0.324,0.131
+B,train,0.754,0.861,0.0,0.667,0.756,0.0,0.338,0.322,0.169

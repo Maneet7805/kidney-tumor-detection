@@ -1,0 +1,7 @@
+set,case,slices
+train,91,205 274 342
+train,247,137 145 151
+train,267,21 29
+train,112,52 59
+train,77,35 41
+test,500,56 69 81
