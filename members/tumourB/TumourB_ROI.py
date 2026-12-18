@@ -1,107 +1,100 @@
 """
-TUMOR B - AUTOMATIC REGION OF INTEREST (ROI)
-
-Finds a search region for the kidney area from the normalized image ALONE.
-It uses NO ground truth, NO other member's kidney masks, NO Hounsfield Units, no learning.
-
-Idea (anatomy, in simple steps)
-  1. Body      : everything that is not air (gray level above 10), largest blob, holes filled.
-  2. Spine     : the vertebra is the biggest very bright (bone) blob in the back-centre of the body.
-  3. Window    : the kidneys lie beside the spine, at about the same height or a bit in front of it.
-                 So we take a window anchored on the spine: wide to both sides, mostly in front of the
-                 spine (towards the belly) and only a little behind it.
-  4. Cleanup   : remove the outer layer of the body (skin and fat) and the bone itself.
-
-The result is a MASK (True = search here). Phase 2 may only look inside this mask.
-This is a coarse region, not an exact kidney outline. To measure how much of the tumour it
-covers, see Archive/ROIDiagnostic.py (it uses the ground truth, for EVALUATION ONLY).
-
-Needs: numpy, opencv-python, scikit-image, scipy
+TumourB_ROI.py - automatic region of interest around both kidneys (no ground truth used).
+The spine is the largest bright structure near the body's centre line; the kidneys lie on both
+sides of it. Two boxes, sized as fractions of the body, are placed beside the spine.
+main() uses the ground truth only to report how much of the tumour falls inside the ROI.
 """
-import numpy as np
 import cv2
-from scipy import ndimage
-from skimage.measure import label, regionprops
+import numpy as np
+import pandas as pd
 
-# =====================================================================
-#                              SETTINGS
-# =====================================================================
-BODY_LEVEL = 10              # gray level above which a pixel counts as body (air is 0)
-BONE_LEVEL = 250             # gray level at or above which a pixel counts as bone
-SPINE_ROWS_FROM = 0.45       # the spine is searched in the lower part of the body ...
-SPINE_COLS_HALF_WIDTH = 0.20 # ... and in the middle fifth of the width on each side of the centre
+from TumourB_Load_Normalise import ENHANCED_DIR, OUT_DIR, body_mask, load_gt, read_gray, read_manifest
 
-# Window around the spine, as a fraction of the body height / width:
-ROWS_IN_FRONT_OF_SPINE = 0.35    # how far the window reaches towards the belly (up in the picture)
-ROWS_BEHIND_SPINE = 0.08         # how far it reaches towards the back (down in the picture)
-COLS_EACH_SIDE = 0.40            # how far it reaches left and right of the spine
-SKIN_MARGIN = 0.05               # outer layer of the body (fraction of body width) that is cut away
-BONE_DILATE = 7                  # bone mask is made this many pixels bigger before it is removed
+ROI_DIR = OUT_DIR / "03_roi"
+
+BRIGHT_LEVEL = 235                  # grey level treated as bone
+SPINE_MAX_DX = 0.12                 # max distance of spine from centre line (fraction of body width)
+BOX_INNER, BOX_OUTER = 0.03, 0.47   # box x-range from spine (fraction of body width)
+BOX_TOP, BOX_BOTTOM = 0.35, 0.22    # box y-range around top of spine (fraction of body height)
 
 
-def find_body(normalized):
-    """The body: pixels above BODY_LEVEL, the largest blob only (drops the CT table), holes filled."""
-    mask = normalized > BODY_LEVEL
-    mask = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN,
-                            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) > 0
-    labels = label(mask)
-    if labels.max() == 0:
-        return mask
-    biggest = 1 + int(np.argmax(np.bincount(labels.ravel())[1:]))
-    return ndimage.binary_fill_holes(labels == biggest)
+def find_spine(img, body):
+    """Spine centroid (x, y), y of its top edge, and body size (W, H)."""
+    ys, xs = np.nonzero(body)
+    W, H = xs.max() - xs.min(), ys.max() - ys.min()
+    cx, cy = (xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2
+
+    bright = ((img >= BRIGHT_LEVEL) & body).astype(np.uint8)
+    n, _, stats, centroids = cv2.connectedComponentsWithStats(bright, connectivity=8)
+    best, best_area = None, 0
+    for i in range(1, n):
+        x, y = centroids[i]
+        if abs(x - cx) < SPINE_MAX_DX * W and y > cy - 0.05 * H and stats[i, cv2.CC_STAT_AREA] > best_area:
+            best, best_area = i, stats[i, cv2.CC_STAT_AREA]
+    if best is None:                       # fallback: typical spine position
+        return (cx, cy + 0.15 * H), cy + 0.15 * H, (W, H)
+    return tuple(centroids[best]), stats[best, cv2.CC_STAT_TOP], (W, H)
 
 
-def find_spine(normalized, body, rows, cols):
-    """Centre (row, column) of the vertebra, or None if no bone blob is found."""
-    top, bottom = rows
-    left, right = cols
-    height, width = bottom - top, right - left
-    search = np.zeros_like(body)
-    r0 = int(top + SPINE_ROWS_FROM * height)
-    c0 = int(left + (0.5 - SPINE_COLS_HALF_WIDTH) * width)
-    c1 = int(left + (0.5 + SPINE_COLS_HALF_WIDTH) * width)
-    search[r0:bottom, c0:c1] = True
-    bone = (normalized >= BONE_LEVEL) & body & search
-    labels = label(bone)
-    if labels.max() == 0:
-        return None
-    areas = np.bincount(labels.ravel())[1:]
-    if areas.max() < 100:                     # too small to be a vertebra
-        return None
-    biggest = 1 + int(np.argmax(areas))
-    row, col = regionprops((labels == biggest).astype(np.uint8))[0].centroid
-    return int(row), int(col)
+def kidney_roi(img):
+    """Dict: mask, boxes [(x0, x1, y0, y1) left, right], spine (x, y), body, size (W, H)."""
+    body = body_mask(img)
+    (sx, sy), top, (W, H) = find_spine(img, body)
+    rows, cols = img.shape
+    boxes = []
+    for side in (-1, 1):                   # -1 = image left (patient's right)
+        x0, x1 = sorted([int(sx + side * BOX_INNER * W), int(sx + side * BOX_OUTER * W)])
+        y0, y1 = int(top - BOX_TOP * H), int(top + BOX_BOTTOM * H)
+        boxes.append((max(x0, 0), min(x1, cols), max(y0, 0), min(y1, rows)))
+    mask = np.zeros(img.shape, bool)
+    for x0, x1, y0, y1 in boxes:
+        mask[y0:y1, x0:x1] = True
+    return {"mask": mask, "boxes": boxes, "spine": (sx, sy), "body": body, "size": (W, H)}
 
 
-def find_roi(normalized):
-    """Return a dictionary: roi (True/False mask), body (mask), spine (row, col), box, fallback."""
-    body = find_body(normalized)
-    rows_with_body = np.where(body.any(axis=1))[0]
-    cols_with_body = np.where(body.any(axis=0))[0]
-    if rows_with_body.size == 0:
-        return {"roi": np.zeros_like(body), "body": body, "spine": None, "box": None, "fallback": True}
-    top, bottom = int(rows_with_body[0]), int(rows_with_body[-1])
-    left, right = int(cols_with_body[0]), int(cols_with_body[-1])
-    height, width = bottom - top, right - left
+def draw_roi(img, roi):
+    """ROI boxes in cyan and spine centre in yellow."""
+    out = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    for x0, x1, y0, y1 in roi["boxes"]:
+        cv2.rectangle(out, (x0, y0), (x1, y1), (255, 255, 0), 2)
+    cv2.circle(out, tuple(int(v) for v in roi["spine"]), 5, (0, 255, 255), -1)
+    return out
 
-    spine = find_spine(normalized, body, (top, bottom), (left, right))
-    fallback = spine is None
-    if fallback:                              # no bone found: use the back-centre of the body instead
-        spine = (int(top + 0.80 * height), int(left + 0.5 * width))
 
-    # the window around the spine (rows go DOWN in a picture, so "in front" means smaller row numbers)
-    r0 = max(int(spine[0] - ROWS_IN_FRONT_OF_SPINE * height), 0)
-    r1 = min(int(spine[0] + ROWS_BEHIND_SPINE * height), normalized.shape[0])
-    c0 = max(int(spine[1] - COLS_EACH_SIDE * width), 0)
-    c1 = min(int(spine[1] + COLS_EACH_SIDE * width), normalized.shape[1])
-    window = np.zeros_like(body)
-    window[r0:r1, c0:c1] = True
+def main():
+    """Find the search boxes on every slice and save a summary and contact sheet."""
+    ROI_DIR.mkdir(parents=True, exist_ok=True)
+    rows, tiles = [], []
+    for _, r in read_manifest().iterrows():
+        img = read_gray(ENHANCED_DIR / f"{r['name']}.png")
+        roi = kidney_roi(img)
+        vis = draw_roi(img, roi)
+        rec = {"name": r["name"], "set": r["set"], "tumour_slice": r["tumour_slice"],
+               "spine_x": round(roi["spine"][0]), "spine_y": round(roi["spine"][1]),
+               "box_left": roi["boxes"][0], "box_right": roi["boxes"][1]}
+        if r["tumour_slice"] == 1:         # evaluation only
+            gt = load_gt(r["name"])
+            rec["tumour_inside_roi_%"] = round(100 * (gt & roi["mask"]).sum() / gt.sum(), 1)
+            contours, _ = cv2.findContours(gt.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            cv2.drawContours(vis, contours, -1, (0, 255, 0), 1)
+        rows.append(rec)
+        tile = cv2.resize(vis, (256, 256))
+        cv2.putText(tile, r["name"][4:], (4, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255), 1)
+        tiles.append(tile)
 
-    # cut away the outer layer of the body (skin and fat) ...
-    inner = ndimage.distance_transform_edt(body) > SKIN_MARGIN * width
-    # ... and the bone itself
-    bone = cv2.dilate(((normalized >= BONE_LEVEL) & body).astype(np.uint8),
-                      np.ones((BONE_DILATE, BONE_DILATE), np.uint8)) > 0
+    df = pd.DataFrame(rows)
+    df.to_csv(ROI_DIR / "roi_summary.csv", index=False)
+    tum = df[df["tumour_slice"] == 1]
+    print(tum.groupby("set")["tumour_inside_roi_%"].describe().round(1).to_string())
+    print("Slices with less than 90% of the tumour inside the ROI:")
+    print(tum.loc[tum["tumour_inside_roi_%"] < 90, ["name", "set", "tumour_inside_roi_%"]].to_string(index=False))
 
-    roi = window & inner & ~bone
-    return {"roi": roi, "body": body, "spine": spine, "box": (r0, r1, c0, c1), "fallback": fallback}
+    while len(tiles) % 8:                  # contact sheet, 8 per row
+        tiles.append(np.zeros_like(tiles[0]))
+    sheet = np.vstack([np.hstack(tiles[i:i + 8]) for i in range(0, len(tiles), 8)])
+    cv2.imwrite(str(ROI_DIR / "roi_contact_sheet.png"), sheet)
+    print("Saved ROI summary and contact sheet to", ROI_DIR)
+
+
+if __name__ == "__main__":
+    main()

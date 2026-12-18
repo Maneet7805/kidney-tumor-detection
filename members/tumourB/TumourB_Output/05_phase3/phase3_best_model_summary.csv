@@ -1,0 +1,24 @@
+Item,Value
+Model,Decision Tree
+"CV Accuracy (train, 5-fold)",0.7638
+"CV F1 (train, 5-fold)",0.85
+Test Accuracy,0.8462
+Test Precision,1.0
+Test Recall (Sensitivity),0.8
+Test Specificity,1.0
+Test F1,0.8889
+Test Macro F1,0.8194
+Setting: categorical_features,
+Setting: ccp_alpha,0.0
+Setting: class_weight,balanced
+Setting: criterion,gini
+Setting: max_depth,8
+Setting: max_features,
+Setting: max_leaf_nodes,
+Setting: min_impurity_decrease,0.0
+Setting: min_samples_leaf,1
+Setting: min_samples_split,2
+Setting: min_weight_fraction_leaf,0.0
+Setting: monotonic_cst,
+Setting: random_state,73
+Setting: splitter,best
