@@ -16,7 +16,7 @@ Slices: 52 training (19 patients) and 13 test (11 patients), listed in `TumourB_
 ## Running
 
 The scripts read the KiTS23 scans. Set where they are (the default is
-`C:\IPPR Assignment\IPPR_Kidney_Tumour\kits23\dataset`):
+`kits23/dataset`, next to where you run them):
 
 ```
 set KITS_DATASET=C:\path\to\kits23\dataset
@@ -29,11 +29,11 @@ python TumourB_Load_Normalise.py     # read the slices, normalise to 0-255 (no H
 python TumourB_Phase1.py             # compare enhancement methods, pick the winner
 python TumourB_ROI.py                # check the search boxes on every slice
 python TumourB_Phase2.py             # segment with A and B, Dice / IoU, pick the winner
-python TumourB_Phase3.py             # features into the group table, Excel copy, classifiers
+python TumourB_Phase3.py             # features into the group table, classifiers
 ```
 
 Everything is written to `TumourB_Output/`. Only the result tables the group window reads are kept in
-the repository; the pictures, the Excel file and the saved model are made again by the scripts.
+the repository; the pictures and the saved model are made again by the scripts.
 
 ## Files
 

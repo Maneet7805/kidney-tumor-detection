@@ -3,7 +3,7 @@ TumourB_Phase3.py - feature extraction and classification (Lab 13, adapted to ru
 The group's 30 shape, GLCM and intensity features are measured on the Phase 2 mask of every
 slice (on no-tumour slices this is the region wrongly picked) and saved in the group layout
 (member, organ, case, slice, split, has_kidney, has_tumor, features) in the group table
-data/shared/group_features.csv, plus an Excel copy.
+data/shared/group_features.csv (the only copy of the table).
 The Lab 13 models classify Tumor 1/0: train/test split by patient from the slice CSVs,
 plus 5-fold cross-validation grouped by patient.
 Winner = highest training cross-validated F1; the test set is used once, to report it.
@@ -41,7 +41,6 @@ from TumourB_Load_Normalise import OUT_DIR, load_gt, load_normalised, read_gray,
 from TumourB_Phase2 import MASK_DIR
 
 PHASE3_DIR = OUT_DIR / "05_phase3"
-EXCEL_FILE = OUT_DIR / "TumourB_Features.xlsx"
 MODEL_FILE = PHASE3_DIR / "phase3_best_model.joblib"
 MEMBER, ORGAN = "Stephie", "tumour"
 SEED = 73
@@ -282,10 +281,8 @@ def main():
     """Measure the features of every slice, save the table, then classify."""
     PHASE3_DIR.mkdir(parents=True, exist_ok=True)
     table = build_feature_table(read_manifest())
-    with pd.ExcelWriter(EXCEL_FILE) as writer:
-        table.to_excel(writer, sheet_name="Features", index=False)
     write_rows(table, MEMBER)                      # the group's one feature table, data/shared/group_features.csv
-    print(f"Saved feature table ({len(table)} slices x {len(FEATURES)} features) -> {EXCEL_FILE} and the group table\n")
+    print(f"Saved feature table ({len(table)} slices x {len(FEATURES)} features) -> the group table\n")
     classify(read_rows(MEMBER))                    # read back from the group table
 
 
