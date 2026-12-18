@@ -13,7 +13,7 @@ import pandas as pd
 from skimage.filters import threshold_otsu
 
 # KITS_DATASET overrides the dataset path on another computer
-DATASET_DIR = Path(os.environ.get("KITS_DATASET", r"C:\IPPR Assignment\IPPR_Kidney_Tumour\kits23\dataset"))
+DATASET_DIR = Path(os.environ.get("KITS_DATASET", "kits23/dataset"))
 BASE_DIR = Path(__file__).resolve().parent
 SELECTED_CSV = BASE_DIR / "TumourB_Selected_Slices.csv"    # tumour slices
 NOTUMOUR_CSV = BASE_DIR / "TumourB_NoTumour_Slices.csv"    # kidney but no tumour
