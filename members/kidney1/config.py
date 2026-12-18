@@ -333,9 +333,9 @@ NO_KIDNEY_DISTANCES_MM = (20, 40)
 # no-kidney slices always sit in the same fold.
 CV_FOLDS = 5
 
-# The feature table, written by scripts/phase3_make_rows.py: one row per image, the 72 kidney
-# slices and the 20 no-kidney slices (15 train / 5 test).
-SHARED_FEATURE_TABLE_CSV = TABLES_DIR / "phase3_shared_features.csv"
+# The group's ONE feature table (all members' rows). scripts/phase3_make_rows.py writes my rows into it
+# (one row per image: 72 kidney slices and 20 no-kidney slices, 15 train / 5 test) and the classifier reads them.
+SHARED_FEATURE_TABLE_CSV = PROJECT_ROOT.parents[1] / "data" / "shared" / "group_features.csv"
 
 # Classifiers on the shared rows (scripts/phase3_train_classifier.py), following the example
 # notebook Credit_Risk_Multiclass_Classification_Level3.ipynb. Its 9 classifiers, their

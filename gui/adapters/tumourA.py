@@ -58,10 +58,10 @@ def chosen():
 
 
 def model():
-    """The chosen classifier, fitted on the training rows of the saved feature table (as phase3.py does)."""
+    """The chosen classifier, fitted on the training rows of the group's feature table (as phase3.py does)."""
     if not _model:
         _, family, label, _ = chosen()
-        train = pd.read_csv(RESULTS / "phase3_features.csv").query("split == 'train'")
+        train = p3.read_rows("Maneet").query("split == 'train'")
         _model.append(make_pipeline(StandardScaler(), p3.candidates()[family][label]).fit(train[p3.FEATURES], train.has_tumor))
     return _model[0]
 

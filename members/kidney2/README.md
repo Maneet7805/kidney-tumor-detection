@@ -135,7 +135,7 @@ no-kidney test rows. The tuned SVM stays the main model.
 | `phase2_worst_10.png`, `phase2_candidates.png` | Lowest-Dice images and every candidate considered (critical analysis) |
 | `phase2_steps.png`, `phase2_structuring_elements.png` | How each algorithm builds its mask; the SEs used |
 | `masks/`, `overlays/` | Black/white mask and overlay for every image |
-| `phase3_features.csv` | Group's shared columns: member, organ, case, slice, has_kidney, has_tumor, 6 shape, 20 GLCM, 4 statistics (+ split, image_id); 50 kidney image rows + 15 no-kidney image rows |
+| (`../../data/shared/group_features.csv`) | My rows in the group's one feature file (no table of my own): member, organ, case, slice, has_kidney, has_tumor, 6 shape, 20 GLCM, 4 statistics (+ split, image_id); 50 kidney image rows + 15 no-kidney image rows |
 | `phase3_metrics.csv` | Classifier results per label: accuracy, recall, specificity, precision, F1, CV accuracy, TN/FP/FN/TP |
 | `phase3_feature_importance.csv` | Permutation importance of all 30 features for both SVMs (training and test rows) |
 | `phase3_classifier_comparison.csv` / `.png` | Lab comparison: CV accuracy (training) and test accuracy, precision, recall, specificity, F1, ROC-AUC, TN/FP/FN/TP |
