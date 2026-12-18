@@ -214,8 +214,6 @@ def main():
     prob = fitted.predict_proba(test[FEATURES])[:, 1] * found(test)
     scores.append({"model": best, "stage": f"test (used once, cut-off {cut:.2f})", **metrics(test.has_tumor, prob >= cut),
                    "AUC": roc_auc_score(test.has_tumor, prob)})
-    scores.append({"model": best, "stage": "test at 0.5 (shown for comparison, not used to choose)",
-                   **metrics(test.has_tumor, prob >= 0.5), "AUC": roc_auc_score(test.has_tumor, prob)})
     scores.append({"model": "Dummy baseline", "stage": "test (used once)",
                    **metrics(test.has_tumor, dummy_fit.predict(test[FEATURES])), "AUC": 0.5})
     result = pd.DataFrame(scores)
