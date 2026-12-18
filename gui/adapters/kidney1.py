@@ -4,7 +4,7 @@ import pandas as pd
 
 from .common import DATA, MEMBERS, bar, csv_table, data, feature_page, img, grey_table, item, page, phase1_pages, pretty, table
 import config
-from src import metrics, pipeline, phase1_enhancement
+from src import metrics, pipeline, phase1_enhancement, phase2_segmentation
 
 NAME = "Kidney 1 (Abdul)"
 ORGAN = "kidney"
@@ -60,15 +60,18 @@ def pages(d):
         metrics.psnr, lambda x: None if ring is None else metrics.cnr(x, truth, ring),
         phase1_enhancement.dft_log_magnitude_spectrum))
 
-    means = pd.read_csv(TABLES / "step2_phase1_comparison.csv").query("split == 'all' and algorithm != 'normalised_input'")
+    means = pd.read_csv(TABLES / "step2_phase1_comparison.csv").query("split == 'train' and algorithm != 'normalised_input'")
     out["P1-4"] = page([img("Original grey", grey), img(f"Winner: {pretty(r['phase1_choice'])}", p1[r["phase1_choice"]])],
-                       [bar("Mean PSNR (all images)", means.algorithm, means.psnr_mean),
-                        bar("Mean CNR (all images)", means.algorithm, means.cnr_mean)],
-                       tables=[table(["All images", "PSNR", "CNR"], means[["algorithm", "psnr_mean", "cnr_mean"]].itertuples(index=False))],
-                       note="Averages of all images. The winner was picked earlier on the training images only.")
+                       [bar("Mean PSNR (training images)", means.algorithm, means.psnr_mean),
+                        bar("Mean CNR (training images)", means.algorithm, means.cnr_mean)],
+                       tables=[table(["Training images", "PSNR", "CNR"], means[["algorithm", "psnr_mean", "cnr_mean"]].itertuples(index=False))],
+                       note="Averages of the training images. The winner was picked on these training averages.")
 
+    margin = config.BODY_EDGE_MARGIN_PX       # the same erosion as detect_edges_canny (a disk is symmetric, so mirroring does not change it)
+    inside_body = phase2_segmentation.erode_mask(r["body"], phase2_segmentation.make_disk_structuring_element(margin))
     out["P2-1"] = page([img("Grey image", grey), img("Global threshold (body)", r["body_before_cleanup"]),
-                        img("Background removed", r["body"])])
+                        img("Background removed", r["body"]),
+                        img(f"Body eroded (disk r={margin})", inside_body)])
     out["P2-2"] = page([img("Input (bilateral)", p1["bilateral"]),
                         img("A: global threshold", a["final_without_morphology"], truth),
                         img("B: Canny", b["final_without_morphology"], truth)])
@@ -93,9 +96,41 @@ def pages(d):
                        tables=[csv_table(TABLES / "phase3_classification_results.csv",
                                          ["target", "evaluation", "true_negatives", "false_positives", "false_negatives",
                                           "true_positives", "accuracy", "sensitivity", "specificity", "f1"])])
-    out["P3-3"] = page(tables=[csv_table(TABLES / "phase3_classifier_comparison.csv",
-                                         ["Target", "Evaluation", "Model", "Accuracy", "Sensitivity", "Specificity", "F1"])])
+    cv = pd.read_csv(TABLES / "phase3_classifier_comparison.csv").query("Evaluation == 'cross-validation (training)'")
+    charts = []
+    for target, label in (("has_kidney", "Has kidney"), ("has_tumor", "Has tumour")):
+        rows = cv[cv.Target == target]
+        names = [f"{m} (mine)" if m == "K-Nearest Neighbours" else m for m in rows.Model]   # the window draws one bar colour
+        charts.append(bar(f"{label}: cross-validated F1 (training)", names, rows.F1))
+    k = int(pd.read_csv(TABLES / "phase3_classification_results.csv").n_neighbors.iloc[0])
+    out["P3-3"] = page(charts,
+                       tables=[csv_table(TABLES / "phase3_classifier_comparison.csv",
+                                         ["Target", "Evaluation", "Model", "Accuracy", "Sensitivity", "Specificity", "F1"])],
+                       note=f"k-NN (k = {k}) is my classifier, fixed before any result; each member uses a different one.")
     return out
+
+
+def averages():
+    """Training and test averages from my saved result files (shown at the bottom of the window).
+    Phases 1 and 2: means over the images. Phase 3 (k-NN): cross-validated on training, used once on test."""
+    winner = config.PHASE1_ALGORITHM_FOR_SEGMENTATION
+    phase1 = pd.read_csv(TABLES / "step2_phase1_comparison.csv").query("algorithm == @winner").set_index("split")
+    phase2 = pd.read_csv(TABLES / "final_segmentation_summary.csv").set_index(["split", "algorithm"])
+    phase3 = pd.read_csv(TABLES / "phase3_classification_results.csv").set_index(["evaluation", "target"])
+    methods, targets = ("global_threshold", "canny"), {"has_kidney": "kidney", "has_tumor": "tumour"}
+    rows = []
+    for name, split, evaluation in (("Training (Phase 3 CV)", "train", "cross-validation (training)"),
+                                    ("Test", "test", "test")):
+        row = [name, phase1.loc[split, "psnr_mean"], phase1.loc[split, "cnr_mean"]]
+        for m in methods:
+            row += [phase2.loc[(split, m), "dice_mean"], phase2.loc[(split, m), "iou_mean"]]
+        for t in targets:
+            row += [phase3.loc[(evaluation, t), "accuracy"], phase3.loc[(evaluation, t), "f1"]]
+        rows.append(row)
+    headers = ["Average over", f"PSNR ({pretty(winner)})", f"CNR ({pretty(winner)})"]
+    headers += [f"{score} ({pretty(m)})" for m in methods for score in ("Dice", "IoU")]
+    headers += [f"{score} ({targets[t]})" for t in targets for score in ("Accuracy", "F1")]
+    return table(headers, rows)
 
 
 def hist_raw(raw, low, high):
