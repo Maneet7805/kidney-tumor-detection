@@ -28,6 +28,7 @@ Your folders: `members/<you>/`, `data/<you>/`, `gui/adapters/<you>.py`. Do not e
 - At least 40 training images and 10 test images per organ.
 - No images preloaded in the window: the user opens one image (or a folder) and everything is calculated live for it.
 - Do not rename or move files, except to put your pictures in the standard layout: ALL your pictures in `data/<you>/train/` and `data/<you>/test/`, one patient never in both, no separate demo folder (`test/` is the demo). `python gui/check_layout.py` checks it and runs on every pull request. Tumour A is the worked example.
+- Every member's Phase 3 writes its rows into the group's ONE feature file `data/shared/group_features.csv` (it replaces only its own member's rows) and reads them back from it (only rows with its own member name). Do not keep a separate feature table of your own. Use the columns by name, never by position. Helper: `members/group_table.py`.
 - No attribution lines (such as "Co-Authored-By" or "Generated with ...") in commit messages or pull request descriptions, including when an AI assistant writes them.
 
 ## 3a. Where your pictures go (standard layout, checked on every pull request)

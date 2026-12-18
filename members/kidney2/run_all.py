@@ -11,6 +11,7 @@ Run (after get_my_images.py):   python run_all.py
            plus the lab's 9-classifier comparison on the same training / test split
 """
 import json
+import sys
 
 import joblib
 from pathlib import Path
@@ -28,6 +29,8 @@ import phase2_segment as p2
 import phase3_classify as p3
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))                     # members/group_table.py
+from group_table import read_rows, write_rows
 DATA = ROOT / "dataset"                       # labels.csv and the lists
 PICS = ROOT.parents[1] / "data" / "kidney2"    # all pictures and masks: train/ and test/ (images/, masks/), tumor_masks/
 OUT = ROOT / "outputs"
@@ -339,8 +342,8 @@ def phase3(images, no_kidney):
                         im["Kidney"], im["Tumor"], split=im["split"], image_id=im["id"]) for im in images]
     rows += [p3.make_row(im["case"], im["slice"], im["original"], im["final"], 0, 0,
                          split=im["split"], image_id=im["id"]) for im in no_kidney]
-    table = pd.DataFrame(rows)[p3.COLUMNS]
-    table.round(5).to_csv(OUT / "phase3_features.csv", index=False)
+    write_rows(pd.DataFrame(rows)[p3.COLUMNS], "Suhail")                   # the group's one feature table
+    table = read_rows("Suhail")                                             # and read back from it
     results, models = {}, {}
     for target in p3.LABEL_COLUMNS:
         model, pred, metrics = p3.train_and_test(table, target)

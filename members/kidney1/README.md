@@ -143,7 +143,7 @@ Run the scripts in this order (`run_all.py` does it for you):
 | 1 | Data | `scripts/step1_prepare_data.py` | 6 axial slices per patient across each kidney (skipping the outer 10%), 8/4 split by patient; for Phase 3, 20 slices without a kidney from the same patients |
 | 2 | Phase 1: enhancement | `scripts/step2_compare_enhancement.py` | normalisation check; tunes and compares six enhancement algorithms (PSNR, CNR) and applies the choice rule |
 | 3 | Phase 2: segmentation | `scripts/step3_compare_segmentation.py` | background removal, kidney zones; tunes and compares global thresholding and Canny (Dice, IoU) |
-| 4 | Phase 3: features | `scripts/phase3_make_rows.py` | the feature table: 30 shared features per image (72 kidney slices + 20 no-kidney slices) |
+| 4 | Phase 3: features | `scripts/phase3_make_rows.py` | my rows in the group's one feature file `data/shared/group_features.csv`: 30 shared features per image (72 kidney slices + 20 no-kidney slices) |
 | 5 | Phase 3: classification | `scripts/phase3_train_classifier.py` | nine classifiers compared (grouped cross-validation, test), k-NN models for has_kidney and has_tumor, feature importance |
 | 6 | All phases: final evaluation | `scripts/step5_evaluate_test_set.py` | final evaluation, failure analysis, export of the training and test slices |
 
@@ -217,7 +217,7 @@ descriptors in pixels (area, perimeter-to-area ratio, compactness, circularity, 
 1973) — and 4 grey-level statistics (mean, variance, skewness, kurtosis). They are measured on the whole
 slice stretched to 0–255 between its own 0.5th and 99.5th percentiles (no Hounsfield-unit window), with
 the slice and mask mirrored left–right into the team's shared orientation; two kidneys are measured
-separately and averaged, and an empty mask gives all zeros. The feature table has one row per image: the
+separately and averaged, and an empty mask gives all zeros. My rows of the group's feature file have one row per image: the
 72 kidney slices and 20 slices without a kidney (15 training, 5 test). The no-kidney slices come from the
 same patients, 20 mm (or 40 mm) above or below the kidneys, so they show the liver, spleen, stomach or bowel
 next to them; they go through exactly the same pipeline, so their features describe whatever the

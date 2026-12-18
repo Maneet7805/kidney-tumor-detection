@@ -14,6 +14,7 @@ The person you are helping owns exactly one member folder. Touch only that membe
 - Ground truth is for scoring only, never an input to a method. Choose methods and settings on **training** images only.
 - Different algorithms and different patients from every other member. Never use another member's patient.
 - The window preloads nothing: one opened image, calculated live.
+- Every member's Phase 3 writes its rows into the group's ONE feature file `data/shared/group_features.csv` (it replaces only its own member's rows) and reads them back from it (only rows with its own member name). Do not keep a separate feature table of your own. Use the columns by name, never by position. Helper: `members/group_table.py`.
 - No attribution lines (no "Co-Authored-By", no "Generated with") in commit messages or pull request descriptions.
 - Do not rename or move files, except to put the member's pictures in `data/<member>/train/` and `data/<member>/test/` (see `CONTRIBUTING.md` section 3a; `python gui/check_layout.py`). Do not copy `.git` folders in. Do not push to `main`; work on a branch and open a pull request.
 

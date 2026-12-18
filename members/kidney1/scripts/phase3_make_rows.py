@@ -37,14 +37,15 @@ Needs data/ (slices, no_kidney_slices, split.json, and the raw segmentation file
 headers give the number of slices per volume).
 
 Output:
-    results/tables/phase3_shared_features.csv  (config.SHARED_FEATURE_TABLE_CSV), columns in
-    shared_features.COLUMNS order, full precision (not rounded).
+    my rows in data/shared/group_features.csv  (config.SHARED_FEATURE_TABLE_CSV): they replace my old
+    rows there and every other member's rows stay as they are. Full precision (not rounded).
 """
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import nibabel as nib  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -53,6 +54,7 @@ import config  # noqa: E402
 from src import data_loading, pipeline  # noqa: E402
 from src import phase3_classification as phase3  # noqa: E402
 from src import shared_features as shared  # noqa: E402
+from group_table import write_rows  # noqa: E402  (members/group_table.py)
 
 # Shared image name, e.g. case_00012_z074 (z = the shared slice number).
 SHARED_IMAGE_ID = "case_{case:05d}_z{z:03d}"
@@ -182,14 +184,13 @@ def main() -> None:
     table, my_file_to_image_id = build_table()
     check_table(table)
 
-    config.TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    table.to_csv(config.SHARED_FEATURE_TABLE_CSV, index=False)
+    write_rows(table, shared.MEMBER)
 
     kidney = table[table["has_kidney"] == 1]
     no_kidney = table[table["has_kidney"] == 0]
     empty_mask = (table[shared.FEATURES] == 0).all(axis=1)
     print(f"  {len(table)} rows x {len(table.columns)} columns -> "
-          f"{config.SHARED_FEATURE_TABLE_CSV.relative_to(config.PROJECT_ROOT)}")
+          f"{config.SHARED_FEATURE_TABLE_CSV.relative_to(config.PROJECT_ROOT.parents[1])}")
     print(f"  kidney images: {len(kidney)} (with tumour or cyst: {int(kidney['has_tumor'].sum())}); "
           f"empty predicted mask (all features 0): {list(table.loc[empty_mask & (table['has_kidney'] == 1), 'image_id'])}")
     print(f"  no-kidney images: {len(no_kidney)}; the pipeline kept a region (a false kidney) on "

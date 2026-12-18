@@ -4,7 +4,7 @@ notebook Credit_Risk_Multiclass_Classification_Level3.ipynb step by step.
 
 Run from the project folder:
     .venv/bin/python scripts/phase3_train_classifier.py                   # my rows (default table)
-    .venv/bin/python scripts/phase3_train_classifier.py --features PATH   # another table, e.g. a combined one
+    .venv/bin/python scripts/phase3_train_classifier.py --features PATH   # another table (only rows named Abdul are used)
 
 The notebook's steps and code are kept, in its order; each section below names the notebook
 step it comes from. Kept unchanged: inspecting the data and the class distribution, the
@@ -14,7 +14,7 @@ and bar chart, the classification report, the confusion matrix, the Random Fores
 importance and the sample-predictions table.
 
 Changed from the notebook (each marked "CHANGED (n)" where it happens, with the reason):
-    1. the table is read from results/tables/phase3_shared_features.csv, not uploaded
+    1. my rows are read from the group's one table, data/shared/group_features.csv, not uploaded
     2. X = only the 30 shared feature columns (shared_features.FEATURES), by name
     3. the duplicate check runs on whole rows including image_id
     4. train / test come from the split column, not a random train_test_split
@@ -131,6 +131,7 @@ def load_feature_table(path: Path) -> pd.DataFrame:
         The table as a DataFrame.
     """
     data = pd.read_csv(path)
+    data = data[data["member"] == shared.MEMBER].reset_index(drop=True)   # the table holds every member's rows; use mine only
     missing = [column for column in shared.COLUMNS if column not in data.columns]
     if missing:
         raise ValueError(f"{path.name} lacks the shared columns {missing}")
@@ -606,7 +607,7 @@ def save_table(table: pd.DataFrame, path: Path) -> None:
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Classifiers on the shared Phase 3 feature rows")
     parser.add_argument("--features", type=Path, default=config.SHARED_FEATURE_TABLE_CSV,
-                        help="feature table CSV (default: results/tables/phase3_shared_features.csv)")
+                        help="feature table CSV (default: data/shared/group_features.csv; only my rows are used)")
     return parser.parse_args()
 
 

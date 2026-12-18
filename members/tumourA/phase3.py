@@ -12,6 +12,7 @@ Run from this folder:  python phase3.py   (about a minute: it segments all slice
    The winner and its cut-off are then scored once on the test patients.
 """
 import sys
+from pathlib import Path
 
 from matplotlib.figure import Figure
 import numpy as np
@@ -32,6 +33,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # members/group_table.py
+from group_table import read_rows, write_rows
 from phase1 import RESULTS, load_slices, to_grey
 from phase2 import segment
 
@@ -191,7 +194,8 @@ def main():
     table = make_table()
     assert table.shape[1] == 37 and set(table["split"]) == {"train", "test"}
     assert not table.isna().any().any(), "missing values"                       # data-quality check
-    table.to_csv(RESULTS / "phase3_features.csv", index=False)
+    write_rows(table, "Maneet")                                                 # the group's one feature table
+    table = read_rows("Maneet")                                                 # and read back from it
     train, test = table[table.split == "train"], table[table.split == "test"]
     print(f"train {len(train)} rows ({train.has_tumor.sum()} tumour), test {len(test)} rows ({test.has_tumor.sum()} tumour)")
     print("always answering 'tumour' scores", round(train.has_tumor.mean(), 3), "on training and", round(test.has_tumor.mean(), 3), "on test")
