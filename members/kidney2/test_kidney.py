@@ -85,3 +85,11 @@ def test_no_kidney_images():
     assert not set(nk["case"]) & kidney_cases                       # never the same patient as a kidney image
     for case in set(nk["case"]):                                     # one patient is all-train or all-test
         assert nk[nk["case"] == case]["split"].nunique() == 1
+
+
+def test_patient_folds_are_fixed_and_never_split_a_patient():
+    groups = np.array([1, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8, 9])
+    folds = p3.patient_folds(groups)
+    assert len(folds) == 100 and all(len(folds[i][1]) for i in range(100))      # 20 shuffles x 5 folds
+    assert all(not set(groups[a]) & set(groups[b]) for a, b in folds)           # a patient is never in both parts
+    assert all(np.array_equal(x[1], y[1]) for x, y in zip(folds, p3.patient_folds(groups)))   # same every time

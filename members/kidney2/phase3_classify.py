@@ -32,7 +32,7 @@ from sklearn.model_selection import cross_val_score
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.model_selection import GridSearchCV, GroupKFold
+from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -54,6 +54,18 @@ EXTRA_COLUMNS = ["split", "image_id"]                            # added by us, 
 COLUMNS = ID_COLUMNS + LABEL_COLUMNS + FEATURES + EXTRA_COLUMNS
 
 PARAM_GRID = {"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.01, 0.1, 1]}
+SHUFFLES = range(100, 120)                    # 20 fold arrangements, seeds fixed before running (same idea as Tumour A)
+
+
+def patient_folds(groups):
+    """5 folds of whole patients, repeated over 20 fixed shuffles. Built with numpy only, so every laptop and
+    scikit-learn version gets exactly the same folds (GroupKFold alone changed between 1.8 and 1.9)."""
+    patients, folds = np.unique(groups), []
+    for seed in SHUFFLES:
+        for part in np.array_split(np.random.RandomState(seed).permutation(patients), 5):
+            held_out = np.isin(groups, part)
+            folds.append((np.flatnonzero(~held_out), np.flatnonzero(held_out)))
+    return folds
 
 
 # ---------------------------------------------------------------- one object (one kidney)
@@ -139,12 +151,12 @@ def extract(grey, predicted_mask):
 
 # ---------------------------------------------------------------- classifier
 def train_and_test(table, target):
-    """SVM on the training rows (columns read by name), tuned by grouped 5-fold CV, tested once."""
+    """SVM on the training rows (columns read by name), tuned by patient-grouped CV (20 fixed shuffles), tested once."""
     train, test = table[table["split"] == "train"], table[table["split"] == "test"]
     groups = train["case"].values           # same patient never in both the CV training and validation fold
     search = GridSearchCV(make_pipeline(StandardScaler(), SVC(kernel="rbf", class_weight="balanced")),
-                          PARAM_GRID, cv=GroupKFold(n_splits=5), scoring="accuracy")
-    search.fit(train[FEATURES].values, train[target].values, groups=groups)
+                          PARAM_GRID, cv=patient_folds(groups), scoring="accuracy")
+    search.fit(train[FEATURES].values, train[target].values)
     pred = search.best_estimator_.predict(test[FEATURES].values)
     tn, fp, fn, tp = confusion_matrix(test[target].values, pred, labels=[0, 1]).ravel()
     precision, recall = tp / max(tp + fp, 1), tp / max(tp + fn, 1)
@@ -190,14 +202,14 @@ def lab_classifiers():
 def compare_classifiers(table, target):
     """Train each lab classifier on the training rows, test once on the test rows.
     Features are standardised (scaler fitted on training rows only, inside the pipeline).
-    cv_accuracy = 5-fold GroupKFold on training rows (same patient never in train and validation)."""
+    cv_accuracy = mean over 20 fixed shuffles of 5-fold patient-grouped CV on the training rows."""
     train, test = table[table["split"] == "train"], table[table["split"] == "test"]
-    groups = train["case"].values
+    folds = patient_folds(train["case"].values)
     X_tr, y_tr, X_te, y_te = train[FEATURES].values, train[target].values, test[FEATURES].values, test[target].values
     out = []
     for name, clf in lab_classifiers().items():
         model = make_pipeline(StandardScaler(), clf)
-        cv = cross_val_score(model, X_tr, y_tr, groups=groups, cv=GroupKFold(n_splits=5), scoring="accuracy")
+        cv = cross_val_score(model, X_tr, y_tr, cv=folds, scoring="accuracy")
         model.fit(X_tr, y_tr)
         pred = model.predict(X_te)
         tn, fp, fn, tp = confusion_matrix(y_te, pred, labels=[0, 1]).ravel()
