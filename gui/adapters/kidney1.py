@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from .common import MEMBERS, bar, csv_table, data, feature_page, img, grey_table, item, page, phase1_pages, pretty, table
+from .common import DATA, MEMBERS, bar, csv_table, data, feature_page, img, grey_table, item, page, phase1_pages, pretty, table
 import config
 from src import metrics, pipeline, phase1_enhancement
 
@@ -10,20 +10,27 @@ NAME = "Kidney 1 (Abdul)"
 ORGAN = "kidney"
 HOME = MEMBERS / "kidney1"
 TABLES = HOME / "results" / "tables"
+PICTURES = DATA / "kidney1"          # train/ and test/: case_XXXXX_zNNN.npz, already in the shared orientation
 
 
 def _load(path):
+    """One slice as the window's Open image reads it: raw values, kidney truth, tumour truth (label 2 or 3)."""
     def load():
-        d = pipeline.read_slice_in_shared_orientation(path)
-        labels = d["label_map"]
-        return data(d["image"], d["ground_truth"], None if labels is None else labels >= 2)
+        with np.load(path) as z:
+            return data(z["hu"], z["kidney_mask"] > 0, z["label_map"] >= 2)
     return load
 
 
 def items():
-    return [item(p.stem, split, _load(p))
-            for split, folder in (("test", "sample_test_images"), ("train", "sample_training_images"))
-            for p in sorted((HOME / folder).glob("*.npz"))]
+    """Every slice in data/kidney1/test and train. Labelled with my own slice number (slice_index inside the
+    file), as in my result tables, so check.py can compare them; the file names use the shared slice number."""
+    found = []
+    for split in ("test", "train"):
+        for p in sorted((PICTURES / split).glob("case_*_z???.npz")):
+            with np.load(p) as z:
+                label = f"case_{int(z['case_id']):05d}_slice_{int(z['slice_index']):03d}"
+            found.append(item(label, split, _load(p)))
+    return found
 
 
 def _run(d):
